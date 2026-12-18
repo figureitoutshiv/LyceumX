@@ -1,0 +1,269 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coursework — Academic Workspace (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#F7F4EE',
+        'on-canvas': '#1F1A17',
+        'surface': '#FFFFFF',
+        'on-surface': '#1F1A17',
+        'surface-secondary': '#EDE7DC',
+        'on-surface-secondary': '#1F1A17',
+        'primary': '#1F1A17',
+        'on-primary': '#FFFFFF',
+        'secondary-text': '#626A78',
+        'muted-ink': '#4A515E',
+        'accent': '#A85A32',
+        'on-accent': '#FFFFFF',
+        'border': '#DDD5C7',
+        'success': '#2E6F40',
+        'success-container': '#E2F1E6',
+        'on-success-container': '#2E6F40',
+        'pending': '#8B4D0A',
+        'pending-container': '#FDF1DF',
+        'on-pending-container': '#8B4D0A',
+        'error': '#B91C1C',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#B91C1C',
+      },
+      borderRadius: {
+        'control': '10px',
+        'card': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Source Serif 4"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Compact Mobile Public Header -->
+    <header class="border-b border-border bg-canvas px-lg py-md">
+      <div class="flex items-center justify-between gap-sm">
+        <a href="#top" class="flex items-center gap-sm min-h-[44px] rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-control bg-primary text-on-primary">
+            <i data-lucide="book-marked" class="w-4 h-4" aria-hidden="true"></i>
+          </span>
+          <span class="font-title text-title-sm text-on-canvas tracking-tight" data-design-text-token="title-sm">Coursework</span>
+        </a>
+
+        <a href="#signin" class="inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-control bg-surface text-on-surface border border-border font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          <span data-design-text-token="label-md">Sign in</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Mobile Content (Single Column, 16px gutters, Full-Width Primary CTA) -->
+    <main id="top" class="flex-1 px-lg py-xl flex flex-col gap-2xl">
+
+      <!-- Concise Editorial Hero -->
+      <section aria-labelledby="hero-heading" class="flex flex-col gap-lg">
+        <div class="flex flex-col gap-sm">
+          <h1 id="hero-heading" class="font-display text-display-lg-mobile text-on-canvas text-balance" data-design-text-token="display-lg-mobile">
+            Learn it. Debug it. Apply it.
+          </h1>
+          <p class="font-body text-body-md text-secondary-text text-pretty" data-design-text-token="body-md">
+            Connect lecture concepts to timed MCQ checks, Python debugging challenges, and real-world case studies.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-sm">
+          <a href="#library" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-control bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <span data-design-text-token="label-md">Browse topics</span>
+            <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+          </a>
+          <a href="#naive-bayes" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-control bg-surface text-on-surface border border-border font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <span data-design-text-token="label-md">Open Naive Bayes</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Latest Published Topic (2 clicks max for guest) -->
+      <section aria-labelledby="latest-topic-heading" class="flex flex-col gap-md">
+        <h2 id="latest-topic-heading" class="font-headline text-headline-md text-on-canvas" data-design-text-token="headline-md">
+          Latest published topic
+        </h2>
+
+        <article id="naive-bayes" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-primary text-on-primary rounded-card p-xl flex flex-col gap-lg">
+          <div class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-surface-secondary" data-design-text-token="label-sm">
+              Machine Learning › Classification · Dec 17, 2026
+            </span>
+            <h3 class="font-headline text-headline-md text-on-primary" data-design-text-token="headline-md">
+              Naive Bayes
+            </h3>
+          </div>
+
+          <p class="font-body text-body-md text-surface-secondary text-pretty" data-design-text-token="body-md">
+            15 MCQ questions (guest sample), 5 Python debugging challenges, and a 6 min spam-filtering case study.
+          </p>
+
+          <footer>
+            <a href="#topic-naive-bayes" class="w-full inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-control bg-surface text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <i data-lucide="play" class="w-5 h-5" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Open Topic Workspace</span>
+            </a>
+          </footer>
+        </article>
+      </section>
+
+      <!-- Explanatory Three-Step Strip -->
+      <section aria-labelledby="how-it-works-heading" class="flex flex-col gap-md">
+        <h2 id="how-it-works-heading" class="font-headline text-headline-md text-on-canvas" data-design-text-token="headline-md">
+          How each topic works
+        </h2>
+
+        <div class="bg-surface-secondary border border-border rounded-card p-lg flex flex-col gap-lg">
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-center gap-sm">
+              <i data-lucide="check-square" class="w-5 h-5 text-on-surface-secondary" aria-hidden="true"></i>
+              <h3 class="font-title text-title-sm text-on-surface-secondary" data-design-text-token="title-sm">1. Learn it</h3>
+            </div>
+            <p class="font-body text-body-md text-muted-ink text-pretty" data-design-text-token="body-md">
+              Check lecture understanding with concise MCQ quizzes and answer explanations.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-xs pt-md border-t border-border">
+            <div class="flex items-center gap-sm">
+              <i data-lucide="code-2" class="w-5 h-5 text-on-surface-secondary" aria-hidden="true"></i>
+              <h3 class="font-title text-title-sm text-on-surface-secondary" data-design-text-token="title-sm">2. Debug it</h3>
+            </div>
+            <p class="font-body text-body-md text-muted-ink text-pretty" data-design-text-token="body-md">
+              Fix realistic Python bugs from zero-frequency smoothing to log-sum underflow.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-xs pt-md border-t border-border">
+            <div class="flex items-center gap-sm">
+              <i data-lucide="book-open-check" class="w-5 h-5 text-on-surface-secondary" aria-hidden="true"></i>
+              <h3 class="font-title text-title-sm text-on-surface-secondary" data-design-text-token="title-sm">3. Apply it</h3>
+            </div>
+            <p class="font-body text-body-md text-muted-ink text-pretty" data-design-text-token="body-md">
+              Read short, public engineering case studies on real production behavior.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Featured Course: Machine Learning -->
+      <section aria-labelledby="featured-course-heading" class="flex flex-col gap-md">
+        <h2 id="featured-course-heading" class="font-headline text-headline-md text-on-canvas" data-design-text-token="headline-md">
+          Featured course
+        </h2>
+
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface text-on-surface border border-border rounded-card p-lg flex flex-col gap-lg">
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">6 topics</span>
+              <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                <i data-lucide="globe" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-design-text-token="label-sm">Open syllabus</span>
+              </span>
+            </div>
+            <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+              Machine Learning
+            </h3>
+            <p class="font-body text-body-md text-secondary-text text-pretty" data-design-text-token="body-md">
+              Supervised learning models covering classification, probabilistic reasoning, and Python debugging labs.
+            </p>
+          </div>
+
+          <footer>
+            <a href="#library" class="w-full inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-control bg-surface text-on-surface border border-border font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <span data-design-text-token="label-md">Explore Machine Learning</span>
+              <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+            </a>
+          </footer>
+        </article>
+      </section>
+
+    </main>
+
+    <!-- Small Public Footer -->
+    <footer class="border-t border-border bg-canvas px-lg py-xl">
+      <div class="flex flex-col gap-sm">
+        <span class="font-title text-title-sm text-on-canvas" data-design-text-token="title-sm">Coursework</span>
+        <p class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">
+          Public guest access available for sample quizzes and case studies.
+        </p>
+        <div class="flex items-center gap-lg pt-xs">
+          <a href="#library" class="inline-flex items-center min-h-[44px] font-label text-label-sm text-accent hover:underline">
+            <span data-design-text-token="label-sm">Browse topics</span>
+          </a>
+          <a href="#signin" class="inline-flex items-center min-h-[44px] font-label text-label-sm text-accent hover:underline">
+            <span data-design-text-token="label-sm">Sign in</span>
+          </a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+
+
+</body></html>

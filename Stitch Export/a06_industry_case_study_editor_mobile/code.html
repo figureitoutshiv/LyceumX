@@ -1,0 +1,550 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Industry Case Study Editor: Naive Bayes — Content Studio (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#F7F4EE',
+        'on-canvas': '#1F1A17',
+        'surface': '#FFFFFF',
+        'on-surface': '#1F1A17',
+        'surface-secondary': '#EDE7DC',
+        'on-surface-secondary': '#1F1A17',
+        'primary': '#1F1A17',
+        'on-primary': '#FFFFFF',
+        'secondary-text': '#626A78',
+        'muted-ink': '#4A515E',
+        'accent': '#A85A32',
+        'on-accent': '#FFFFFF',
+        'border': '#DDD5C7',
+        'success': '#2E6F40',
+        'success-container': '#E2F1E6',
+        'on-success-container': '#2E6F40',
+        'pending': '#8B4D0A',
+        'pending-container': '#FDF1DF',
+        'on-pending-container': '#8B4D0A',
+        'error': '#B91C1C',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#B91C1C',
+      },
+      borderRadius: {
+        'control': '10px',
+        'card': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Source Serif 4"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+
+  <div class="min-h-[884px] flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Mobile Admin Top Header -->
+    <header class="border-b border-border bg-canvas px-lg py-md">
+      <div class="flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-xs min-w-0">
+          <button id="admin-drawer-toggle" type="button" aria-label="Open admin navigation" aria-expanded="false" aria-controls="admin-mobile-drawer" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-control bg-surface text-on-surface border border-border transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent shrink-0">
+            <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+
+          <nav aria-label="Breadcrumb" class="flex items-center gap-xs min-h-[44px] min-w-0">
+            <ol class="flex items-center gap-xs font-label text-label-sm flex-wrap">
+              <li>
+                <a href="#/admin/topics" class="text-secondary-text hover:text-on-surface" data-design-text-token="label-sm">Topics</a>
+              </li>
+              <li aria-hidden="true" class="text-secondary-text">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </li>
+              <li>
+                <a href="#/admin/topics/naive-bayes/edit" class="text-secondary-text hover:text-on-surface" data-design-text-token="label-sm">Naive Bayes</a>
+              </li>
+              <li aria-hidden="true" class="text-secondary-text">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </li>
+              <li>
+                <span aria-current="page" class="text-on-surface font-medium" data-design-text-token="label-sm">Industry</span>
+              </li>
+            </ol>
+          </nav>
+        </div>
+
+        <button type="button" aria-label="Instructor profile: Dr. Maya Lin" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-control bg-surface border border-border text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent shrink-0">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-secondary text-on-surface-secondary font-label text-label-sm" aria-hidden="true">ML</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Accessible Mobile Admin Drawer -->
+    <div id="admin-mobile-drawer" class="bg-surface-secondary border-b border-border px-lg py-lg flex flex-col gap-lg" hidden>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-sm">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-control bg-primary text-on-primary">
+            <i data-lucide="book-marked" class="w-4 h-4" aria-hidden="true"></i>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-title text-title-sm text-on-surface-secondary" data-design-text-token="title-sm">Coursework</span>
+            <span class="font-label text-label-sm text-muted-ink" data-design-text-token="label-sm">Content Studio</span>
+          </div>
+        </div>
+        <button id="admin-drawer-close" type="button" aria-label="Close admin navigation" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-control bg-surface text-on-surface border border-border">
+          <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <nav aria-label="Admin navigation">
+        <ul class="flex flex-col gap-xs">
+          <li>
+            <a href="#/admin/topics" aria-current="page" class="flex items-center gap-md px-md min-h-[44px] rounded-control bg-primary text-on-primary font-label text-label-md">
+              <i data-lucide="layers" class="w-5 h-5" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Topics</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/admin/structure" class="flex items-center gap-md px-md min-h-[44px] rounded-control text-on-surface-secondary font-label text-label-md hover:bg-canvas">
+              <i data-lucide="git-branch" class="w-5 h-5" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Structure</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/admin/analytics" class="flex items-center gap-md px-md min-h-[44px] rounded-control text-on-surface-secondary font-label text-label-md hover:bg-canvas">
+              <i data-lucide="bar-chart-3" class="w-5 h-5" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Analytics</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <!-- Main Mobile Content (16px gutters) -->
+    <main class="flex-1 px-lg py-xl flex flex-col gap-xl min-w-0">
+
+      <!-- Title & Draft Badge -->
+      <section aria-labelledby="editor-title" class="flex flex-col gap-xs">
+        <div class="flex flex-wrap items-center justify-between gap-sm">
+          <h1 id="editor-title" class="font-display text-display-lg-mobile text-on-canvas" data-design-text-token="display-lg-mobile">
+            Naive Bayes
+          </h1>
+          <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-pending-container text-on-pending-container font-label text-label-sm">
+            <i data-lucide="file-edit" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Draft v2.2</span>
+          </span>
+        </div>
+        <p class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">
+          Machine Learning › Classification · Live <span class="font-code text-code-sm text-on-surface">v2.1</span> unaffected
+        </p>
+      </section>
+
+      <!-- Numbered Mobile Stepper Tabs -->
+      <nav aria-label="Topic editor steps" class="bg-surface border border-border rounded-card p-xs overflow-x-auto">
+        <ol class="flex items-center gap-xs min-w-max">
+          <li>
+            <a href="#/admin/topics/naive-bayes/edit" class="inline-flex items-center gap-xs min-h-[44px] px-md rounded-control text-on-surface font-label text-label-sm hover:bg-surface-secondary">
+              <span class="font-code text-code-sm text-secondary-text">1</span>
+              <span>Details</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/admin/topics/naive-bayes/edit?step=mcq" class="inline-flex items-center gap-xs min-h-[44px] px-md rounded-control text-on-surface font-label text-label-sm hover:bg-surface-secondary">
+              <span class="font-code text-code-sm text-secondary-text">2</span>
+              <span>MCQs</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/admin/topics/naive-bayes/edit?step=debug" class="inline-flex items-center gap-xs min-h-[44px] px-md rounded-control text-on-surface font-label text-label-sm hover:bg-surface-secondary">
+              <span class="font-code text-code-sm text-secondary-text">3</span>
+              <span>Debug</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/admin/topics/naive-bayes/edit?step=industry" aria-current="step" class="inline-flex items-center gap-xs min-h-[44px] px-md rounded-control bg-primary text-on-primary font-label text-label-sm">
+              <span class="font-code text-code-sm">4</span>
+              <span>Industry</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/admin/topics/naive-bayes/edit?step=review" class="inline-flex items-center gap-xs min-h-[44px] px-md rounded-control text-on-surface font-label text-label-sm hover:bg-surface-secondary">
+              <span class="font-code text-code-sm text-secondary-text">5</span>
+              <span>Review</span>
+            </a>
+          </li>
+        </ol>
+      </nav>
+
+      <!-- Mobile Editor / Preview Mode Tabs -->
+      <div role="tablist" aria-label="Case study mode" class="grid grid-cols-2 gap-xs p-xs rounded-card bg-surface border border-border">
+        <button type="button" role="tab" id="mode-tab-editor" aria-selected="true" aria-controls="panel-editor" class="min-h-[44px] px-md rounded-control bg-primary text-on-primary font-label text-label-md whitespace-nowrap">
+          Editor
+        </button>
+        <button type="button" role="tab" id="mode-tab-preview" aria-selected="false" aria-controls="panel-preview" class="min-h-[44px] px-md rounded-control text-on-surface font-label text-label-md whitespace-nowrap">
+          Reader preview
+        </button>
+      </div>
+
+      <!-- Panel 1: Editor Form -->
+      <div id="panel-editor" role="tabpanel" aria-labelledby="mode-tab-editor" class="flex flex-col gap-xl">
+
+        <!-- Metadata & Evidence Type -->
+        <section aria-labelledby="case-meta-heading" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+          <h2 id="case-meta-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+            Case study metadata
+          </h2>
+
+          <div class="flex flex-col gap-xs">
+            <label for="case-title" class="font-label text-label-sm text-secondary-text">Title</label>
+            <input id="case-title" type="text" value="High-Throughput Spam &amp; Phishing Triage" class="min-h-[44px] px-md rounded-control bg-surface border border-border font-body text-body-md text-on-surface focus:border-accent focus:ring-0">
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="case-sector" class="font-label text-label-sm text-secondary-text">Sector</label>
+            <input id="case-sector" type="text" value="Email Security &amp; Trust" class="min-h-[44px] px-md rounded-control bg-surface border border-border font-body text-body-md text-on-surface focus:border-accent focus:ring-0">
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="case-updated" class="font-label text-label-sm text-secondary-text">Updated date</label>
+            <input id="case-updated" type="date" value="2026-12-18" class="min-h-[44px] px-md rounded-control bg-surface border border-border font-code text-code-sm text-on-surface focus:border-accent focus:ring-0">
+          </div>
+
+          <fieldset class="flex flex-col gap-sm pt-xs">
+            <legend class="font-label text-label-sm text-secondary-text mb-xs">Evidence type</legend>
+            <label class="flex items-center gap-sm p-md rounded-control border border-border bg-canvas cursor-pointer min-h-[44px]">
+              <input type="radio" name="evidence-type" value="documented" checked class="text-accent focus:ring-accent">
+              <span class="flex flex-col">
+                <span class="font-label text-label-md text-on-surface font-medium">Documented</span>
+                <span class="font-label text-label-sm text-secondary-text">Requires verified external sources</span>
+              </span>
+            </label>
+            <label class="flex items-center gap-sm p-md rounded-control border border-border bg-surface cursor-pointer min-h-[44px]">
+              <input type="radio" name="evidence-type" value="illustrative" class="text-accent focus:ring-accent">
+              <span class="flex flex-col">
+                <span class="font-label text-label-md text-on-surface font-medium">Illustrative</span>
+                <span class="font-label text-label-sm text-secondary-text">Labeled as synthetic example</span>
+              </span>
+            </label>
+          </fieldset>
+
+          <div class="flex flex-col gap-xs">
+            <label for="case-summary" class="font-label text-label-sm text-secondary-text">Executive summary (Markdown)</label>
+            <textarea id="case-summary" rows="3" class="px-md py-sm rounded-control bg-surface border border-border font-body text-body-md text-on-surface focus:border-accent focus:ring-0">How production mail gateways score 40,000+ messages per second in sub-millisecond memory budgets using Multinomial Naive Bayes with Laplace smoothing and log-odds thresholds.</textarea>
+          </div>
+        </section>
+
+        <!-- Engineering Narrative -->
+        <section aria-labelledby="sections-heading" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+          <div class="flex flex-col gap-xs">
+            <h2 id="sections-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+              Engineering narrative
+            </h2>
+            <p class="font-label text-label-sm text-secondary-text">Markdown · HTML &amp; scripts sanitized on preview</p>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="sec-problem" class="font-label text-label-sm text-secondary-text">1. Problem &amp; constraints</label>
+            <textarea id="sec-problem" rows="3" class="px-md py-sm rounded-control bg-surface border border-border font-body text-body-md text-on-surface focus:border-accent focus:ring-0">Incoming mail spikes during phishing campaigns require deterministic, low-latency triage before expensive deep-learning or sandbox attachment inspection runs.</textarea>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="sec-architecture" class="font-label text-label-sm text-secondary-text">2. Architecture</label>
+            <textarea id="sec-architecture" rows="3" class="px-md py-sm rounded-control bg-surface border border-border font-body text-body-md text-on-surface focus:border-accent focus:ring-0">Tokenizers extract header, subject, and body unigrams/bigrams into a sparse hash table, feeding a precomputed log-likelihood lookup table in L2 cache.</textarea>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="sec-implementation" class="font-label text-label-sm text-secondary-text">3. Implementation</label>
+            <textarea id="sec-implementation" rows="3" class="px-md py-sm rounded-control bg-surface border border-border font-body text-body-md text-on-surface focus:border-accent focus:ring-0">Additive smoothing (alpha = 0.5) prevents unseen domain tokens from zeroing class posteriors, while log-odds scoring avoids floating-point underflow.</textarea>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="sec-alternatives" class="font-label text-label-sm text-secondary-text">4. Alternatives &amp; trade-offs</label>
+            <textarea id="sec-alternatives" rows="3" class="px-md py-sm rounded-control bg-surface border border-border font-body text-body-md text-on-surface focus:border-accent focus:ring-0">Logistic regression and compact transformers offer higher recall on obfuscated text but increase p99 CPU latency by 12x–40x.</textarea>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="sec-limitations" class="font-label text-label-sm text-secondary-text">5. Limitations</label>
+            <textarea id="sec-limitations" rows="3" class="px-md py-sm rounded-control bg-surface border border-border font-body text-body-md text-on-surface focus:border-accent focus:ring-0">Conditional independence assumes word probabilities factor cleanly, which can overcount correlated template phrases in marketing blasts.</textarea>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="sec-reflection" class="font-label text-label-sm text-secondary-text">6. Student reflection prompt</label>
+            <textarea id="sec-reflection" rows="2" class="px-md py-sm rounded-control bg-surface border border-border font-body text-body-md text-on-surface focus:border-accent focus:ring-0">Why might an attacker pad a phishing email with common benign words, and how does log-odds thresholding respond?</textarea>
+          </div>
+        </section>
+
+        <!-- Cover Figure & Alt Text -->
+        <section aria-labelledby="media-heading" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+          <h2 id="media-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+            Cover figure &amp; alt text
+          </h2>
+
+          <div class="flex flex-col gap-sm p-md rounded-control bg-canvas border border-border">
+            <div class="flex items-center gap-sm">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-control bg-surface-secondary text-on-surface-secondary shrink-0">
+                <i data-lucide="image" class="w-4 h-4" aria-hidden="true"></i>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span class="font-code text-code-sm text-on-surface truncate">spam-triage-pipeline.png</span>
+                <span class="font-label text-label-sm text-secondary-text">1200 × 675 px · Verified</span>
+              </div>
+            </div>
+            <label class="inline-flex items-center justify-center gap-xs min-h-[44px] w-full px-md rounded-control bg-surface border border-border text-on-surface font-label text-label-sm cursor-pointer">
+              <i data-lucide="upload" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Replace image</span>
+              <input type="file" accept="image/png,image/jpeg,image/webp" class="sr-only">
+            </label>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="cover-alt" class="font-label text-label-sm text-secondary-text">Cover alt text (required)</label>
+            <input id="cover-alt" type="text" value="Architecture diagram showing email tokenization, log-likelihood scoring, and quarantine routing" class="min-h-[44px] px-md rounded-control bg-surface border border-border font-body text-body-md text-on-surface focus:border-accent focus:ring-0">
+          </div>
+        </section>
+
+        <!-- Stacked Sourced Citations -->
+        <section aria-labelledby="sources-heading" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+          <div class="flex flex-wrap items-center justify-between gap-sm">
+            <h2 id="sources-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+              Sourced citations
+            </h2>
+            <button type="button" class="inline-flex items-center justify-center gap-xs min-h-[44px] px-md rounded-control bg-surface border border-border text-on-surface font-label text-label-sm">
+              <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Add source</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-md">
+            <!-- Stacked Source 1 -->
+            <div class="border border-border rounded-control p-md bg-canvas flex flex-col gap-sm">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-label text-label-sm text-on-surface font-medium">Source 1</span>
+                <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  <span>Valid</span>
+                </span>
+              </div>
+              <input type="text" aria-label="Source 1 citation title" value="Sahami et al., A Bayesian Approach to Filtering Junk E-Mail (AAAI Workshop)" class="min-h-[44px] px-md rounded-control bg-surface border border-border font-body text-body-md text-on-surface">
+              <input type="url" aria-label="Source 1 URL" value="https://aaai.org/papers/1998-sahami-bayesian-spam" class="min-h-[44px] px-md rounded-control bg-surface border border-border font-code text-code-sm text-on-surface">
+              <input type="date" aria-label="Source 1 verified date" value="2026-11-12" class="min-h-[44px] px-md rounded-control bg-surface border border-border font-code text-code-sm text-on-surface">
+            </div>
+
+            <!-- Stacked Source 2 -->
+            <div class="border border-border rounded-control p-md bg-canvas flex flex-col gap-sm">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-label text-label-sm text-on-surface font-medium">Source 2</span>
+                <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  <span>Valid</span>
+                </span>
+              </div>
+              <input type="text" aria-label="Source 2 citation title" value="Metsis, Androutsopoulos &amp; Paliouras, Spam Filtering with Naive Bayes (CEAS)" class="min-h-[44px] px-md rounded-control bg-surface border border-border font-body text-body-md text-on-surface">
+              <input type="url" aria-label="Source 2 URL" value="https://ceas.cc/2006/15.pdf" class="min-h-[44px] px-md rounded-control bg-surface border border-border font-code text-code-sm text-on-surface">
+              <input type="date" aria-label="Source 2 verified date" value="2026-12-01" class="min-h-[44px] px-md rounded-control bg-surface border border-border font-code text-code-sm text-on-surface">
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Panel 2: Sanitized Reader Preview -->
+      <div id="panel-preview" role="tabpanel" aria-labelledby="mode-tab-preview" hidden class="flex flex-col gap-xl">
+
+        <section aria-labelledby="quality-heading" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 id="quality-heading" class="font-headline text-headline-md text-on-surface">Publishing checks</h2>
+            <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+              <i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Ready</span>
+            </span>
+          </div>
+          <ul class="border border-border rounded-control divide-y divide-border font-label text-label-sm text-on-surface">
+            <li class="flex items-center justify-between px-md py-sm">
+              <span>Required sections (6/6)</span>
+              <span class="text-on-success-container">Complete</span>
+            </li>
+            <li class="flex items-center justify-between px-md py-sm">
+              <span>Documented sources</span>
+              <span class="text-on-success-container">2 verified</span>
+            </li>
+            <li class="flex items-center justify-between px-md py-sm">
+              <span>Sanitized Markdown</span>
+              <span class="text-on-success-container">Clean</span>
+            </li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="preview-title" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+          <div class="flex flex-wrap items-center gap-sm">
+            <span id="preview-evidence-badge" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+              <i data-lucide="book-open-check" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Documented case</span>
+            </span>
+            <span id="preview-sector" class="font-label text-label-sm text-secondary-text">Email Security &amp; Trust</span>
+          </div>
+
+          <h2 id="preview-title" class="font-display text-display-lg-mobile text-on-surface">
+            High-Throughput Spam &amp; Phishing Triage
+          </h2>
+
+          <p id="preview-summary" class="font-body text-body-md text-secondary-text">
+            How production mail gateways score 40,000+ messages per second in sub-millisecond memory budgets using Multinomial Naive Bayes with Laplace smoothing and log-odds thresholds.
+          </p>
+
+          <div class="border-t border-border pt-md flex flex-col gap-md">
+            <div class="flex flex-col gap-xs">
+              <h3 class="font-title text-title-sm text-on-surface">1. Problem &amp; constraints</h3>
+              <p id="preview-problem" class="font-body text-body-md text-on-surface">
+                Incoming mail spikes during phishing campaigns require deterministic, low-latency triage before expensive deep-learning or sandbox attachment inspection runs.
+              </p>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <h3 class="font-title text-title-sm text-on-surface">2. Architecture</h3>
+              <p id="preview-architecture" class="font-body text-body-md text-on-surface">
+                Tokenizers extract header, subject, and body unigrams/bigrams into a sparse hash table, feeding a precomputed log-likelihood lookup table in L2 cache.
+              </p>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <h3 class="font-title text-title-sm text-on-surface">3. Reflection prompt</h3>
+              <p id="preview-reflection" class="font-body text-body-md text-on-surface bg-canvas border border-border rounded-control p-md">
+                Why might an attacker pad a phishing email with common benign words, and how does log-odds thresholding respond?
+              </p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+    </main>
+
+    <!-- Sticky Bottom Save Bar -->
+    <div class="fixed inset-x-0 bottom-0 z-30 bg-surface border-t border-border px-lg py-md">
+      <div class="flex items-center gap-sm">
+        <button type="button" id="save-draft-btn" class="flex-1 inline-flex items-center justify-center gap-xs min-h-[44px] px-md rounded-control bg-surface border border-border text-on-surface font-label text-label-md hover:bg-surface-secondary">
+          <i data-lucide="save" class="w-4 h-4" aria-hidden="true"></i>
+          <span id="save-draft-label">Save draft</span>
+        </button>
+        <a href="#/admin/topics/naive-bayes/edit?step=review" class="flex-1 inline-flex items-center justify-center gap-xs min-h-[44px] px-md rounded-control bg-primary text-on-primary font-label text-label-md">
+          <span>Next: Review</span>
+          <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const toggle = document.getElementById('admin-drawer-toggle');
+      const close = document.getElementById('admin-drawer-close');
+      const navDrawer = document.getElementById('admin-mobile-drawer');
+
+      if (toggle && navDrawer) {
+        toggle.addEventListener('click', () => {
+          const open = navDrawer.hidden;
+          navDrawer.hidden = !open;
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+      if (close && navDrawer && toggle) {
+        close.addEventListener('click', () => {
+          navDrawer.hidden = true;
+          toggle.setAttribute('aria-expanded', 'false');
+          toggle.focus();
+        });
+      }
+
+      const tabEditor = document.getElementById('mode-tab-editor');
+      const tabPreview = document.getElementById('mode-tab-preview');
+      const panelEditor = document.getElementById('panel-editor');
+      const panelPreview = document.getElementById('panel-preview');
+
+      function switchMode(mode) {
+        const isEditor = mode === 'editor';
+        tabEditor.setAttribute('aria-selected', isEditor ? 'true' : 'false');
+        tabPreview.setAttribute('aria-selected', !isEditor ? 'true' : 'false');
+        tabEditor.className = isEditor
+          ? 'min-h-[44px] px-md rounded-control bg-primary text-on-primary font-label text-label-md whitespace-nowrap'
+          : 'min-h-[44px] px-md rounded-control text-on-surface font-label text-label-md whitespace-nowrap';
+        tabPreview.className = !isEditor
+          ? 'min-h-[44px] px-md rounded-control bg-primary text-on-primary font-label text-label-md whitespace-nowrap'
+          : 'min-h-[44px] px-md rounded-control text-on-surface font-label text-label-md whitespace-nowrap';
+        panelEditor.hidden = !isEditor;
+        panelPreview.hidden = isEditor;
+      }
+
+      tabEditor.addEventListener('click', () => switchMode('editor'));
+      tabPreview.addEventListener('click', () => switchMode('preview'));
+
+      const saveBtn = document.getElementById('save-draft-btn');
+      const saveLabel = document.getElementById('save-draft-label');
+      if (saveBtn && saveLabel) {
+        saveBtn.addEventListener('click', () => {
+          saveLabel.textContent = 'Saved';
+          setTimeout(() => {
+            saveLabel.textContent = 'Save draft';
+          }, 1800);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,422 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account Settings — Coursework (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#F7F4EE',
+        'on-canvas': '#1F1A17',
+        'surface': '#FFFFFF',
+        'on-surface': '#1F1A17',
+        'surface-secondary': '#EDE7DC',
+        'on-surface-secondary': '#1F1A17',
+        'primary': '#1F1A17',
+        'on-primary': '#FFFFFF',
+        'secondary-text': '#626A78',
+        'muted-ink': '#4A515E',
+        'accent': '#A85A32',
+        'on-accent': '#FFFFFF',
+        'border': '#DDD5C7',
+        'success': '#2E6F40',
+        'success-container': '#E2F1E6',
+        'on-success-container': '#2E6F40',
+        'pending': '#8B4D0A',
+        'pending-container': '#FDF1DF',
+        'on-pending-container': '#8B4D0A',
+        'error': '#B91C1C',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#B91C1C',
+      },
+      borderRadius: {
+        'control': '10px',
+        'card': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Source Serif 4"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+
+  <div class="min-h-[884px] flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Mobile Top Header -->
+    <header class="border-b border-border bg-canvas px-lg py-md">
+      <div class="flex items-center justify-between gap-sm">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-xs min-h-[44px] min-w-0">
+          <a href="#overview" class="inline-flex items-center justify-center w-8 h-8 rounded-control bg-primary text-on-primary shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" aria-label="Coursework home">
+            <i data-lucide="book-marked" class="w-4 h-4" aria-hidden="true"></i>
+          </a>
+          <ol class="flex items-center gap-xs font-label text-label-sm flex-wrap">
+            <li>
+              <span aria-current="page" class="text-on-surface font-medium" data-design-text-token="label-sm">Account settings</span>
+            </li>
+          </ol>
+        </nav>
+
+        <div class="flex items-center gap-sm shrink-0">
+          <button id="mobile-search-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search topics or courses" aria-expanded="false" aria-controls="mobile-search-panel" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-control bg-surface text-on-surface border border-border transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <i data-lucide="search" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+
+          <a href="#/settings" aria-current="page" aria-label="Account settings: Elena Vance" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-control bg-surface-secondary border border-border text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary text-on-primary font-label text-label-sm" aria-hidden="true">EV</span>
+          </a>
+        </div>
+      </div>
+
+      <div id="mobile-search-panel" class="pt-md" hidden>
+        <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="relative flex items-center w-full" onsubmit="return false;">
+          <i data-lucide="search" class="w-5 h-5 text-secondary-text absolute left-md pointer-events-none" aria-hidden="true"></i>
+          <input id="mobile-settings-search" type="search" aria-label="Search topics or courses" placeholder="Search topics or courses..." class="w-full min-h-[44px] pl-3xl pr-lg py-sm rounded-control bg-surface text-on-surface border border-border font-body text-body-md placeholder:text-secondary-text focus:border-accent focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        </form>
+      </div>
+    </header>
+
+    <!-- Main Mobile Content (16px gutters) -->
+    <main class="flex-1 px-lg py-xl flex flex-col gap-xl">
+
+      <!-- Page Title -->
+      <section aria-labelledby="settings-title" class="flex flex-col gap-xs">
+        <h1 id="settings-title" class="font-display text-display-lg-mobile text-on-canvas" data-design-text-token="display-lg-mobile">
+          Account settings
+        </h1>
+        <p class="font-body text-body-md text-secondary-text">
+          Manage your profile, sign-in security, and active workspace session.
+        </p>
+      </section>
+
+      <!-- Profile Card -->
+      <section aria-labelledby="profile-heading" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-lg">
+        <div class="flex flex-col gap-xs">
+          <h2 id="profile-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+            Profile
+          </h2>
+          <p class="font-label text-label-sm text-secondary-text">
+            Your display name appears on your personal workspace header.
+          </p>
+        </div>
+
+        <!-- Save Feedback Banner -->
+        <div id="profile-status" hidden role="status" class="rounded-control border border-border px-md py-sm flex items-center gap-sm font-label text-label-sm bg-success-container text-on-success-container">
+          <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span id="profile-status-text">Display name saved.</span>
+        </div>
+
+        <form id="profile-form" class="flex flex-col gap-md">
+          <div class="flex flex-col gap-xs">
+            <label for="display-name" class="font-label text-label-sm text-on-surface font-medium">
+              Display name
+            </label>
+            <input id="display-name" type="text" value="Elena Vance" required class="w-full min-h-[44px] px-md rounded-control bg-surface border border-border font-body text-body-md text-on-surface focus:border-accent focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-center justify-between gap-sm">
+              <label for="account-email" class="font-label text-label-sm text-on-surface font-medium">
+                Email address
+              </label>
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                <span>Verified</span>
+              </span>
+            </div>
+            <input id="account-email" type="email" value="elena.vance@university.edu" readonly aria-describedby="email-auth-note" class="w-full min-h-[44px] px-md rounded-control bg-canvas border border-border font-body text-body-md text-secondary-text cursor-default">
+            <div id="email-auth-note" class="flex flex-col gap-xs pt-xs">
+              <span class="font-label text-label-sm text-secondary-text">
+                Email changes require re-verification through the sign-in flow.
+              </span>
+              <a href="#/auth" class="inline-flex items-center min-h-[44px] font-label text-label-sm text-accent hover:underline w-fit focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                Change via auth
+              </a>
+            </div>
+          </div>
+
+          <div class="pt-sm border-t border-border">
+            <button type="submit" id="save-profile-btn" class="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-lg rounded-control bg-primary text-on-primary font-label text-label-md hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <span>Save display name</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Security & Session Card -->
+      <section aria-labelledby="session-heading" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-lg">
+        <div class="flex flex-col gap-xs">
+          <h2 id="session-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+            Security &amp; session
+          </h2>
+          <p class="font-label text-label-sm text-secondary-text">
+            Password updates and active browser session controls.
+          </p>
+        </div>
+
+        <div class="divide-y divide-border border border-border rounded-control">
+          <div class="p-md flex flex-col gap-md">
+            <div class="flex flex-col gap-xs">
+              <span class="font-title text-title-sm text-on-surface">Password</span>
+              <span class="font-label text-label-sm text-secondary-text">
+                Update your account password via the recovery flow.
+              </span>
+            </div>
+            <a href="#/auth/reset" class="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-md rounded-control bg-surface border border-border font-label text-label-sm text-on-surface hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <i data-lucide="key-round" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Update password</span>
+            </a>
+          </div>
+
+          <div class="p-md flex flex-col gap-md">
+            <div class="flex flex-col gap-xs">
+              <span class="font-title text-title-sm text-on-surface">Current session</span>
+              <span class="font-label text-label-sm text-secondary-text">
+                Signed in on this browser · Signing out clears private state.
+              </span>
+            </div>
+            <button type="button" id="open-signout-btn" class="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-md rounded-control bg-surface border border-border font-label text-label-sm text-on-surface hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Sign out</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Privacy Card -->
+      <section aria-labelledby="privacy-heading" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+        <div class="flex items-center gap-sm">
+          <i data-lucide="shield-check" class="w-5 h-5 text-on-success-container" aria-hidden="true"></i>
+          <h2 id="privacy-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+            Privacy
+          </h2>
+        </div>
+        <p class="font-body text-body-md text-secondary-text">
+          Your quiz attempts, debugging runs, and spaced-review queue are private to your account. Course analytics show only anonymized, aggregated topic metrics.
+        </p>
+        <div class="bg-canvas border border-border rounded-control p-md font-label text-label-sm text-secondary-text">
+          Active track: <span class="text-on-surface font-medium">Machine Learning (Fall Term 2026)</span>
+        </div>
+      </section>
+
+      <!-- Account Deletion Request Guidance -->
+      <section aria-labelledby="deletion-heading" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+        <h2 id="deletion-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+          Account deletion
+        </h2>
+        <p class="font-body text-body-md text-secondary-text">
+          Requesting deletion permanently removes your profile, recorded quiz attempts, debugging history, and spaced-review schedule. This action cannot be undone.
+        </p>
+        <button type="button" id="open-delete-btn" class="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-lg rounded-control bg-surface border border-border font-label text-label-md text-on-error-container hover:bg-error-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
+          <span>Request account deletion</span>
+        </button>
+      </section>
+
+    </main>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 inset-x-0 z-20 bg-surface-secondary border-t border-border px-sm py-xs">
+      <ul class="grid grid-cols-4 gap-xs">
+        <li>
+          <a href="#overview" class="flex flex-col items-center justify-center gap-xs min-h-[44px] py-xs rounded-control text-on-surface-secondary font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <i data-lucide="layout-dashboard" class="w-5 h-5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Overview</span>
+          </a>
+        </li>
+        <li>
+          <a href="#library" class="flex flex-col items-center justify-center gap-xs min-h-[44px] py-xs rounded-control text-on-surface-secondary font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <i data-lucide="book-open" class="w-5 h-5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Library</span>
+          </a>
+        </li>
+        <li>
+          <a href="#review" class="flex flex-col items-center justify-center gap-xs min-h-[44px] py-xs rounded-control text-on-surface-secondary font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <i data-lucide="rotate-ccw" class="w-5 h-5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Review</span>
+          </a>
+        </li>
+        <li>
+          <a href="#progress" class="flex flex-col items-center justify-center gap-xs min-h-[44px] py-xs rounded-control text-on-surface-secondary font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <i data-lucide="bar-chart-2" class="w-5 h-5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Progress</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+  <!-- Sign Out Confirmation Modal -->
+  <div id="signout-backdrop" hidden class="fixed inset-0 bg-primary/30 z-40"></div>
+  <div id="signout-modal" hidden role="dialog" aria-modal="true" aria-labelledby="signout-modal-title" class="fixed inset-0 z-50 flex items-center justify-center p-lg">
+    <div class="w-full max-w-[358px] bg-surface border border-border rounded-card p-lg flex flex-col gap-lg">
+      <div class="flex flex-col gap-xs">
+        <h2 id="signout-modal-title" class="font-headline text-headline-md text-on-surface">Sign out of Coursework?</h2>
+        <p class="font-body text-body-md text-secondary-text">
+          Signing out ends your active session and clears cached private study state from this browser.
+        </p>
+      </div>
+      <div class="flex flex-col gap-sm">
+        <a href="#/auth" id="confirm-signout-btn" class="w-full inline-flex items-center justify-center min-h-[44px] px-lg rounded-control bg-primary text-on-primary font-label text-label-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          Sign out
+        </a>
+        <button type="button" id="cancel-signout-btn" class="w-full inline-flex items-center justify-center min-h-[44px] px-lg rounded-control bg-surface border border-border text-on-surface font-label text-label-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Account Deletion Request Modal -->
+  <div id="delete-backdrop" hidden class="fixed inset-0 bg-primary/30 z-40"></div>
+  <div id="delete-modal" hidden role="alertdialog" aria-modal="true" aria-labelledby="delete-modal-title" aria-describedby="delete-modal-desc" class="fixed inset-0 z-50 flex items-center justify-center p-lg">
+    <div class="w-full max-w-[358px] bg-surface border border-border rounded-card p-lg flex flex-col gap-lg">
+      <div class="flex flex-col gap-xs">
+        <h2 id="delete-modal-title" class="font-headline text-headline-md text-on-surface">Request account deletion?</h2>
+        <p id="delete-modal-desc" class="font-body text-body-md text-secondary-text">
+          This submits a permanent deletion request for <span class="font-medium text-on-surface">elena.vance@university.edu</span>. You will receive a confirmation email before data is erased.
+        </p>
+      </div>
+      <div class="flex flex-col gap-sm">
+        <button type="button" id="confirm-delete-btn" class="w-full inline-flex items-center justify-center min-h-[44px] px-lg rounded-control bg-error-container text-on-error-container border border-border font-label text-label-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          Submit request
+        </button>
+        <button type="button" id="cancel-delete-btn" class="w-full inline-flex items-center justify-center min-h-[44px] px-lg rounded-control bg-surface border border-border text-on-surface font-label text-label-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const searchToggle = document.getElementById('mobile-search-toggle');
+      const searchPanel = document.getElementById('mobile-search-panel');
+      const searchInput = document.getElementById('mobile-settings-search');
+
+      if (searchToggle && searchPanel) {
+        searchToggle.addEventListener('click', function () {
+          const isOpen = !searchPanel.hidden;
+          searchPanel.hidden = isOpen;
+          searchToggle.setAttribute('aria-expanded', String(!isOpen));
+          if (!isOpen && searchInput) searchInput.focus();
+        });
+      }
+
+      const profileForm = document.getElementById('profile-form');
+      const profileStatus = document.getElementById('profile-status');
+      const profileStatusText = document.getElementById('profile-status-text');
+      const displayNameInput = document.getElementById('display-name');
+
+      profileForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = displayNameInput.value.trim();
+        profileStatus.hidden = false;
+        if (!name) {
+          profileStatus.className = 'rounded-control border border-border px-md py-sm flex items-center gap-sm font-label text-label-sm bg-error-container text-on-error-container';
+          profileStatusText.textContent = 'Display name cannot be empty.';
+          return;
+        }
+        profileStatus.className = 'rounded-control border border-border px-md py-sm flex items-center gap-sm font-label text-label-sm bg-success-container text-on-success-container';
+        profileStatusText.textContent = `Display name updated to ${name}.`;
+      });
+
+      const signoutModal = document.getElementById('signout-modal');
+      const signoutBackdrop = document.getElementById('signout-backdrop');
+      const closeSignout = () => {
+        signoutModal.hidden = true;
+        signoutBackdrop.hidden = true;
+      };
+      document.getElementById('open-signout-btn').addEventListener('click', () => {
+        signoutBackdrop.hidden = false;
+        signoutModal.hidden = false;
+        document.getElementById('cancel-signout-btn').focus();
+      });
+      document.getElementById('cancel-signout-btn').addEventListener('click', closeSignout);
+      signoutBackdrop.addEventListener('click', closeSignout);
+
+      const deleteModal = document.getElementById('delete-modal');
+      const deleteBackdrop = document.getElementById('delete-backdrop');
+      const closeDelete = () => {
+        deleteModal.hidden = true;
+        deleteBackdrop.hidden = true;
+      };
+      document.getElementById('open-delete-btn').addEventListener('click', () => {
+        deleteBackdrop.hidden = false;
+        deleteModal.hidden = false;
+        document.getElementById('cancel-delete-btn').focus();
+      });
+      document.getElementById('cancel-delete-btn').addEventListener('click', closeDelete);
+      document.getElementById('confirm-delete-btn').addEventListener('click', closeDelete);
+      deleteBackdrop.addEventListener('click', closeDelete);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (!signoutModal.hidden) closeSignout();
+          if (!deleteModal.hidden) closeDelete();
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>

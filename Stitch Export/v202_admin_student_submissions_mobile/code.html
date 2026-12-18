@@ -1,0 +1,554 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Submissions — Content Studio (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#F7F4EE',
+        'on-canvas': '#1F1A17',
+        'surface': '#FFFFFF',
+        'on-surface': '#1F1A17',
+        'surface-secondary': '#EDE7DC',
+        'on-surface-secondary': '#1F1A17',
+        'primary': '#1F1A17',
+        'on-primary': '#FFFFFF',
+        'secondary-text': '#626A78',
+        'muted-ink': '#4A515E',
+        'accent': '#A85A32',
+        'on-accent': '#FFFFFF',
+        'border': '#DDD5C7',
+        'success': '#2E6F40',
+        'success-container': '#E2F1E6',
+        'on-success-container': '#2E6F40',
+        'pending': '#8B4D0A',
+        'pending-container': '#FDF1DF',
+        'on-pending-container': '#8B4D0A',
+        'error': '#B91C1C',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#B91C1C',
+      },
+      borderRadius: {
+        'control': '10px',
+        'card': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Source Serif 4"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Mobile Admin Top Header -->
+    <header class="border-b border-border bg-canvas px-lg py-md">
+      <div class="flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-xs min-w-0">
+          <button id="admin-drawer-toggle" type="button" aria-label="Open admin navigation" aria-expanded="false" aria-controls="admin-mobile-drawer" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-control bg-surface text-on-surface border border-border transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent shrink-0">
+            <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+
+          <nav aria-label="Breadcrumb" class="flex items-center gap-xs min-h-[44px] min-w-0">
+            <ol class="flex items-center gap-xs font-label text-label-sm flex-wrap">
+              <li>
+                <a href="#/admin/analytics" class="text-secondary-text hover:text-on-surface" data-design-text-token="label-sm">Analytics</a>
+              </li>
+              <li aria-hidden="true" class="text-secondary-text">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </li>
+              <li>
+                <span aria-current="page" class="text-on-surface font-medium" data-design-text-token="label-sm">Submissions</span>
+              </li>
+            </ol>
+          </nav>
+        </div>
+
+        <button type="button" aria-label="Instructor profile: Dr. Maya Lin" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-control bg-surface border border-border text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent shrink-0">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-secondary text-on-surface-secondary font-label text-label-sm" aria-hidden="true">ML</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Accessible Mobile Admin Drawer -->
+    <div id="admin-mobile-drawer" class="bg-surface-secondary border-b border-border px-lg py-lg flex flex-col gap-lg" hidden>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-sm">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-control bg-primary text-on-primary">
+            <i data-lucide="book-marked" class="w-4 h-4" aria-hidden="true"></i>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-title text-title-sm text-on-surface-secondary" data-design-text-token="title-sm">Coursework</span>
+            <span class="font-label text-label-sm text-muted-ink" data-design-text-token="label-sm">Content Studio</span>
+          </div>
+        </div>
+        <button id="admin-drawer-close" type="button" aria-label="Close admin navigation" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-control bg-surface text-on-surface border border-border">
+          <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <nav aria-label="Admin navigation">
+        <ul class="flex flex-col gap-xs">
+          <li>
+            <a href="#/admin/topics" class="flex items-center gap-md px-md min-h-[44px] rounded-control text-on-surface-secondary font-label text-label-md hover:bg-canvas">
+              <i data-lucide="layers" class="w-5 h-5" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Topics</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/admin/structure" class="flex items-center gap-md px-md min-h-[44px] rounded-control text-on-surface-secondary font-label text-label-md hover:bg-canvas">
+              <i data-lucide="git-branch" class="w-5 h-5" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Structure</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/admin/analytics" aria-current="page" class="flex items-center gap-md px-md min-h-[44px] rounded-control bg-primary text-on-primary font-label text-label-md">
+              <i data-lucide="bar-chart-3" class="w-5 h-5" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Analytics</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <!-- Main Mobile Content (16px gutters) -->
+    <main class="flex-1 px-lg py-xl flex flex-col gap-xl">
+
+      <!-- Title & State Switcher -->
+      <section aria-labelledby="submissions-title" class="flex flex-col gap-md">
+        <div class="flex flex-col gap-xs">
+          <div>
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-pending-container text-on-pending-container font-label text-label-sm">
+              <i data-lucide="shield-alert" class="w-3.5 h-3.5" aria-hidden="true"></i>
+              <span>Authorized support · Audit logged</span>
+            </span>
+          </div>
+          <h1 id="submissions-title" class="font-display text-display-lg-mobile text-on-canvas" data-design-text-token="display-lg-mobile">
+            Student submissions
+          </h1>
+          <p class="font-body text-body-md text-secondary-text">
+            Inspect individual attempts for authorized academic support and debugging investigation. Full student code export is disabled by default.
+          </p>
+        </div>
+
+        <!-- State Variant Preview Switcher -->
+        <div class="grid grid-cols-2 gap-xs bg-surface-secondary border border-border rounded-control p-xs" role="group" aria-label="Submissions state preview">
+          <button type="button" data-view-state="default" aria-pressed="true" class="view-state-btn min-h-[44px] px-sm rounded-control bg-primary text-on-primary font-label text-label-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            Authorized
+          </button>
+          <button type="button" data-view-state="forbidden" aria-pressed="false" class="view-state-btn min-h-[44px] px-sm rounded-control text-on-surface-secondary font-label text-label-sm hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            Forbidden
+          </button>
+          <button type="button" data-view-state="empty" aria-pressed="false" class="view-state-btn min-h-[44px] px-sm rounded-control text-on-surface-secondary font-label text-label-sm hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            No data
+          </button>
+          <button type="button" data-view-state="pagination-error" aria-pressed="false" class="view-state-btn min-h-[44px] px-sm rounded-control text-on-surface-secondary font-label text-label-sm hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            Page error
+          </button>
+        </div>
+      </section>
+
+      <!-- DEFAULT AUTHORIZED STATE -->
+      <div id="state-default" class="flex flex-col gap-xl">
+
+        <!-- Privacy & Retention Policy Notice -->
+        <div class="bg-surface-secondary border border-border rounded-card p-md flex flex-col gap-xs">
+          <div class="flex items-center gap-sm font-label text-label-sm text-on-surface-secondary font-medium">
+            <i data-lucide="lock" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span>Policy &amp; 90-day retention</span>
+          </div>
+          <p class="font-label text-label-sm text-muted-ink">
+            Pseudonymized IDs shown. Every individual inspection is logged in the audit trail.
+          </p>
+        </div>
+
+        <!-- Stacked Filters -->
+        <section aria-label="Filter submissions" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+          <div class="flex flex-col gap-xs">
+            <label for="filter-id" class="font-label text-label-sm text-secondary-text">Student ID</label>
+            <input id="filter-id" type="search" placeholder="Filter by ID (e.g. stu_482a)" class="w-full min-h-[44px] px-md rounded-control bg-surface border border-border font-body text-body-md text-on-surface placeholder:text-secondary-text focus:border-accent focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="filter-topic" class="font-label text-label-sm text-secondary-text">Topic &amp; version</label>
+            <select id="filter-topic" class="w-full min-h-[44px] px-md rounded-control bg-surface border border-border font-body text-body-md text-on-surface focus:border-accent focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+              <option value="all">Naive Bayes (v2.0 &amp; v2.1)</option>
+              <option value="v2.1">Naive Bayes v2.1 only</option>
+              <option value="v2.0">Naive Bayes v2.0 only</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="filter-status" class="font-label text-label-sm text-secondary-text">Status</label>
+            <select id="filter-status" class="w-full min-h-[44px] px-md rounded-control bg-surface border border-border font-body text-body-md text-on-surface focus:border-accent focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+              <option value="all">All statuses</option>
+              <option value="needs-support">Failed / Needs support</option>
+              <option value="assisted">Hint assisted</option>
+              <option value="passed">Passed</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Pagination Error Alert -->
+        <div id="pagination-error-banner" hidden role="alert" class="rounded-card border border-border bg-error-container text-on-error-container p-lg flex flex-col gap-md">
+          <div class="flex items-start gap-sm font-label text-label-sm">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true"></i>
+            <span>Could not load page 2 of submissions. The current page remains visible.</span>
+          </div>
+          <button type="button" id="retry-page-btn" class="w-full inline-flex items-center justify-center min-h-[44px] px-lg rounded-control bg-surface border border-border text-on-surface font-label text-label-sm hover:bg-canvas">
+            Retry page
+          </button>
+        </div>
+
+        <!-- Mobile Submission Row Cards -->
+        <section aria-labelledby="cards-heading" class="flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 id="cards-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+              Recorded attempts
+            </h2>
+            <span id="records-count" class="font-label text-label-sm text-secondary-text tabular-nums">
+              1–4 of 18
+            </span>
+          </div>
+
+          <div id="submission-cards" class="flex flex-col gap-md">
+            <!-- Card 1 -->
+            <article data-id="stu_482a" data-version="v2.1" data-status="needs-support" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-code text-code-sm text-on-surface">stu_482a · Cohort B</span>
+                <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-error-container text-on-error-container font-label text-label-sm">
+                  <i data-lucide="x-circle" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  <span>Failed (2/4)</span>
+                </span>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <span class="font-title text-title-sm text-on-surface">Debugging Lab #2</span>
+                <span class="font-label text-label-sm text-secondary-text">
+                  Naive Bayes <span class="font-code text-code-sm">v2.1</span> · Dec 18, 09:14 UTC
+                </span>
+              </div>
+              <button type="button" data-inspect-id="stu_482a" data-inspect-detail="Debugging Lab #2 (Naive Bayes v2.1) · Failed 2 of 4 assertions on log-space zero-count smoothing." class="inspect-btn w-full inline-flex items-center justify-center min-h-[44px] px-md rounded-control bg-surface border border-border font-label text-label-sm text-on-surface hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                Inspect attempt
+              </button>
+            </article>
+
+            <!-- Card 2 -->
+            <article data-id="stu_193c" data-version="v2.1" data-status="assisted" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-code text-code-sm text-on-surface">stu_193c · Cohort A</span>
+                <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-pending-container text-on-pending-container font-label text-label-sm">
+                  <i data-lucide="lightbulb" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  <span>Hint assisted</span>
+                </span>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <span class="font-title text-title-sm text-on-surface">Debugging Lab #1</span>
+                <span class="font-label text-label-sm text-secondary-text">
+                  Naive Bayes <span class="font-code text-code-sm">v2.1</span> · Dec 17, 18:40 UTC
+                </span>
+              </div>
+              <button type="button" data-inspect-id="stu_193c" data-inspect-detail="Debugging Lab #1 (Naive Bayes v2.1) · Passed 4 of 4 assertions after viewing 1 structural hint." class="inspect-btn w-full inline-flex items-center justify-center min-h-[44px] px-md rounded-control bg-surface border border-border font-label text-label-sm text-on-surface hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                Inspect attempt
+              </button>
+            </article>
+
+            <!-- Card 3 -->
+            <article data-id="stu_710f" data-version="v2.1" data-status="passed" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-code text-code-sm text-on-surface">stu_710f · Cohort B</span>
+                <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  <span>Passed (8/10)</span>
+                </span>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <span class="font-title text-title-sm text-on-surface">MCQ Assessment</span>
+                <span class="font-label text-label-sm text-secondary-text">
+                  Naive Bayes <span class="font-code text-code-sm">v2.1</span> · Dec 17, 14:22 UTC
+                </span>
+              </div>
+              <button type="button" data-inspect-id="stu_710f" data-inspect-detail="MCQ Assessment (Naive Bayes v2.1) · 8 of 10 correct; missed Q04 and Q09." class="inspect-btn w-full inline-flex items-center justify-center min-h-[44px] px-md rounded-control bg-surface border border-border font-label text-label-sm text-on-surface hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                Inspect attempt
+              </button>
+            </article>
+
+            <!-- Card 4 -->
+            <article data-id="stu_304e" data-version="v2.0" data-status="needs-support" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-code text-code-sm text-on-surface">stu_304e · Cohort A</span>
+                <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-error-container text-on-error-container font-label text-label-sm">
+                  <i data-lucide="x-circle" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  <span>Failed (1/4)</span>
+                </span>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <span class="font-title text-title-sm text-on-surface">Debugging Lab #2</span>
+                <span class="font-label text-label-sm text-secondary-text">
+                  Naive Bayes <span class="font-code text-code-sm">v2.0</span> · Dec 16, 11:05 UTC
+                </span>
+              </div>
+              <button type="button" data-inspect-id="stu_304e" data-inspect-detail="Debugging Lab #2 (Naive Bayes v2.0) · Prior schema; failed 3 of 4 assertions." class="inspect-btn w-full inline-flex items-center justify-center min-h-[44px] px-md rounded-control bg-surface border border-border font-label text-label-sm text-on-surface hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                Inspect attempt
+              </button>
+            </article>
+          </div>
+
+          <!-- Mobile Pagination -->
+          <div class="flex items-center justify-between gap-sm pt-xs">
+            <button type="button" disabled class="flex-1 inline-flex items-center justify-center min-h-[44px] px-md rounded-control bg-surface border border-border font-label text-label-sm text-secondary-text opacity-50 cursor-not-allowed">
+              Previous
+            </button>
+            <span class="font-label text-label-sm text-secondary-text px-sm tabular-nums">1 / 5</span>
+            <button type="button" id="next-page-btn" class="flex-1 inline-flex items-center justify-center min-h-[44px] px-md rounded-control bg-surface border border-border font-label text-label-sm text-on-surface hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              Next
+            </button>
+          </div>
+        </section>
+
+        <!-- Authorized Inspection Detail Card -->
+        <section id="inspector-panel" hidden aria-live="polite" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-surface-secondary text-on-surface-secondary font-label text-label-sm">
+              <i data-lucide="eye" class="w-3.5 h-3.5" aria-hidden="true"></i>
+              <span id="inspector-id" class="font-code text-code-sm">stu_482a</span>
+            </span>
+            <button type="button" id="close-inspector-btn" class="inline-flex items-center justify-center min-h-[44px] px-md rounded-control bg-surface border border-border font-label text-label-sm text-on-surface">
+              Close
+            </button>
+          </div>
+          <p id="inspector-detail" class="font-body text-body-md text-on-surface"></p>
+          <p class="font-label text-label-sm text-secondary-text">
+            Bulk code export is disabled. Logged under Dr. Maya Lin.
+          </p>
+        </section>
+
+        <!-- Access Audit Log -->
+        <section aria-labelledby="audit-heading" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 id="audit-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+              Access audit log
+            </h2>
+            <span class="font-label text-label-sm text-secondary-text">Immutable</span>
+          </div>
+          <ul id="audit-list" class="divide-y divide-border font-label text-label-sm">
+            <li class="py-sm flex flex-col gap-xs">
+              <span class="text-on-surface">Dr. Maya Lin inspected <span class="font-code text-code-sm">stu_482a</span></span>
+              <span class="text-secondary-text tabular-nums">Debugging Lab #2 · Dec 18, 09:42 UTC</span>
+            </li>
+            <li class="py-sm flex flex-col gap-xs">
+              <span class="text-on-surface">Dr. Maya Lin inspected <span class="font-code text-code-sm">stu_193c</span></span>
+              <span class="text-secondary-text tabular-nums">Debugging Lab #1 · Dec 17, 16:15 UTC</span>
+            </li>
+          </ul>
+        </section>
+
+      </div>
+
+      <!-- FORBIDDEN STATE (hidden by default) -->
+      <section id="state-forbidden" hidden aria-labelledby="forbidden-heading" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+        <div>
+          <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-error-container text-on-error-container font-label text-label-sm">
+            <i data-lucide="lock" class="w-4 h-4" aria-hidden="true"></i>
+            <span>403 · Support authorization required</span>
+          </span>
+        </div>
+        <h2 id="forbidden-heading" class="font-headline text-headline-md text-on-surface">
+          Individual submissions are restricted
+        </h2>
+        <p class="font-body text-body-md text-secondary-text">
+          Your instructor role includes aggregate topic analytics, but individual student submission inspection requires explicit cohort support authorization.
+        </p>
+        <a href="#/admin/analytics" class="w-full inline-flex items-center justify-center gap-sm min-h-[44px] px-lg rounded-control bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+          <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+          <span>Back to aggregate analytics</span>
+        </a>
+      </section>
+
+      <!-- NO DATA STATE (hidden by default) -->
+      <section id="state-empty" hidden aria-labelledby="empty-heading" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+        <div>
+          <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-secondary text-on-surface-secondary font-label text-label-sm">
+            <i data-lucide="inbox" class="w-4 h-4" aria-hidden="true"></i>
+            <span>0 matching submissions</span>
+          </span>
+        </div>
+        <h2 id="empty-heading" class="font-headline text-headline-md text-on-surface">
+          No student submissions found
+        </h2>
+        <p class="font-body text-body-md text-secondary-text">
+          No recorded attempts match the selected topic version or status filter within the 90-day retention window.
+        </p>
+        <button type="button" id="reset-empty-btn" class="w-full inline-flex items-center justify-center min-h-[44px] px-lg rounded-control bg-surface border border-border text-on-surface font-label text-label-md hover:bg-surface-secondary">
+          Reset filters
+        </button>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const drawerToggle = document.getElementById('admin-drawer-toggle');
+      const drawerClose = document.getElementById('admin-drawer-close');
+      const drawer = document.getElementById('admin-mobile-drawer');
+
+      if (drawerToggle && drawer) {
+        drawerToggle.addEventListener('click', () => {
+          const isOpen = !drawer.hidden;
+          drawer.hidden = isOpen;
+          drawerToggle.setAttribute('aria-expanded', String(!isOpen));
+        });
+      }
+      if (drawerClose && drawer) {
+        drawerClose.addEventListener('click', () => {
+          drawer.hidden = true;
+          if (drawerToggle) drawerToggle.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      const stateButtons = Array.from(document.querySelectorAll('.view-state-btn'));
+      const defaultEl = document.getElementById('state-default');
+      const forbiddenEl = document.getElementById('state-forbidden');
+      const emptyEl = document.getElementById('state-empty');
+      const pageErrorBanner = document.getElementById('pagination-error-banner');
+
+      function setViewState(key) {
+        defaultEl.hidden = key === 'forbidden' || key === 'empty';
+        forbiddenEl.hidden = key !== 'forbidden';
+        emptyEl.hidden = key !== 'empty';
+        pageErrorBanner.hidden = key !== 'pagination-error';
+
+        stateButtons.forEach((b) => {
+          const active = b.getAttribute('data-view-state') === key;
+          b.setAttribute('aria-pressed', String(active));
+          b.className = active
+            ? 'view-state-btn min-h-[44px] px-sm rounded-control bg-primary text-on-primary font-label text-label-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+            : 'view-state-btn min-h-[44px] px-sm rounded-control text-on-surface-secondary font-label text-label-sm hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+        });
+      }
+
+      stateButtons.forEach((btn) => {
+        btn.addEventListener('click', () => setViewState(btn.getAttribute('data-view-state')));
+      });
+
+      document.getElementById('reset-empty-btn').addEventListener('click', () => setViewState('default'));
+      document.getElementById('retry-page-btn').addEventListener('click', () => {
+        pageErrorBanner.hidden = true;
+      });
+
+      const inspectorPanel = document.getElementById('inspector-panel');
+      const inspectorId = document.getElementById('inspector-id');
+      const inspectorDetail = document.getElementById('inspector-detail');
+      const auditList = document.getElementById('audit-list');
+
+      Array.from(document.querySelectorAll('.inspect-btn')).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-inspect-id');
+          inspectorId.textContent = id;
+          inspectorDetail.textContent = btn.getAttribute('data-inspect-detail');
+          inspectorPanel.hidden = false;
+
+          const li = document.createElement('li');
+          li.className = 'py-sm flex flex-col gap-xs';
+          li.innerHTML = `<span class="text-on-surface">Dr. Maya Lin inspected <span class="font-code text-code-sm">${id}</span></span><span class="text-secondary-text tabular-nums">Authorized support &middot; Just now</span>`;
+          auditList.prepend(li);
+        });
+      });
+
+      document.getElementById('close-inspector-btn').addEventListener('click', () => {
+        inspectorPanel.hidden = true;
+      });
+
+      const idInput = document.getElementById('filter-id');
+      const topicSelect = document.getElementById('filter-topic');
+      const statusSelect = document.getElementById('filter-status');
+      const cards = Array.from(document.querySelectorAll('#submission-cards > article'));
+      const recordsCount = document.getElementById('records-count');
+
+      function applyFilters() {
+        const q = idInput.value.trim().toLowerCase();
+        const v = topicSelect.value;
+        const s = statusSelect.value;
+        let visible = 0;
+
+        cards.forEach((card) => {
+          const matchQ = !q || card.getAttribute('data-id').includes(q);
+          const matchV = v === 'all' || card.getAttribute('data-version') === v;
+          const matchS = s === 'all' || card.getAttribute('data-status') === s;
+          const show = matchQ && matchV && matchS;
+          card.hidden = !show;
+          if (show) visible += 1;
+        });
+
+        recordsCount.textContent = `${visible} of 18`;
+      }
+
+      idInput.addEventListener('input', applyFilters);
+      topicSelect.addEventListener('change', applyFilters);
+      statusSelect.addEventListener('change', applyFilters);
+    })();
+  </script>
+
+
+</body></html>

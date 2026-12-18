@@ -1,0 +1,388 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Industry case study — Naive Bayes — Academic Workspace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#F7F4EE',
+        'on-canvas': '#1F1A17',
+        'surface': '#FFFFFF',
+        'on-surface': '#1F1A17',
+        'surface-secondary': '#EDE7DC',
+        'on-surface-secondary': '#1F1A17',
+        'primary': '#1F1A17',
+        'on-primary': '#FFFFFF',
+        'secondary-text': '#626A78',
+        'muted-ink': '#4A515E',
+        'accent': '#A85A32',
+        'on-accent': '#FFFFFF',
+        'border': '#DDD5C7',
+        'success': '#2E6F40',
+        'success-container': '#E2F1E6',
+        'on-success-container': '#2E6F40',
+        'pending': '#8B4D0A',
+        'pending-container': '#FDF1DF',
+        'on-pending-container': '#8B4D0A',
+        'error': '#B91C1C',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#B91C1C',
+      },
+      borderRadius: {
+        'control': '10px',
+        'card': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Source Serif 4"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Reader Shell Header (64px, No Sidebar, No Duplicate Nav) -->
+    <header class="h-16 border-b border-border bg-canvas px-lg md:px-2xl">
+      <div class="max-w-[1200px] h-full mx-auto flex items-center justify-between gap-lg">
+        <div class="flex items-center gap-lg min-w-0">
+          <a href="#/learn/machine-learning/naive-bayes" class="inline-flex items-center gap-xs min-h-[44px] px-sm rounded-control font-label text-label-md text-on-surface hover:bg-surface-secondary transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent shrink-0">
+            <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-md">Back to topic</span>
+          </a>
+
+          <span class="hidden sm:inline-block h-5 w-px bg-border" aria-hidden="true"></span>
+
+          <span class="hidden md:inline font-title text-title-sm text-on-surface truncate" data-design-text-token="title-sm">
+            Naive Bayes — Industry Case Study
+          </span>
+        </div>
+
+        <div class="flex items-center gap-md shrink-0">
+          <span id="header-read-badge" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-secondary text-on-surface-secondary font-label text-label-sm">
+            <i data-lucide="book-open" class="w-4 h-4" aria-hidden="true"></i>
+            <span id="header-read-text" data-design-text-token="label-sm">Unread · ~7 min read</span>
+          </span>
+
+          <button id="header-mark-read-btn" type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center min-h-[44px] px-lg py-xs rounded-control bg-surface text-on-surface border border-border font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <span id="header-mark-read-label" data-design-text-token="label-md">Mark as read</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 720px Editorial Reader Body -->
+    <main class="flex-1 px-lg md:px-2xl py-2xl">
+      <article class="max-w-[720px] mx-auto flex flex-col gap-2xl">
+
+        <!-- Article Header & Evidence Metadata -->
+        <header class="flex flex-col gap-md pb-xl border-b border-border">
+          <div class="flex flex-wrap items-center gap-sm">
+            <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+              <i data-lucide="file-check-2" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-sm">Documented deployment</span>
+            </span>
+            <span class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">
+              Email &amp; Messaging Systems
+            </span>
+            <span aria-hidden="true" class="text-secondary-text">·</span>
+            <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">
+              Last reviewed Dec 10, 2026 · <span class="font-code text-code-sm text-on-surface">v1.4</span>
+            </span>
+          </div>
+
+          <h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-canvas text-balance" data-design-text-token="display-lg">
+            High-Throughput Email Triage with Multinomial Naive Bayes
+          </h1>
+
+          <p class="font-body text-body-md text-secondary-text text-pretty" data-design-text-token="body-md">
+            How mail transfer agents use log-space Naive Bayes as a sub-millisecond first-pass filter before invoking heavier neural or gradient-boosted classifiers, based on documented spam-filtering literature.
+          </p>
+        </header>
+
+        <!-- Section 1: Problem -->
+        <section aria-labelledby="problem-heading" class="flex flex-col gap-md">
+          <h2 id="problem-heading" class="font-headline text-headline-md text-on-canvas" data-design-text-token="headline-md">
+            The engineering problem
+          </h2>
+          <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+            An SMTP ingress gateway must decide whether to accept, quarantine, or route millions of incoming messages per hour within a strict per-message latency budget under 5 ms. Static keyword blocklists break down as senders obfuscate terms, while running deep transformer encoders on every raw message exhausts GPU capacity during traffic spikes.
+          </p>
+        </section>
+
+        <!-- Section 2: Architecture Diagram -->
+        <section aria-labelledby="architecture-heading" class="flex flex-col gap-md">
+          <h2 id="architecture-heading" class="font-headline text-headline-md text-on-canvas" data-design-text-token="headline-md">
+            Where the algorithm fits
+          </h2>
+
+          <figure role="img" aria-label="Four-stage email triage pipeline: SMTP Ingress tokenizes headers and body, Multinomial Naive Bayes computes log-posterior in under 2 milliseconds, Threshold Router sends clear ham or spam directly and forwards uncertain messages to a heavy classifier, and user reports update Laplace-smoothed token counts." class="bg-surface border border-border rounded-card p-xl flex flex-col gap-lg">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-md items-stretch">
+              <div class="p-md rounded-control bg-canvas border border-border flex flex-col gap-xs">
+                <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">01 · Ingress</span>
+                <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Tokenize</span>
+                <span class="font-body text-body-md text-secondary-text" data-design-text-token="body-md">Extract header &amp; body n-grams</span>
+              </div>
+
+              <div class="p-md rounded-control bg-primary text-on-primary flex flex-col gap-xs">
+                <span class="font-label text-label-sm text-surface-secondary tabular-nums" data-design-text-token="label-sm">02 · Fast Tier</span>
+                <span class="font-title text-title-sm text-on-primary" data-design-text-token="title-sm">Naive Bayes</span>
+                <span class="font-code text-code-sm text-surface-secondary" data-design-text-token="code-sm">O(|doc|) &lt; 2 ms</span>
+              </div>
+
+              <div class="p-md rounded-control bg-canvas border border-border flex flex-col gap-xs">
+                <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">03 · Triage</span>
+                <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Route</span>
+                <span class="font-body text-body-md text-secondary-text" data-design-text-token="body-md">Escalate gray-zone cases to ML</span>
+              </div>
+
+              <div class="p-md rounded-control bg-canvas border border-border flex flex-col gap-xs">
+                <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">04 · Update</span>
+                <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Re-index</span>
+                <span class="font-body text-body-md text-secondary-text" data-design-text-token="body-md">Increment token counts online</span>
+              </div>
+            </div>
+
+            <figcaption class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">
+              Figure 1 — Tiered triage architecture. Naive Bayes resolves high-confidence ham and spam immediately, reserving expensive models for ambiguous messages.
+            </figcaption>
+          </figure>
+        </section>
+
+        <!-- Section 3: Why Chosen -->
+        <section aria-labelledby="why-heading" class="flex flex-col gap-md">
+          <h2 id="why-heading" class="font-headline text-headline-md text-on-canvas" data-design-text-token="headline-md">
+            Why Naive Bayes was chosen
+          </h2>
+          <ul class="flex flex-col gap-sm pl-lg list-disc text-on-surface font-body text-body-md">
+            <li><span data-design-text-token="body-md"><strong class="font-medium">Predictable O(|doc|) inference:</strong> Scoring a message requires one hash-table lookup and floating-point addition per unique token.</span></li>
+            <li><span data-design-text-token="body-md"><strong class="font-medium">Incremental updates:</strong> When users flag a new spam campaign, engineers increment per-class token counts without running a full gradient-descent retraining job.</span></li>
+            <li><span data-design-text-token="body-md"><strong class="font-medium">Auditable log-odds:</strong> Support teams can inspect exactly which header or body tokens pushed a message over the quarantine threshold.</span></li>
+          </ul>
+        </section>
+
+        <!-- Section 4: Alternatives & Tradeoffs -->
+        <section aria-labelledby="tradeoffs-heading" class="flex flex-col gap-md">
+          <h2 id="tradeoffs-heading" class="font-headline text-headline-md text-on-canvas" data-design-text-token="headline-md">
+            Alternatives and tradeoffs
+          </h2>
+
+          <div class="bg-surface border border-border rounded-card overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-secondary border-b border-border">
+                  <th class="p-md font-label text-label-sm text-on-surface-secondary" data-design-text-token="label-sm">Model</th>
+                  <th class="p-md font-label text-label-sm text-on-surface-secondary" data-design-text-token="label-sm">Latency</th>
+                  <th class="p-md font-label text-label-sm text-on-surface-secondary" data-design-text-token="label-sm">Online update</th>
+                  <th class="p-md font-label text-label-sm text-on-surface-secondary" data-design-text-token="label-sm">Correlated features</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border font-body text-body-md">
+                <tr>
+                  <td class="p-md font-medium text-on-surface" data-design-text-token="body-md">Multinomial Naive Bayes</td>
+                  <td class="p-md font-code text-code-sm text-on-surface" data-design-text-token="code-sm">&lt; 2 ms CPU</td>
+                  <td class="p-md text-on-success-container" data-design-text-token="body-md">O(1) count increment</td>
+                  <td class="p-md text-secondary-text" data-design-text-token="body-md">Double-counts correlated tokens</td>
+                </tr>
+                <tr>
+                  <td class="p-md font-medium text-on-surface" data-design-text-token="body-md">L2 Logistic Regression</td>
+                  <td class="p-md font-code text-code-sm text-on-surface" data-design-text-token="code-sm">~4 ms CPU</td>
+                  <td class="p-md text-secondary-text" data-design-text-token="body-md">Requires SGD / batch</td>
+                  <td class="p-md text-on-success-container" data-design-text-token="body-md">Calibrated weights</td>
+                </tr>
+                <tr>
+                  <td class="p-md font-medium text-on-surface" data-design-text-token="body-md">Transformer Encoder</td>
+                  <td class="p-md font-code text-code-sm text-on-surface" data-design-text-token="code-sm">25–60 ms GPU</td>
+                  <td class="p-md text-secondary-text" data-design-text-token="body-md">Expensive fine-tuning</td>
+                  <td class="p-md text-on-success-container" data-design-text-token="body-md">Models full context</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 5: Limitations -->
+        <section aria-labelledby="limitations-heading" class="flex flex-col gap-md">
+          <h2 id="limitations-heading" class="font-headline text-headline-md text-on-canvas" data-design-text-token="headline-md">
+            Known limitations
+          </h2>
+          <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+            Because Naive Bayes multiplies token likelihoods independently, an attacker can stuff a phishing email with hundreds of benign words (&#34;meeting&#34;, &#34;schedule&#34;, &#34;invoice&#34;) to dilute spam evidence. Similarly, probability calibration is poor: extreme posteriors near 0.0 or 1.0 reflect independence violations rather than true uncertainty, so thresholds must be tuned empirically on validation traffic.
+          </p>
+        </section>
+
+        <!-- Section 6: Optional Engineering Reflection (Not Scored) -->
+        <section aria-labelledby="reflection-heading" class="bg-surface border border-border rounded-card p-xl flex flex-col gap-md">
+          <div class="flex flex-wrap items-center justify-between gap-sm">
+            <h2 id="reflection-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+              Engineering reflection
+            </h2>
+            <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-secondary text-on-surface-secondary font-label text-label-sm">
+              <i data-lucide="pen-line" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-sm">Optional · Not scored</span>
+            </span>
+          </div>
+
+          <p class="font-body text-body-md text-secondary-text text-pretty" data-design-text-token="body-md">
+            If an attacker appends 200 benign corporate words to a phishing email, why does summing log-likelihoods shift the prediction toward <span class="font-code text-code-sm text-on-surface">ham</span>, and how would you mitigate it?
+          </p>
+
+          <textarea id="reflection-input" rows="3" aria-label="Optional engineering reflection note" placeholder="Write a brief note for your own study log..." class="w-full p-md rounded-control bg-canvas border border-border font-body text-body-md text-on-surface placeholder:text-secondary-text focus:border-accent focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-md">
+            <button id="save-reflection-btn" type="button" class="inline-flex items-center justify-center min-h-[44px] px-lg py-xs rounded-control bg-surface text-on-surface border border-border font-label text-label-md hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <span id="save-reflection-label" data-design-text-token="label-md">Save reflection note</span>
+            </button>
+            <span class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">
+              Notes &amp; read status do not count toward topic mastery
+            </span>
+          </div>
+        </section>
+
+        <!-- Section 7: Sources with Dates -->
+        <section aria-labelledby="sources-heading" class="flex flex-col gap-md">
+          <h2 id="sources-heading" class="font-headline text-headline-md text-on-canvas" data-design-text-token="headline-md">
+            Verified sources
+          </h2>
+          <ul class="flex flex-col gap-sm">
+            <li class="p-md rounded-control bg-surface border border-border flex flex-wrap items-center justify-between gap-sm">
+              <div class="flex flex-col gap-xs">
+                <a href="https://scholar.google.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-title text-title-sm text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent rounded-control">
+                  <span data-design-text-token="title-sm">Sahami et al. — A Bayesian Approach to Filtering Junk E-Mail</span>
+                  <i data-lucide="external-link" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                </a>
+                <span class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">
+                  AAAI Workshop on Learning for Text Categorization · Published 1998
+                </span>
+              </div>
+            </li>
+
+            <li class="p-md rounded-control bg-surface border border-border flex flex-wrap items-center justify-between gap-sm">
+              <div class="flex flex-col gap-xs">
+                <a href="https://paulgraham.com/spam.html" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-title text-title-sm text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent rounded-control">
+                  <span data-design-text-token="title-sm">Graham — A Plan for Spam</span>
+                  <i data-lucide="external-link" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                </a>
+                <span class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">
+                  Documented production spam filter heuristics · Published Aug 2002
+                </span>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Bottom Explicit Mark Read & Jump Actions -->
+        <footer class="pt-xl border-t border-border flex flex-wrap items-center justify-between gap-md">
+          <button id="footer-mark-read-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-control bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i>
+            <span id="footer-mark-read-label" data-design-text-token="label-md">Mark case study as read</span>
+          </button>
+
+          <div class="flex flex-wrap items-center gap-sm">
+            <a href="#/learn/machine-learning/naive-bayes/quiz" class="inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-xs rounded-control bg-surface text-on-surface border border-border font-label text-label-md hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <span data-design-text-token="label-md">Jump to MCQ quiz</span>
+            </a>
+            <a href="#/learn/machine-learning/naive-bayes/debug" class="inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-xs rounded-control bg-surface text-on-surface border border-border font-label text-label-md hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <span data-design-text-token="label-md">Jump to debugging lab</span>
+            </a>
+          </div>
+        </footer>
+
+      </article>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const headerBadge = document.getElementById('header-read-badge');
+      const headerReadText = document.getElementById('header-read-text');
+      const headerBtn = document.getElementById('header-mark-read-btn');
+      const headerBtnLabel = document.getElementById('header-mark-read-label');
+      const footerBtn = document.getElementById('footer-mark-read-btn');
+      const footerBtnLabel = document.getElementById('footer-mark-read-label');
+      const saveReflectionBtn = document.getElementById('save-reflection-btn');
+      const saveReflectionLabel = document.getElementById('save-reflection-label');
+
+      function markAsRead() {
+        headerBadge.classList.remove('bg-surface-secondary', 'text-on-surface-secondary');
+        headerBadge.classList.add('bg-success-container', 'text-on-success-container');
+        headerReadText.textContent = 'Read · Not mastery';
+        headerBtnLabel.textContent = 'Marked as read';
+        footerBtnLabel.textContent = 'Marked as read';
+        headerBtn.disabled = true;
+        footerBtn.disabled = true;
+      }
+
+      if (headerBtn) headerBtn.addEventListener('click', markAsRead);
+      if (footerBtn) footerBtn.addEventListener('click', markAsRead);
+
+      if (saveReflectionBtn && saveReflectionLabel) {
+        saveReflectionBtn.addEventListener('click', function () {
+          saveReflectionLabel.textContent = 'Reflection note saved';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

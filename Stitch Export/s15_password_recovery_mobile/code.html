@@ -1,0 +1,298 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Password Recovery — Coursework (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#F7F4EE',
+        'on-canvas': '#1F1A17',
+        'surface': '#FFFFFF',
+        'on-surface': '#1F1A17',
+        'surface-secondary': '#EDE7DC',
+        'on-surface-secondary': '#1F1A17',
+        'primary': '#1F1A17',
+        'on-primary': '#FFFFFF',
+        'secondary-text': '#626A78',
+        'muted-ink': '#4A515E',
+        'accent': '#A85A32',
+        'on-accent': '#FFFFFF',
+        'border': '#DDD5C7',
+        'success': '#2E6F40',
+        'success-container': '#E2F1E6',
+        'on-success-container': '#2E6F40',
+        'pending': '#8B4D0A',
+        'pending-container': '#FDF1DF',
+        'on-pending-container': '#8B4D0A',
+        'error': '#B91C1C',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#B91C1C',
+      },
+      borderRadius: {
+        'control': '10px',
+        'card': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Source Serif 4"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Compact Mobile Auth Shell Header (16px margins) -->
+  <header class="px-lg py-md border-b border-border bg-canvas">
+    <div class="flex items-center justify-between gap-sm">
+      <a href="#/" class="inline-flex items-center gap-sm min-h-[44px] rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-control bg-primary text-on-primary">
+          <i data-lucide="book-marked" class="w-4 h-4" aria-hidden="true"></i>
+        </span>
+        <span class="font-title text-title-sm text-on-canvas tracking-tight" data-design-text-token="title-sm">Coursework</span>
+      </a>
+
+      <a href="#/library" class="inline-flex items-center gap-xs min-h-[44px] px-sm rounded-control font-label text-label-sm text-secondary-text hover:text-on-surface hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+        <span>Back to library</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Full-Width Mobile Recovery Card with 16px Margins -->
+  <main class="flex-1 px-lg py-xl flex flex-col justify-center">
+
+    <section aria-labelledby="reset-title" class="w-full bg-surface border border-border rounded-card p-xl flex flex-col gap-lg">
+
+      <!-- Variant Switcher: Request Reset / Set New Password -->
+      <div role="tablist" aria-label="Recovery step" class="grid grid-cols-2 gap-xs p-xs rounded-control bg-canvas border border-border">
+        <button type="button" role="tab" id="tab-request" aria-selected="true" class="min-h-[44px] px-sm rounded-control bg-primary text-on-primary font-label text-label-sm whitespace-nowrap">
+          Request reset
+        </button>
+        <button type="button" role="tab" id="tab-update" aria-selected="false" class="min-h-[44px] px-sm rounded-control text-on-surface font-label text-label-sm whitespace-nowrap hover:bg-surface-secondary">
+          Set new password
+        </button>
+      </div>
+
+      <!-- Card Header -->
+      <div class="flex flex-col gap-xs">
+        <h1 id="reset-title" class="font-display text-display-lg-mobile text-on-surface" data-design-text-token="display-lg-mobile">
+          Reset password
+        </h1>
+        <p id="reset-subtitle" class="font-body text-body-md text-secondary-text">
+          Enter your account email. If it is registered, we will send a single-use recovery link.
+        </p>
+      </div>
+
+      <!-- Accessible Status / Error Alert -->
+      <div id="reset-alert" hidden role="alert" aria-live="assertive" class="rounded-control border border-border px-md py-sm flex items-start gap-sm font-label text-label-sm">
+        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true"></i>
+        <span id="reset-alert-text"></span>
+      </div>
+
+      <!-- Step 1: Request Reset Form -->
+      <form id="request-form" novalidate class="flex flex-col gap-md">
+        <div class="flex flex-col gap-xs">
+          <label for="reset-email" class="font-label text-label-sm text-on-surface font-medium">
+            Email address
+          </label>
+          <input id="reset-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="name@university.edu" required class="w-full min-h-[44px] px-md rounded-control bg-surface border border-border font-body text-body-md text-on-surface placeholder:text-secondary-text focus:border-accent focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        </div>
+
+        <button type="submit" class="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-lg rounded-control bg-primary text-on-primary font-label text-label-md hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          <span>Send recovery link</span>
+        </button>
+
+        <p class="font-label text-label-sm text-secondary-text">
+          Recovery links expire after 60 minutes. Requesting a new link invalidates earlier ones.
+        </p>
+      </form>
+
+      <!-- Step 2: Set New Password Form -->
+      <form id="update-form" hidden novalidate class="flex flex-col gap-md">
+        <div class="bg-canvas border border-border rounded-control px-md py-sm flex items-center justify-between gap-sm font-label text-label-sm">
+          <span class="text-on-surface">Recovery session active</span>
+          <span class="font-code text-code-sm text-secondary-text">Expires in 58m</span>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <label for="new-password" class="font-label text-label-sm text-on-surface font-medium">
+            New password
+          </label>
+          <div class="relative flex items-center">
+            <input id="new-password" name="newPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters" required class="w-full min-h-[44px] pl-md pr-12 rounded-control bg-surface border border-border font-body text-body-md text-on-surface placeholder:text-secondary-text focus:border-accent focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <button type="button" id="toggle-new-pw" aria-label="Show new password" aria-pressed="false" class="absolute right-1 inline-flex items-center justify-center min-w-[40px] min-h-[40px] rounded-control text-secondary-text hover:text-on-surface">
+              <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <label for="confirm-password" class="font-label text-label-sm text-on-surface font-medium">
+            Confirm new password
+          </label>
+          <input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter new password" required class="w-full min-h-[44px] px-md rounded-control bg-surface border border-border font-body text-body-md text-on-surface placeholder:text-secondary-text focus:border-accent focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        </div>
+
+        <button type="submit" class="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-lg rounded-control bg-primary text-on-primary font-label text-label-md hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          <span>Update password</span>
+        </button>
+
+        <button type="button" id="restart-recovery-btn" class="w-full inline-flex items-center justify-center min-h-[44px] px-md rounded-control bg-surface border border-border font-label text-label-sm text-secondary-text hover:text-on-surface hover:bg-surface-secondary">
+          Link expired? Request a new one
+        </button>
+      </form>
+
+      <!-- Back to Sign In Footer -->
+      <div class="pt-md border-t border-border flex items-center justify-between gap-sm font-label text-label-sm">
+        <span class="text-secondary-text">Remembered your password?</span>
+        <a href="#/auth" class="font-label text-label-sm text-accent font-medium hover:underline min-h-[44px] inline-flex items-center px-xs -my-2 rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          Back to sign in
+        </a>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      const tabReq = document.getElementById('tab-request');
+      const tabUpd = document.getElementById('tab-update');
+      const formReq = document.getElementById('request-form');
+      const formUpd = document.getElementById('update-form');
+      const title = document.getElementById('reset-title');
+      const subtitle = document.getElementById('reset-subtitle');
+      const alertBox = document.getElementById('reset-alert');
+      const alertText = document.getElementById('reset-alert-text');
+
+      function showAlert(kind, msg) {
+        alertBox.hidden = false;
+        alertBox.className = kind === 'success'
+          ? 'rounded-control border border-border px-md py-sm flex items-start gap-sm font-label text-label-sm bg-success-container text-on-success-container'
+          : 'rounded-control border border-border px-md py-sm flex items-start gap-sm font-label text-label-sm bg-error-container text-on-error-container';
+        alertText.textContent = msg;
+      }
+
+      function clearAlert() {
+        alertBox.hidden = true;
+      }
+
+      function switchStep(step) {
+        const isReq = step === 'request';
+        clearAlert();
+        tabReq.setAttribute('aria-selected', isReq ? 'true' : 'false');
+        tabUpd.setAttribute('aria-selected', !isReq ? 'true' : 'false');
+        tabReq.className = isReq
+          ? 'min-h-[44px] px-sm rounded-control bg-primary text-on-primary font-label text-label-sm whitespace-nowrap'
+          : 'min-h-[44px] px-sm rounded-control text-on-surface font-label text-label-sm whitespace-nowrap hover:bg-surface-secondary';
+        tabUpd.className = !isReq
+          ? 'min-h-[44px] px-sm rounded-control bg-primary text-on-primary font-label text-label-sm whitespace-nowrap'
+          : 'min-h-[44px] px-sm rounded-control text-on-surface font-label text-label-sm whitespace-nowrap hover:bg-surface-secondary';
+        formReq.hidden = !isReq;
+        formUpd.hidden = isReq;
+        title.textContent = isReq ? 'Reset password' : 'Set new password';
+        subtitle.textContent = isReq
+          ? 'Enter your account email. If it is registered, we will send a single-use recovery link.'
+          : 'Choose a strong password for your account. Your previous password will stop working immediately.';
+      }
+
+      tabReq.addEventListener('click', () => switchStep('request'));
+      tabUpd.addEventListener('click', () => switchStep('update'));
+      document.getElementById('restart-recovery-btn').addEventListener('click', () => switchStep('request'));
+
+      const newPw = document.getElementById('new-password');
+      const toggleNewPw = document.getElementById('toggle-new-pw');
+      toggleNewPw.addEventListener('click', () => {
+        const isHidden = newPw.type === 'password';
+        newPw.type = isHidden ? 'text' : 'password';
+        toggleNewPw.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+        toggleNewPw.setAttribute('aria-label', isHidden ? 'Hide new password' : 'Show new password');
+      });
+
+      formReq.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('reset-email').value.trim();
+        if (!email || !email.includes('@')) {
+          showAlert('error', 'Enter a valid email address.');
+          return;
+        }
+        showAlert('success', 'If an account matches that address, a recovery link has been sent. Check your inbox.');
+      });
+
+      formUpd.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const p1 = newPw.value;
+        const p2 = document.getElementById('confirm-password').value;
+        if (p1.length < 8) {
+          showAlert('error', 'Password must be at least 8 characters.');
+          return;
+        }
+        if (p1 !== p2) {
+          showAlert('error', 'Passwords do not match.');
+          return;
+        }
+        showAlert('success', 'Password updated. You can now return to sign in.');
+      });
+    })();
+  </script>
+
+
+</body></html>

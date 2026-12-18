@@ -1,0 +1,399 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Topic Details: Naive Bayes — Content Studio (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#F7F4EE',
+        'on-canvas': '#1F1A17',
+        'surface': '#FFFFFF',
+        'on-surface': '#1F1A17',
+        'surface-secondary': '#EDE7DC',
+        'on-surface-secondary': '#1F1A17',
+        'primary': '#1F1A17',
+        'on-primary': '#FFFFFF',
+        'secondary-text': '#626A78',
+        'muted-ink': '#4A515E',
+        'accent': '#A85A32',
+        'on-accent': '#FFFFFF',
+        'border': '#DDD5C7',
+        'success': '#2E6F40',
+        'success-container': '#E2F1E6',
+        'on-success-container': '#2E6F40',
+        'pending': '#8B4D0A',
+        'pending-container': '#FDF1DF',
+        'on-pending-container': '#8B4D0A',
+        'error': '#B91C1C',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#B91C1C',
+      },
+      borderRadius: {
+        'control': '10px',
+        'card': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Source Serif 4"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+
+  <div class="min-h-[884px] flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Mobile Admin Top Header -->
+    <header class="border-b border-border bg-canvas px-lg py-md">
+      <div class="flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-xs min-w-0">
+          <button id="admin-drawer-toggle" type="button" aria-label="Open admin navigation" aria-expanded="false" aria-controls="admin-mobile-drawer" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-control bg-surface text-on-surface border border-border transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent shrink-0">
+            <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+
+          <nav aria-label="Breadcrumb" class="flex items-center gap-xs min-h-[44px] min-w-0">
+            <ol class="flex items-center gap-xs font-label text-label-sm flex-wrap">
+              <li>
+                <a href="#/admin/topics" class="text-secondary-text hover:text-on-surface" data-design-text-token="label-sm">Topics</a>
+              </li>
+              <li aria-hidden="true" class="text-secondary-text">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </li>
+              <li>
+                <span aria-current="page" class="text-on-surface font-medium" data-design-text-token="label-sm">Naive Bayes</span>
+              </li>
+            </ol>
+          </nav>
+        </div>
+
+        <button type="button" aria-label="Instructor profile: Dr. Maya Lin" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-control bg-surface border border-border text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent shrink-0">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-secondary text-on-surface-secondary font-label text-label-sm" aria-hidden="true">ML</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Accessible Mobile Admin Drawer -->
+    <div id="admin-mobile-drawer" class="bg-surface-secondary border-b border-border px-lg py-lg flex flex-col gap-lg" hidden>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-sm">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-control bg-primary text-on-primary">
+            <i data-lucide="book-marked" class="w-4 h-4" aria-hidden="true"></i>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-title text-title-sm text-on-surface-secondary" data-design-text-token="title-sm">Coursework</span>
+            <span class="font-label text-label-sm text-muted-ink" data-design-text-token="label-sm">Content Studio</span>
+          </div>
+        </div>
+        <button id="admin-drawer-close" type="button" aria-label="Close admin navigation" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-control bg-surface text-on-surface border border-border">
+          <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <nav aria-label="Admin navigation">
+        <ul class="flex flex-col gap-xs">
+          <li>
+            <a href="#/admin/topics" aria-current="page" class="flex items-center gap-md px-md min-h-[44px] rounded-control bg-primary text-on-primary font-label text-label-md">
+              <i data-lucide="layers" class="w-5 h-5" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Topics</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/admin/structure" class="flex items-center gap-md px-md min-h-[44px] rounded-control text-on-surface-secondary font-label text-label-md hover:bg-canvas">
+              <i data-lucide="git-branch" class="w-5 h-5" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Structure</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/admin/analytics" class="flex items-center gap-md px-md min-h-[44px] rounded-control text-on-surface-secondary font-label text-label-md hover:bg-canvas">
+              <i data-lucide="bar-chart-3" class="w-5 h-5" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Analytics</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <!-- Main Mobile Content (16px gutters, one-column form) -->
+    <main class="flex-1 px-lg py-xl flex flex-col gap-xl">
+
+      <!-- Title & Draft Badge -->
+      <section aria-labelledby="editor-title" class="flex flex-col gap-xs">
+        <div class="flex flex-wrap items-center justify-between gap-sm">
+          <h1 id="editor-title" class="font-display text-display-lg-mobile text-on-canvas" data-design-text-token="display-lg-mobile">
+            Naive Bayes
+          </h1>
+          <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-pending-container text-on-pending-container font-label text-label-sm">
+            <i data-lucide="file-edit" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Draft v2.2</span>
+          </span>
+        </div>
+        <p class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">
+          Editing draft · Live <span class="font-code text-code-sm text-on-surface">v2.1</span> unaffected
+        </p>
+      </section>
+
+      <!-- Numbered Mobile Stepper Tabs -->
+      <nav aria-label="Topic editor steps" class="bg-surface border border-border rounded-card p-xs overflow-x-auto">
+        <ol class="flex items-center gap-xs min-w-max">
+          <li>
+            <a href="#/admin/topics/naive-bayes/edit" aria-current="step" class="inline-flex items-center gap-xs min-h-[44px] px-md rounded-control bg-primary text-on-primary font-label text-label-sm">
+              <span class="font-code text-code-sm">1</span>
+              <span>Details</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/admin/topics/naive-bayes/edit/mcqs" class="inline-flex items-center gap-xs min-h-[44px] px-md rounded-control text-on-surface font-label text-label-sm hover:bg-surface-secondary">
+              <span class="font-code text-code-sm text-secondary-text">2</span>
+              <span>MCQs</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/admin/topics/naive-bayes/edit/debugging" class="inline-flex items-center gap-xs min-h-[44px] px-md rounded-control text-on-surface font-label text-label-sm hover:bg-surface-secondary">
+              <span class="font-code text-code-sm text-secondary-text">3</span>
+              <span>Debug</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/admin/topics/naive-bayes/edit/industry" class="inline-flex items-center gap-xs min-h-[44px] px-md rounded-control text-on-surface font-label text-label-sm hover:bg-surface-secondary">
+              <span class="font-code text-code-sm text-secondary-text">4</span>
+              <span>Industry</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/admin/topics/naive-bayes/edit/review" class="inline-flex items-center gap-xs min-h-[44px] px-md rounded-control text-on-surface font-label text-label-sm hover:bg-surface-secondary">
+              <span class="font-code text-code-sm text-secondary-text">5</span>
+              <span>Review</span>
+            </a>
+          </li>
+        </ol>
+      </nav>
+
+      <!-- One-Column Lecture Details Form -->
+      <section aria-labelledby="details-heading" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-lg">
+        <div class="flex items-center justify-between gap-sm">
+          <h2 id="details-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+            Lecture details
+          </h2>
+          <a href="#/admin/topics/naive-bayes/preview" class="inline-flex items-center gap-xs min-h-[44px] px-sm font-label text-label-sm text-accent hover:underline">
+            <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Preview</span>
+          </a>
+        </div>
+
+        <form id="details-form" class="flex flex-col gap-md" onsubmit="return false;">
+          <div class="flex flex-col gap-xs">
+            <label for="topic-course" class="font-label text-label-sm text-secondary-text">Course</label>
+            <select id="topic-course" class="w-full min-h-[44px] px-md rounded-control bg-surface border border-border font-body text-body-md text-on-surface">
+              <option value="ml" selected>Machine Learning</option>
+              <option value="opt">Applied Optimization</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="topic-module" class="font-label text-label-sm text-secondary-text">Module</label>
+            <select id="topic-module" class="w-full min-h-[44px] px-md rounded-control bg-surface border border-border font-body text-body-md text-on-surface">
+              <option value="foundations">01 · Foundations &amp; Probability</option>
+              <option value="classification" selected>02 · Classification</option>
+              <option value="unsupervised">03 · Unsupervised Learning</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="topic-title" class="font-label text-label-sm text-secondary-text">Topic title</label>
+            <input id="topic-title" type="text" value="Naive Bayes" class="w-full min-h-[44px] px-md rounded-control bg-surface border border-border font-body text-body-md text-on-surface">
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="topic-slug" class="font-label text-label-sm text-secondary-text">URL slug</label>
+            <input id="topic-slug" type="text" value="naive-bayes" class="w-full min-h-[44px] px-md rounded-control bg-surface border border-border font-code text-code-sm text-on-surface">
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="topic-summary" class="font-label text-label-sm text-secondary-text">Summary</label>
+            <textarea id="topic-summary" rows="3" class="w-full px-md py-sm rounded-control bg-surface border border-border font-body text-body-md text-on-surface">Apply Bayes&#39; theorem with conditional independence assumptions, handle zero-frequency features using Laplace smoothing, and compute log-probabilities to prevent underflow.</textarea>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="topic-objectives" class="font-label text-label-sm text-secondary-text">Learning objectives (one per line)</label>
+            <textarea id="topic-objectives" rows="3" class="w-full px-md py-sm rounded-control bg-surface border border-border font-body text-body-md text-on-surface">Derive the posterior class probability under conditional independence
+Prevent zero-probability collapse with Laplace smoothing (alpha &gt; 0)
+Convert likelihood products to log-sums for numerical stability</textarea>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="topic-youtube" class="font-label text-label-sm text-secondary-text">YouTube lecture URL</label>
+            <input id="topic-youtube" type="url" value="https://www.youtube.com/watch?v=naive-bayes-ml-2026" class="w-full min-h-[44px] px-md rounded-control bg-surface border border-border font-code text-code-sm text-on-surface">
+            <span id="url-error" class="font-label text-label-sm text-on-error-container" hidden>Enter a valid https:// URL for the lecture video.</span>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="topic-duration" class="font-label text-label-sm text-secondary-text">Duration (min)</label>
+            <input id="topic-duration" type="number" min="1" value="24" class="w-full min-h-[44px] px-md rounded-control bg-surface border border-border font-body text-body-md text-on-surface tabular-nums">
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="topic-order" class="font-label text-label-sm text-secondary-text">Order in module</label>
+            <input id="topic-order" type="number" min="1" value="2" class="w-full min-h-[44px] px-md rounded-control bg-surface border border-border font-body text-body-md text-on-surface tabular-nums">
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="topic-prereqs" class="font-label text-label-sm text-secondary-text">Prerequisites</label>
+            <input id="topic-prereqs" type="text" value="Conditional Probability" class="w-full min-h-[44px] px-md rounded-control bg-surface border border-border font-body text-body-md text-on-surface">
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="topic-lang" class="font-label text-label-sm text-secondary-text">Default language</label>
+            <select id="topic-lang" class="w-full min-h-[44px] px-md rounded-control bg-surface border border-border font-body text-body-md text-on-surface">
+              <option value="python" selected>Python 3.11</option>
+              <option value="sql">SQL</option>
+            </select>
+          </div>
+        </form>
+      </section>
+
+      <!-- Draft Readiness Summary -->
+      <section aria-label="Draft readiness" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-sm">
+          <h2 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Draft readiness</h2>
+          <span id="save-status-text" class="font-label text-label-sm text-secondary-text tabular-nums">Saved 02:04 AM</span>
+        </div>
+        <ul class="flex flex-col gap-xs text-label-sm font-label">
+          <li class="flex items-center justify-between">
+            <span class="text-secondary-text">1. Details</span>
+            <span class="text-on-success-container">Complete</span>
+          </li>
+          <li class="flex items-center justify-between">
+            <span class="text-secondary-text">2. MCQs</span>
+            <span class="text-on-success-container tabular-nums">15 ready</span>
+          </li>
+          <li class="flex items-center justify-between">
+            <span class="text-secondary-text">3. Debugging</span>
+            <span class="text-on-pending-container tabular-nums">5 (1 draft)</span>
+          </li>
+          <li class="flex items-center justify-between">
+            <span class="text-secondary-text">4. Industry</span>
+            <span class="text-on-success-container">Complete</span>
+          </li>
+        </ul>
+      </section>
+
+    </main>
+
+    <!-- Sticky Mobile Save Bar (does not cover fields thanks to pb-24 on wrapper) -->
+    <div class="fixed bottom-0 inset-x-0 z-20 bg-surface-secondary border-t border-border px-lg py-sm">
+      <div class="grid grid-cols-2 gap-sm">
+        <button id="save-draft-btn" type="button" class="inline-flex items-center justify-center gap-xs min-h-[44px] px-md rounded-control bg-surface text-on-surface border border-border font-label text-label-sm hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          <i data-lucide="save" class="w-4 h-4" aria-hidden="true"></i>
+          <span>Save draft</span>
+        </button>
+
+        <a href="#/admin/topics/naive-bayes/edit/mcqs" class="inline-flex items-center justify-center gap-xs min-h-[44px] px-md rounded-control bg-primary text-on-primary font-label text-label-sm hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          <span>Next: MCQs</span>
+          <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const drawerToggle = document.getElementById('admin-drawer-toggle');
+      const drawerClose = document.getElementById('admin-drawer-close');
+      const drawer = document.getElementById('admin-mobile-drawer');
+
+      if (drawerToggle && drawer) {
+        drawerToggle.addEventListener('click', function () {
+          const isOpen = !drawer.hidden;
+          drawer.hidden = isOpen;
+          drawerToggle.setAttribute('aria-expanded', String(!isOpen));
+        });
+      }
+      if (drawerClose && drawer && drawerToggle) {
+        drawerClose.addEventListener('click', function () {
+          drawer.hidden = true;
+          drawerToggle.setAttribute('aria-expanded', 'false');
+          drawerToggle.focus();
+        });
+      }
+
+      const saveBtn = document.getElementById('save-draft-btn');
+      const saveStatus = document.getElementById('save-status-text');
+      const urlInput = document.getElementById('topic-youtube');
+      const urlError = document.getElementById('url-error');
+
+      if (saveBtn) {
+        saveBtn.addEventListener('click', function () {
+          const val = (urlInput.value || '').trim();
+          if (!val.startsWith('https://')) {
+            urlError.hidden = false;
+            urlInput.focus();
+            return;
+          }
+          urlError.hidden = true;
+          saveStatus.textContent = 'Saved just now';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

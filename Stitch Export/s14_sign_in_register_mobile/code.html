@@ -1,0 +1,301 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in — Coursework (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#F7F4EE',
+        'on-canvas': '#1F1A17',
+        'surface': '#FFFFFF',
+        'on-surface': '#1F1A17',
+        'surface-secondary': '#EDE7DC',
+        'on-surface-secondary': '#1F1A17',
+        'primary': '#1F1A17',
+        'on-primary': '#FFFFFF',
+        'secondary-text': '#626A78',
+        'muted-ink': '#4A515E',
+        'accent': '#A85A32',
+        'on-accent': '#FFFFFF',
+        'border': '#DDD5C7',
+        'success': '#2E6F40',
+        'success-container': '#E2F1E6',
+        'on-success-container': '#2E6F40',
+        'pending': '#8B4D0A',
+        'pending-container': '#FDF1DF',
+        'on-pending-container': '#8B4D0A',
+        'error': '#B91C1C',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#B91C1C',
+      },
+      borderRadius: {
+        'control': '10px',
+        'card': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Source Serif 4"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Compact Mobile Auth Shell Header (16px margins) -->
+  <header class="px-lg py-md border-b border-border bg-canvas">
+    <div class="flex items-center justify-between gap-sm">
+      <a href="#/" class="inline-flex items-center gap-sm min-h-[44px] rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-control bg-primary text-on-primary">
+          <i data-lucide="book-marked" class="w-4 h-4" aria-hidden="true"></i>
+        </span>
+        <span class="font-title text-title-sm text-on-canvas tracking-tight" data-design-text-token="title-sm">Coursework</span>
+      </a>
+
+      <a href="#/library" class="inline-flex items-center gap-xs min-h-[44px] px-sm rounded-control font-label text-label-sm text-secondary-text hover:text-on-surface hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+        <span>Back to library</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Full-Width Mobile Auth Card with 16px Margins -->
+  <main class="flex-1 px-lg py-xl flex flex-col justify-center gap-lg">
+
+    <section aria-labelledby="auth-title" class="w-full bg-surface border border-border rounded-card p-xl flex flex-col gap-lg">
+
+      <!-- Card Header -->
+      <div class="flex flex-col gap-xs">
+        <span class="font-label text-label-sm text-secondary-text">
+          Returning to Machine Learning › Naive Bayes
+        </span>
+        <h1 id="auth-title" class="font-display text-display-lg-mobile text-on-surface" data-design-text-token="display-lg-mobile">
+          Sign in
+        </h1>
+        <p id="auth-subtitle" class="font-body text-body-md text-secondary-text">
+          Continue your assessments, debugging labs, and spaced-review queue.
+        </p>
+      </div>
+
+      <!-- Accessible Status / Error Alert -->
+      <div id="auth-alert" hidden role="alert" aria-live="assertive" class="rounded-control border border-border px-md py-sm flex items-start gap-sm font-label text-label-sm">
+        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true"></i>
+        <span id="auth-alert-text"></span>
+      </div>
+
+      <!-- Auth Form (Labels Above Fields) -->
+      <form id="auth-form" novalidate class="flex flex-col gap-md">
+        <div class="flex flex-col gap-xs">
+          <label for="auth-email" class="font-label text-label-sm text-on-surface font-medium">
+            Email address
+          </label>
+          <input id="auth-email" name="email" type="email" autocomplete="email" placeholder="name@university.edu" required class="w-full min-h-[44px] px-md rounded-control bg-surface border border-border font-body text-body-md text-on-surface placeholder:text-secondary-text focus:border-accent focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        </div>
+
+        <div id="password-group" class="flex flex-col gap-xs">
+          <div class="flex items-center justify-between gap-sm">
+            <label for="auth-password" class="font-label text-label-sm text-on-surface font-medium">
+              Password
+            </label>
+            <button type="button" id="forgot-password-btn" class="font-label text-label-sm text-accent hover:underline min-h-[44px] px-xs -my-2 rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              Forgot password?
+            </button>
+          </div>
+
+          <div class="relative flex items-center">
+            <input id="auth-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required class="w-full min-h-[44px] pl-md pr-12 rounded-control bg-surface border border-border font-body text-body-md text-on-surface placeholder:text-secondary-text focus:border-accent focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <button type="button" id="toggle-password-btn" aria-label="Show password" aria-pressed="false" class="absolute right-1 inline-flex items-center justify-center min-w-[40px] min-h-[40px] rounded-control text-secondary-text hover:text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="auth-submit-btn" class="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-lg mt-xs rounded-control bg-primary text-on-primary font-label text-label-md hover:opacity-90 transition-opacity duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          <span id="auth-submit-label">Sign in</span>
+        </button>
+      </form>
+
+      <!-- Mode Switcher (Sign in / Register) -->
+      <div class="pt-md border-t border-border flex items-center justify-between gap-sm font-label text-label-sm">
+        <span id="mode-prompt" class="text-secondary-text">New to Coursework?</span>
+        <button type="button" id="switch-mode-btn" class="font-label text-label-sm text-accent font-medium hover:underline min-h-[44px] px-xs -my-2 rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          Create an account
+        </button>
+      </div>
+
+      <!-- Concise Privacy Note -->
+      <p class="font-label text-label-sm text-secondary-text leading-relaxed">
+        Your progress and review queue stay private to your account. Access permissions are assigned automatically upon sign-in.
+      </p>
+
+    </section>
+
+    <!-- Guest Browse Link -->
+    <div class="flex items-center justify-center">
+      <a href="#/library" class="inline-flex items-center justify-center gap-xs min-h-[44px] px-md rounded-control font-label text-label-sm text-secondary-text hover:text-on-surface hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        <span>Continue browsing as guest (progress not saved)</span>
+        <i data-lucide="arrow-right" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+      </a>
+    </div>
+
+  </main>
+
+  <script>
+    (function () {
+      let mode = 'signin';
+
+      const title = document.getElementById('auth-title');
+      const subtitle = document.getElementById('auth-subtitle');
+      const passwordGroup = document.getElementById('password-group');
+      const forgotBtn = document.getElementById('forgot-password-btn');
+      const submitLabel = document.getElementById('auth-submit-label');
+      const modePrompt = document.getElementById('mode-prompt');
+      const switchBtn = document.getElementById('switch-mode-btn');
+      const alertBox = document.getElementById('auth-alert');
+      const alertText = document.getElementById('auth-alert-text');
+      const emailInput = document.getElementById('auth-email');
+      const passwordInput = document.getElementById('auth-password');
+      const togglePwBtn = document.getElementById('toggle-password-btn');
+
+      function showAlert(kind, msg) {
+        alertBox.hidden = false;
+        alertBox.className = kind === 'success'
+          ? 'rounded-control border border-border px-md py-sm flex items-start gap-sm font-label text-label-sm bg-success-container text-on-success-container'
+          : 'rounded-control border border-border px-md py-sm flex items-start gap-sm font-label text-label-sm bg-error-container text-on-error-container';
+        alertText.textContent = msg;
+      }
+
+      function clearAlert() {
+        alertBox.hidden = true;
+      }
+
+      function setMode(next) {
+        mode = next;
+        clearAlert();
+        if (mode === 'signin') {
+          title.textContent = 'Sign in';
+          subtitle.textContent = 'Continue your assessments, debugging labs, and spaced-review queue.';
+          passwordGroup.hidden = false;
+          forgotBtn.hidden = false;
+          submitLabel.textContent = 'Sign in';
+          modePrompt.textContent = 'New to Coursework?';
+          switchBtn.textContent = 'Create an account';
+          passwordInput.setAttribute('autocomplete', 'current-password');
+        } else if (mode === 'register') {
+          title.textContent = 'Create account';
+          subtitle.textContent = 'Save your assessment history, debugging solutions, and spaced-review schedule.';
+          passwordGroup.hidden = false;
+          forgotBtn.hidden = true;
+          submitLabel.textContent = 'Create account';
+          modePrompt.textContent = 'Already have an account?';
+          switchBtn.textContent = 'Sign in instead';
+          passwordInput.setAttribute('autocomplete', 'new-password');
+        } else {
+          title.textContent = 'Reset password';
+          subtitle.textContent = 'Enter your email address and we will send recovery instructions if an account exists.';
+          passwordGroup.hidden = true;
+          submitLabel.textContent = 'Send reset link';
+          modePrompt.textContent = 'Remembered your password?';
+          switchBtn.textContent = 'Back to sign in';
+        }
+      }
+
+      switchBtn.addEventListener('click', () => {
+        setMode(mode === 'signin' ? 'register' : 'signin');
+      });
+
+      forgotBtn.addEventListener('click', () => {
+        setMode('reset');
+      });
+
+      togglePwBtn.addEventListener('click', () => {
+        const isHidden = passwordInput.type === 'password';
+        passwordInput.type = isHidden ? 'text' : 'password';
+        togglePwBtn.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+        togglePwBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+      });
+
+      document.getElementById('auth-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        clearAlert();
+        const email = emailInput.value.trim();
+        if (!email || !email.includes('@')) {
+          showAlert('error', 'Enter a valid email address.');
+          emailInput.focus();
+          return;
+        }
+        if (mode !== 'reset' && passwordInput.value.length < 8) {
+          showAlert('error', mode === 'register' ? 'Password must be at least 8 characters.' : 'Email or password did not match. Please try again.');
+          passwordInput.focus();
+          return;
+        }
+        if (mode === 'reset') {
+          showAlert('success', 'If an account matches that address, a password reset link has been sent.');
+        } else if (mode === 'register') {
+          showAlert('success', 'Check your inbox to verify your email address before signing in.');
+        } else {
+          showAlert('success', 'Signed in. Redirecting to Machine Learning › Naive Bayes…');
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>

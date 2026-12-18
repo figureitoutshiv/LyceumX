@@ -1,0 +1,422 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MCQ assessment setup — Naive Bayes (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#F7F4EE',
+        'on-canvas': '#1F1A17',
+        'surface': '#FFFFFF',
+        'on-surface': '#1F1A17',
+        'surface-secondary': '#EDE7DC',
+        'on-surface-secondary': '#1F1A17',
+        'primary': '#1F1A17',
+        'on-primary': '#FFFFFF',
+        'secondary-text': '#626A78',
+        'muted-ink': '#4A515E',
+        'accent': '#A85A32',
+        'on-accent': '#FFFFFF',
+        'border': '#DDD5C7',
+        'success': '#2E6F40',
+        'success-container': '#E2F1E6',
+        'on-success-container': '#2E6F40',
+        'pending': '#8B4D0A',
+        'pending-container': '#FDF1DF',
+        'on-pending-container': '#8B4D0A',
+        'error': '#B91C1C',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#B91C1C',
+      },
+      borderRadius: {
+        'control': '10px',
+        'card': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Source Serif 4"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Focus Shell Header (64px, No Sidebar) -->
+    <header class="h-16 border-b border-border bg-canvas px-lg">
+      <div class="h-full flex items-center justify-between gap-sm">
+        <a href="#/learn/machine-learning/naive-bayes" class="inline-flex items-center gap-xs min-h-[44px] px-xs rounded-control font-label text-label-md text-on-surface hover:bg-surface-secondary transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent shrink-0">
+          <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Back to topic</span>
+        </a>
+
+        <div class="flex items-center gap-sm shrink-0">
+          <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-pending-container text-on-pending-container font-label text-label-sm tabular-nums">
+            <i data-lucide="clock" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">9 / 15</span>
+          </span>
+
+          <a href="#/learn/machine-learning/naive-bayes" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center min-h-[44px] px-md py-xs rounded-control bg-surface text-on-surface border border-border font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <span data-design-text-token="label-sm">Save &amp; exit</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Mobile Content (16px gutters) -->
+    <main class="flex-1 px-lg py-xl flex flex-col gap-xl">
+
+      <!-- Topic Breadcrumb & Assessment Header -->
+      <section aria-labelledby="setup-heading" class="flex flex-col gap-md">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-xs flex-wrap">
+          <ol class="flex items-center gap-xs font-label text-label-sm flex-wrap">
+            <li>
+              <a href="#/learn/machine-learning" class="text-secondary-text hover:text-on-surface rounded-control" data-design-text-token="label-sm">Machine Learning</a>
+            </li>
+            <li aria-hidden="true" class="text-secondary-text">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </li>
+            <li>
+              <a href="#/learn/machine-learning/naive-bayes" class="text-secondary-text hover:text-on-surface rounded-control" data-design-text-token="label-sm">Naive Bayes</a>
+            </li>
+            <li aria-hidden="true" class="text-secondary-text">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </li>
+            <li>
+              <span aria-current="page" class="text-on-surface font-medium" data-design-text-token="label-sm">MCQ Setup</span>
+            </li>
+          </ol>
+        </nav>
+
+        <div class="flex flex-col gap-sm">
+          <h1 id="setup-heading" class="font-display text-display-lg-mobile text-on-canvas text-balance" data-design-text-token="display-lg-mobile">
+            Naive Bayes: MCQ assessment
+          </h1>
+
+          <div class="flex flex-wrap items-center gap-sm font-label text-label-sm text-secondary-text tabular-nums">
+            <span class="inline-flex items-center gap-xs">
+              <i data-lucide="list-checks" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-sm">15 questions</span>
+            </span>
+            <span aria-hidden="true">·</span>
+            <span class="inline-flex items-center gap-xs">
+              <i data-lucide="clock" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-sm">~10 min (untimed)</span>
+            </span>
+            <span aria-hidden="true">·</span>
+            <span class="font-code text-code-sm" data-design-text-token="code-sm">v2.1</span>
+          </div>
+
+          <p class="font-body text-body-md text-secondary-text text-pretty" data-design-text-token="body-md">
+            Choose Practice or Test mode below. Attempts are pinned to <span class="font-code text-code-sm text-on-surface">v2.1</span> with no timer pressure by default. Guests may preview a 3-question Practice sample.
+          </p>
+        </div>
+      </section>
+
+      <!-- Saved In-Progress Attempt Banner -->
+      <section id="mobile-saved-attempt-section" aria-label="Saved attempt">
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-primary text-on-primary rounded-card p-lg flex flex-col gap-lg">
+          <div class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-surface-secondary tabular-nums" data-design-text-token="label-sm">
+              In-progress Test · v2.1 · Dec 18, 2026
+            </span>
+            <h2 class="font-headline text-headline-md text-on-primary" data-design-text-token="headline-md">
+              9 of 15 questions answered
+            </h2>
+            <p class="font-body text-body-md text-surface-secondary text-pretty" data-design-text-token="body-md">
+              Resume from Question 10 (Laplace smoothing), or discard this attempt to start fresh.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-sm">
+            <a href="#/learn/machine-learning/naive-bayes/quiz/attempt-2" data-component-id="button-on-dark" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-control bg-surface text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <i data-lucide="play" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Resume attempt</span>
+            </a>
+
+            <button id="mobile-discard-prompt-btn" type="button" class="w-full inline-flex items-center justify-center min-h-[44px] px-lg py-md rounded-control border border-border/40 text-on-primary font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <span data-design-text-token="label-md">Discard saved attempt</span>
+            </button>
+          </div>
+
+          <!-- Inline Discard Confirmation -->
+          <div id="mobile-discard-confirm-box" class="pt-md border-t border-border/30 flex flex-col gap-sm" hidden>
+            <p class="font-label text-label-sm text-surface-secondary" data-design-text-token="label-sm">
+              Discard your 9 saved answers? This action cannot be undone.
+            </p>
+            <div class="flex flex-col gap-sm">
+              <button id="mobile-confirm-discard-btn" type="button" class="w-full inline-flex items-center justify-center min-h-[44px] px-lg py-xs rounded-control bg-error-container text-on-error-container font-label text-label-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                <span data-design-text-token="label-sm">Confirm discard</span>
+              </button>
+              <button id="mobile-cancel-discard-btn" type="button" class="w-full inline-flex items-center justify-center min-h-[44px] px-lg py-xs rounded-control border border-border/40 text-on-primary font-label text-label-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                <span data-design-text-token="label-sm">Keep attempt</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Stacked Radio Mode Cards -->
+      <section aria-labelledby="mode-heading" class="flex flex-col gap-md">
+        <div class="flex flex-col gap-xs">
+          <h2 id="mode-heading" class="font-headline text-headline-md text-on-canvas" data-design-text-token="headline-md">
+            Choose assessment mode
+          </h2>
+          <p class="font-body text-body-md text-secondary-text" data-design-text-token="body-md">
+            Select how feedback is delivered when starting a new attempt.
+          </p>
+        </div>
+
+        <div role="radiogroup" aria-labelledby="mode-heading" class="grid grid-cols-1 gap-md">
+
+          <!-- Practice Mode Card -->
+          <label data-mode-card="practice" class="cursor-pointer bg-surface border-2 border-accent rounded-card p-lg flex flex-col gap-md transition-colors duration-state-change ease-state-change hover:bg-canvas/50 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
+            <div class="flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-md">
+                <input type="radio" name="mobile-quiz-mode" value="practice" checked class="w-5 h-5 text-accent border-border focus:ring-accent">
+                <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+                  Practice
+                </span>
+              </div>
+              <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">
+                <i data-lucide="book-open-check" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-design-text-token="label-sm">Immediate</span>
+              </span>
+            </div>
+
+            <p class="font-body text-body-md text-secondary-text text-pretty" data-design-text-token="body-md">
+              Immediate explanation after every question. Retry missed items to check your reasoning before moving on.
+            </p>
+
+            <div class="pt-md border-t border-border flex flex-col gap-xs font-label text-label-sm text-secondary-text">
+              <span data-design-text-token="label-sm">Signed in: Full 15-question bank</span>
+              <span data-design-text-token="label-sm">Guest sample: First 3 questions (labeled)</span>
+            </div>
+          </label>
+
+          <!-- Test Mode Card -->
+          <label data-mode-card="test" class="cursor-pointer bg-surface border border-border rounded-card p-lg flex flex-col gap-md transition-colors duration-state-change ease-state-change hover:bg-canvas/50 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
+            <div class="flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-md">
+                <input type="radio" name="mobile-quiz-mode" value="test" class="w-5 h-5 text-accent border-border focus:ring-accent">
+                <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+                  Test
+                </span>
+              </div>
+              <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-secondary text-on-surface-secondary font-label text-label-sm shrink-0">
+                <i data-lucide="clipboard-check" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-design-text-token="label-sm">On finish</span>
+              </span>
+            </div>
+
+            <p class="font-body text-body-md text-secondary-text text-pretty" data-design-text-token="body-md">
+              Feedback on finish. Answer all 15 questions first, then review your score, missed concepts, and explanations together.
+            </p>
+
+            <div class="pt-md border-t border-border flex flex-col gap-xs font-label text-label-sm text-secondary-text">
+              <span data-design-text-token="label-sm">Signed in: Saved automatically per question</span>
+              <span data-design-text-token="label-sm">No answers revealed until submission</span>
+            </div>
+          </label>
+
+        </div>
+      </section>
+
+      <!-- Pacing Rules & Full-Width Primary Start Button -->
+      <section aria-label="Pacing preferences and start" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-lg">
+        <label class="flex items-center gap-md min-h-[44px] cursor-pointer">
+          <input id="mobile-untimed-checkbox" type="checkbox" checked class="w-5 h-5 rounded text-accent border-border focus:ring-accent shrink-0">
+          <span class="flex flex-col gap-xs">
+            <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">
+              Untimed mode (default)
+            </span>
+            <span class="font-body text-body-md text-secondary-text" data-design-text-token="body-md">
+              Work without a countdown timer. Uncheck only for a soft 10-minute pace reminder.
+            </span>
+          </span>
+        </label>
+
+        <div class="pt-md border-t border-border flex flex-col gap-md">
+          <p class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">
+            Pinned to <span class="font-code text-code-sm text-on-surface">v2.1</span> · Correct answers are never preloaded.
+          </p>
+
+          <a id="mobile-start-mode-btn" href="#/learn/machine-learning/naive-bayes/quiz/new?mode=practice" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-control bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <span id="mobile-start-mode-label" data-design-text-token="label-md">Start Practice attempt</span>
+            <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+          </a>
+        </div>
+      </section>
+
+      <!-- Attempt History Preview -->
+      <section aria-labelledby="history-heading" class="flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-md">
+          <h2 id="history-heading" class="font-headline text-headline-md text-on-canvas" data-design-text-token="headline-md">
+            Attempt history
+          </h2>
+          <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">
+            2 attempts
+          </span>
+        </div>
+
+        <div class="bg-surface border border-border rounded-card overflow-hidden">
+          <ul class="divide-y divide-border">
+            <li class="flex flex-col gap-sm px-lg py-lg">
+              <div class="flex items-center justify-between gap-sm flex-wrap">
+                <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Attempt #2 · Test</span>
+                <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-pending-container text-on-pending-container font-label text-label-sm tabular-nums">
+                  <i data-lucide="clock" class="w-4 h-4" aria-hidden="true"></i>
+                  <span data-design-text-token="label-sm">In progress (9 / 15)</span>
+                </span>
+              </div>
+              <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">
+                Version v2.1 · Updated Dec 18, 2026
+              </span>
+              <a href="#/learn/machine-learning/naive-bayes/quiz/attempt-2" class="inline-flex items-center gap-xs min-h-[44px] self-start font-label text-label-md text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-control">
+                <span data-design-text-token="label-md">Resume</span>
+                <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+              </a>
+            </li>
+
+            <li class="flex flex-col gap-sm px-lg py-lg">
+              <div class="flex items-center justify-between gap-sm flex-wrap">
+                <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Attempt #1 · Practice</span>
+                <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums">
+                  <i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i>
+                  <span data-design-text-token="label-sm">Completed (13 / 15)</span>
+                </span>
+              </div>
+              <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">
+                Version v2.0 · Completed Dec 16, 2026
+              </span>
+              <a href="#/learn/machine-learning/naive-bayes/quiz/attempt-1/review" class="inline-flex items-center gap-xs min-h-[44px] self-start font-label text-label-md text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-control">
+                <span data-design-text-token="label-md">Review answers</span>
+                <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const radios = Array.from(document.querySelectorAll('input[name="mobile-quiz-mode"]'));
+      const cards = Array.from(document.querySelectorAll('[data-mode-card]'));
+      const startLabel = document.getElementById('mobile-start-mode-label');
+      const startBtn = document.getElementById('mobile-start-mode-btn');
+
+      const discardPromptBtn = document.getElementById('mobile-discard-prompt-btn');
+      const discardConfirmBox = document.getElementById('mobile-discard-confirm-box');
+      const confirmDiscardBtn = document.getElementById('mobile-confirm-discard-btn');
+      const cancelDiscardBtn = document.getElementById('mobile-cancel-discard-btn');
+      const savedAttemptSection = document.getElementById('mobile-saved-attempt-section');
+
+      function syncModeUI() {
+        const selected = radios.find(function (r) { return r.checked; });
+        const mode = selected ? selected.value : 'practice';
+
+        cards.forEach(function (card) {
+          const isSelected = card.getAttribute('data-mode-card') === mode;
+          card.classList.toggle('border-2', isSelected);
+          card.classList.toggle('border-accent', isSelected);
+          card.classList.toggle('border', !isSelected);
+          card.classList.toggle('border-border', !isSelected);
+        });
+
+        if (startLabel) {
+          startLabel.textContent = mode === 'test' ? 'Start Test attempt' : 'Start Practice attempt';
+        }
+        if (startBtn) {
+          startBtn.setAttribute('href', '#/learn/machine-learning/naive-bayes/quiz/new?mode=' + mode);
+        }
+      }
+
+      radios.forEach(function (radio) {
+        radio.addEventListener('change', syncModeUI);
+      });
+
+      if (discardPromptBtn && discardConfirmBox) {
+        discardPromptBtn.addEventListener('click', function () {
+          discardConfirmBox.hidden = false;
+        });
+      }
+
+      if (cancelDiscardBtn && discardConfirmBox) {
+        cancelDiscardBtn.addEventListener('click', function () {
+          discardConfirmBox.hidden = true;
+        });
+      }
+
+      if (confirmDiscardBtn && savedAttemptSection) {
+        confirmDiscardBtn.addEventListener('click', function () {
+          savedAttemptSection.hidden = true;
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

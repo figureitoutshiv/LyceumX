@@ -1,0 +1,453 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Naive Bayes — Academic Workspace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#F7F4EE',
+        'on-canvas': '#1F1A17',
+        'surface': '#FFFFFF',
+        'on-surface': '#1F1A17',
+        'surface-secondary': '#EDE7DC',
+        'on-surface-secondary': '#1F1A17',
+        'primary': '#1F1A17',
+        'on-primary': '#FFFFFF',
+        'secondary-text': '#626A78',
+        'muted-ink': '#4A515E',
+        'accent': '#A85A32',
+        'on-accent': '#FFFFFF',
+        'border': '#DDD5C7',
+        'success': '#2E6F40',
+        'success-container': '#E2F1E6',
+        'on-success-container': '#2E6F40',
+        'pending': '#8B4D0A',
+        'pending-container': '#FDF1DF',
+        'on-pending-container': '#8B4D0A',
+        'error': '#B91C1C',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#B91C1C',
+      },
+      borderRadius: {
+        'control': '10px',
+        'card': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Source Serif 4"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Left Sidebar (232px on Desktop) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-[232px] lg:shrink-0 min-h-[1024px] bg-surface-secondary border-r border-border px-lg py-xl justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-2xl">
+        <!-- Wordmark -->
+        <a href="#overview" class="flex items-center gap-md px-sm min-h-[44px] rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-control bg-primary text-on-primary">
+            <i data-lucide="book-marked" class="w-4 h-4" aria-hidden="true"></i>
+          </span>
+          <span class="font-title text-title-sm text-on-surface-secondary tracking-tight" data-design-text-token="title-sm">Coursework</span>
+        </a>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Primary navigation">
+          <ul data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive" class="flex flex-col gap-xs">
+            <li>
+              <a href="#overview" class="flex items-center gap-md px-md min-h-[44px] rounded-control text-on-surface-secondary font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                <i data-lucide="layout-dashboard" class="w-5 h-5" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">Overview</span>
+              </a>
+            </li>
+            <li>
+              <a href="#library" aria-current="page" class="flex items-center gap-md px-md min-h-[44px] rounded-control bg-primary text-on-primary font-label text-label-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                <i data-lucide="book-open" class="w-5 h-5" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">Library</span>
+              </a>
+            </li>
+            <li>
+              <a href="#review" class="flex items-center justify-between gap-md px-md min-h-[44px] rounded-control text-on-surface-secondary font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                <span class="flex items-center gap-md">
+                  <i data-lucide="rotate-ccw" class="w-5 h-5" aria-hidden="true"></i>
+                  <span data-design-text-token="label-md">Review</span>
+                </span>
+                <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" aria-label="3 items due for review" class="inline-flex items-center justify-center min-w-[24px] px-sm py-xs rounded-full bg-canvas text-on-surface font-label text-label-sm tabular-nums">
+                  <span data-design-text-token="label-sm">3</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href="#progress" class="flex items-center gap-md px-md min-h-[44px] rounded-control text-on-surface-secondary font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                <i data-lucide="bar-chart-2" class="w-5 h-5" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">Progress</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Subtle Current Term Metadata -->
+      <div class="px-sm pt-lg border-t border-border">
+        <p class="font-label text-label-sm text-muted-ink" data-design-text-token="label-sm">Fall Term 2026</p>
+        <p class="font-label text-label-sm text-muted-ink" data-design-text-token="label-sm">Machine Learning Track</p>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 flex flex-col min-w-0 pb-24 lg:pb-0">
+
+      <!-- Top Header -->
+      <header class="border-b border-border bg-canvas px-lg md:px-2xl py-md">
+        <div class="max-w-[1200px] mx-auto flex items-center justify-between gap-lg">
+          <!-- Breadcrumb -->
+          <nav aria-label="Breadcrumb" class="flex items-center gap-sm min-h-[44px] flex-wrap">
+            <a href="#overview" class="lg:hidden inline-flex items-center gap-sm mr-sm font-title text-title-sm text-on-surface">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-control bg-primary text-on-primary">
+                <i data-lucide="book-marked" class="w-4 h-4" aria-hidden="true"></i>
+              </span>
+            </a>
+            <ol class="flex items-center gap-sm font-label text-label-md flex-wrap">
+              <li>
+                <a href="#library" class="text-secondary-text hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-md">Library</a>
+              </li>
+              <li aria-hidden="true" class="text-secondary-text">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </li>
+              <li>
+                <a href="#course-ml" class="text-secondary-text hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-md">Machine Learning</a>
+              </li>
+              <li aria-hidden="true" class="text-secondary-text">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </li>
+              <li>
+                <span class="text-secondary-text" data-design-text-token="label-md">Classification</span>
+              </li>
+              <li aria-hidden="true" class="text-secondary-text">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </li>
+              <li>
+                <span aria-current="page" class="text-on-surface font-medium" data-design-text-token="label-md">Naive Bayes</span>
+              </li>
+            </ol>
+          </nav>
+
+          <!-- Search & Profile -->
+          <div class="flex items-center gap-md shrink-0">
+            <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="relative hidden sm:flex items-center w-full max-w-xs" onsubmit="return false;">
+              <i data-lucide="search" class="w-5 h-5 text-secondary-text absolute left-md pointer-events-none" aria-hidden="true"></i>
+              <input id="workspace-search" type="search" aria-label="Search topics, courses, or notes" placeholder="Search topics or courses..." class="w-full min-h-[44px] pl-3xl pr-lg py-sm rounded-control bg-surface text-on-surface border border-border font-body text-body-md placeholder:text-secondary-text focus:border-accent focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            </form>
+
+            <button type="button" aria-label="Student profile: Elena Vance" class="inline-flex items-center gap-sm min-h-[44px] px-md py-xs rounded-control bg-surface border border-border text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent shrink-0">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-secondary text-on-surface-secondary font-label text-label-sm" aria-hidden="true">EV</span>
+              <span class="hidden md:inline font-label text-label-md text-on-surface" data-design-text-token="label-md">Elena Vance</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 px-lg md:px-2xl py-2xl">
+        <div class="max-w-[1200px] mx-auto flex flex-col gap-2xl">
+
+          <!-- Topic Header: Title, Objectives, Lecture Link, Copy Link -->
+          <section aria-labelledby="topic-title" class="flex flex-col gap-lg">
+            <div class="flex flex-col md:flex-row md:items-start justify-between gap-lg">
+              <div class="flex flex-col gap-sm max-w-3xl">
+                <h1 id="topic-title" class="font-display text-display-lg-mobile lg:text-display-lg text-on-canvas text-balance" data-design-text-token="display-lg">
+                  Naive Bayes
+                </h1>
+                <p class="font-body text-body-md text-secondary-text text-pretty" data-design-text-token="body-md">
+                  Apply Bayes&#39; theorem with conditional independence assumptions, handle zero-frequency features using Laplace smoothing, and compute log-probabilities to prevent numerical underflow.
+                </p>
+              </div>
+
+              <!-- Lecture External Link & Copy Topic Link -->
+              <div class="flex flex-wrap items-center gap-md shrink-0">
+                <a href="https://lecture-archive.example.edu/ml/naive-bayes" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-sm min-h-[44px] px-lg py-sm rounded-control bg-surface text-on-surface border border-border font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                  <i data-lucide="play-circle" class="w-5 h-5 text-accent" aria-hidden="true"></i>
+                  <span data-design-text-token="label-md">Watch lecture (24 min)</span>
+                  <i data-lucide="external-link" class="w-4 h-4 text-secondary-text" aria-hidden="true"></i>
+                </a>
+
+                <button id="copy-topic-link" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-sm min-h-[44px] px-lg py-sm rounded-control bg-surface text-on-surface border border-border font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                  <i data-lucide="link" class="w-4 h-4" aria-hidden="true"></i>
+                  <span id="copy-link-label" data-design-text-token="label-md">Copy link</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Progress Strip, Prerequisites & Source-Updated Date -->
+            <div class="bg-surface-secondary border border-border rounded-card px-xl py-lg flex flex-col md:flex-row md:items-center justify-between gap-lg">
+              <div class="flex flex-wrap items-center gap-xl">
+                <div class="flex items-center gap-sm">
+                  <i data-lucide="check-square" class="w-5 h-5 text-on-surface-secondary" aria-hidden="true"></i>
+                  <span class="font-label text-label-md text-on-surface-secondary tabular-nums" data-design-text-token="label-md">
+                    1 of 3 activities completed · 9 of 15 questions answered
+                  </span>
+                </div>
+                <div class="flex items-center gap-sm">
+                  <i data-lucide="git-branch" class="w-4 h-4 text-muted-ink" aria-hidden="true"></i>
+                  <span class="font-label text-label-sm text-muted-ink" data-design-text-token="label-sm">
+                    Prerequisites: Conditional Probability, Bayes&#39; Theorem
+                  </span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-sm shrink-0">
+                <i data-lucide="calendar" class="w-4 h-4 text-muted-ink" aria-hidden="true"></i>
+                <span class="font-label text-label-sm text-muted-ink" data-design-text-token="label-sm">
+                  Source updated Dec 17, 2026
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Three-Card Activity Hub -->
+          <section aria-labelledby="activities-heading" class="flex flex-col gap-lg">
+            <div class="flex items-center justify-between gap-lg">
+              <h2 id="activities-heading" class="font-headline text-headline-md text-on-canvas" data-design-text-token="headline-md">
+                Learning activities
+              </h2>
+              <span class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">
+                Complete in any order · Recommended next highlighted
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-xl items-stretch">
+
+              <!-- Card 1: Give MCQ test (Recommended Next — Espresso Highlighted) -->
+              <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-primary text-on-primary rounded-card p-xl flex flex-col justify-between gap-xl">
+                <div class="flex flex-col gap-md">
+                  <div class="flex items-center justify-between gap-sm">
+                    <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-pending-container text-on-pending-container font-label text-label-sm">
+                      <i data-lucide="clock" class="w-4 h-4" aria-hidden="true"></i>
+                      <span data-design-text-token="label-sm">In progress</span>
+                    </span>
+                    <span class="font-label text-label-sm text-surface-secondary tabular-nums" data-design-text-token="label-sm">v2.1</span>
+                  </div>
+
+                  <div class="flex flex-col gap-xs">
+                    <h3 class="font-headline text-headline-md text-on-primary" data-design-text-token="headline-md">
+                      Give MCQ test
+                    </h3>
+                    <p class="font-label text-label-sm text-surface-secondary tabular-nums" data-design-text-token="label-sm">
+                      15 questions · 10 min · Guest sample available
+                    </p>
+                  </div>
+
+                  <p class="font-body text-body-md text-surface-secondary text-pretty" data-design-text-token="body-md">
+                    Test posterior probability calculations, independence assumptions, and Laplace smoothing edge cases.
+                  </p>
+
+                  <!-- Attempt Progress -->
+                  <div class="flex flex-col gap-sm pt-xs">
+                    <span class="font-label text-label-sm text-surface-secondary tabular-nums" data-design-text-token="label-sm">
+                      9 of 15 questions answered
+                    </span>
+                    <div class="w-full h-2 rounded-full bg-surface-secondary/20 overflow-hidden" role="progressbar" aria-valuenow="9" aria-valuemin="0" aria-valuemax="15" aria-label="MCQ test progress: 9 of 15 questions">
+                      <div class="h-full w-3/5 rounded-full bg-surface"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <footer>
+                  <button data-component-id="button-on-dark" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-control bg-surface text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                    <i data-lucide="play" class="w-5 h-5" aria-hidden="true"></i>
+                    <span data-design-text-token="label-md">Resume Test</span>
+                  </button>
+                </footer>
+              </article>
+
+              <!-- Card 2: Fix errors (White Card) -->
+              <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface text-on-surface border border-border rounded-card p-xl flex flex-col justify-between gap-xl">
+                <div class="flex flex-col gap-md">
+                  <div class="flex items-center justify-between gap-sm">
+                    <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-secondary text-on-surface-secondary font-label text-label-sm">
+                      <i data-lucide="terminal" class="w-4 h-4" aria-hidden="true"></i>
+                      <span data-design-text-token="label-sm">Not started</span>
+                    </span>
+                    <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">v1.4</span>
+                  </div>
+
+                  <div class="flex flex-col gap-xs">
+                    <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+                      Fix errors
+                    </h3>
+                    <p class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">
+                      5 challenges · Python · Sign-in required
+                    </p>
+                  </div>
+
+                  <p class="font-body text-body-md text-secondary-text text-pretty" data-design-text-token="body-md">
+                    Diagnose and repair broken classifier implementations, zero-probability traps, and log-sum underflow.
+                  </p>
+
+                  <div class="rounded-control bg-canvas border border-border px-md py-sm font-code text-code-sm text-on-surface">
+                    <code>log_prob += math.log(count + alpha)</code>
+                  </div>
+                </div>
+
+                <footer>
+                  <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-control bg-surface text-on-surface border border-border font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                    <i data-lucide="code-2" class="w-5 h-5" aria-hidden="true"></i>
+                    <span data-design-text-token="label-md">Start Debugging</span>
+                  </button>
+                </footer>
+              </article>
+
+              <!-- Card 3: Real-life use (White Card) -->
+              <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface text-on-surface border border-border rounded-card p-xl flex flex-col justify-between gap-xl">
+                <div class="flex flex-col gap-md">
+                  <div class="flex items-center justify-between gap-sm">
+                    <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                      <i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i>
+                      <span data-design-text-token="label-sm">Completed</span>
+                    </span>
+                    <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">v1.2</span>
+                  </div>
+
+                  <div class="flex flex-col gap-xs">
+                    <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+                      Real-life use
+                    </h3>
+                    <p class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">
+                      Case study · 6 min · Publicly accessible
+                    </p>
+                  </div>
+
+                  <p class="font-body text-body-md text-secondary-text text-pretty" data-design-text-token="body-md">
+                    Examine how email spam filters tokenize headers, balance class priors, and tune false-positive thresholds.
+                  </p>
+                </div>
+
+                <footer>
+                  <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-control bg-surface text-on-surface border border-border font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                    <i data-lucide="book-open-check" class="w-5 h-5" aria-hidden="true"></i>
+                    <span data-design-text-token="label-md">Review Case Study</span>
+                  </button>
+                </footer>
+              </article>
+
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar (hidden on desktop) -->
+    <nav aria-label="Mobile navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-20 bg-surface-secondary border-t border-border px-sm py-xs">
+      <ul class="grid grid-cols-4 gap-xs">
+        <li>
+          <a href="#overview" class="flex flex-col items-center justify-center gap-xs min-h-[44px] rounded-control text-on-surface-secondary font-label text-label-sm">
+            <i data-lucide="layout-dashboard" class="w-5 h-5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Overview</span>
+          </a>
+        </li>
+        <li>
+          <a href="#library" aria-current="page" class="flex flex-col items-center justify-center gap-xs min-h-[44px] rounded-control bg-primary text-on-primary font-label text-label-sm">
+            <i data-lucide="book-open" class="w-5 h-5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Library</span>
+          </a>
+        </li>
+        <li>
+          <a href="#review" class="flex flex-col items-center justify-center gap-xs min-h-[44px] rounded-control text-on-surface-secondary font-label text-label-sm">
+            <i data-lucide="rotate-ccw" class="w-5 h-5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Review</span>
+          </a>
+        </li>
+        <li>
+          <a href="#progress" class="flex flex-col items-center justify-center gap-xs min-h-[44px] rounded-control text-on-surface-secondary font-label text-label-sm">
+            <i data-lucide="bar-chart-2" class="w-5 h-5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Progress</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      const copyBtn = document.getElementById('copy-topic-link');
+      const copyLabel = document.getElementById('copy-link-label');
+      if (copyBtn && copyLabel) {
+        copyBtn.addEventListener('click', function () {
+          const url = window.location.href;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).catch(function () {});
+          }
+          copyLabel.textContent = 'Copied';
+          setTimeout(function () {
+            copyLabel.textContent = 'Copy link';
+          }, 1800);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

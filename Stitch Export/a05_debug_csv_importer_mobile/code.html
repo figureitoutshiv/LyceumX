@@ -1,0 +1,619 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Debug CSV Importer: Naive Bayes — Content Studio (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#F7F4EE',
+        'on-canvas': '#1F1A17',
+        'surface': '#FFFFFF',
+        'on-surface': '#1F1A17',
+        'surface-secondary': '#EDE7DC',
+        'on-surface-secondary': '#1F1A17',
+        'primary': '#1F1A17',
+        'on-primary': '#FFFFFF',
+        'secondary-text': '#626A78',
+        'muted-ink': '#4A515E',
+        'accent': '#A85A32',
+        'on-accent': '#FFFFFF',
+        'border': '#DDD5C7',
+        'success': '#2E6F40',
+        'success-container': '#E2F1E6',
+        'on-success-container': '#2E6F40',
+        'pending': '#8B4D0A',
+        'pending-container': '#FDF1DF',
+        'on-pending-container': '#8B4D0A',
+        'error': '#B91C1C',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#B91C1C',
+      },
+      borderRadius: {
+        'control': '10px',
+        'card': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Source Serif 4"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+
+  <div class="min-h-[884px] flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Mobile Admin Top Header -->
+    <header class="border-b border-border bg-canvas px-lg py-md">
+      <div class="flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-xs min-w-0">
+          <button id="admin-drawer-toggle" type="button" aria-label="Open admin navigation" aria-expanded="false" aria-controls="admin-mobile-drawer" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-control bg-surface text-on-surface border border-border transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent shrink-0">
+            <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+
+          <nav aria-label="Breadcrumb" class="flex items-center gap-xs min-h-[44px] min-w-0">
+            <ol class="flex items-center gap-xs font-label text-label-sm flex-wrap">
+              <li>
+                <a href="#/admin/topics" class="text-secondary-text hover:text-on-surface" data-design-text-token="label-sm">Topics</a>
+              </li>
+              <li aria-hidden="true" class="text-secondary-text">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </li>
+              <li>
+                <a href="#/admin/topics/naive-bayes/edit" class="text-secondary-text hover:text-on-surface" data-design-text-token="label-sm">Naive Bayes</a>
+              </li>
+              <li aria-hidden="true" class="text-secondary-text">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </li>
+              <li>
+                <span aria-current="page" class="text-on-surface font-medium" data-design-text-token="label-sm">Debug</span>
+              </li>
+            </ol>
+          </nav>
+        </div>
+
+        <button type="button" aria-label="Instructor profile: Dr. Maya Lin" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-control bg-surface border border-border text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent shrink-0">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-secondary text-on-surface-secondary font-label text-label-sm" aria-hidden="true">ML</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Accessible Mobile Admin Drawer -->
+    <div id="admin-mobile-drawer" class="bg-surface-secondary border-b border-border px-lg py-lg flex flex-col gap-lg" hidden>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-sm">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-control bg-primary text-on-primary">
+            <i data-lucide="book-marked" class="w-4 h-4" aria-hidden="true"></i>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-title text-title-sm text-on-surface-secondary" data-design-text-token="title-sm">Coursework</span>
+            <span class="font-label text-label-sm text-muted-ink" data-design-text-token="label-sm">Content Studio</span>
+          </div>
+        </div>
+        <button id="admin-drawer-close" type="button" aria-label="Close admin navigation" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-control bg-surface text-on-surface border border-border">
+          <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <nav aria-label="Admin navigation">
+        <ul class="flex flex-col gap-xs">
+          <li>
+            <a href="#/admin/topics" aria-current="page" class="flex items-center gap-md px-md min-h-[44px] rounded-control bg-primary text-on-primary font-label text-label-md">
+              <i data-lucide="layers" class="w-5 h-5" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Topics</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/admin/structure" class="flex items-center gap-md px-md min-h-[44px] rounded-control text-on-surface-secondary font-label text-label-md hover:bg-canvas">
+              <i data-lucide="git-branch" class="w-5 h-5" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Structure</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/admin/analytics" class="flex items-center gap-md px-md min-h-[44px] rounded-control text-on-surface-secondary font-label text-label-md hover:bg-canvas">
+              <i data-lucide="bar-chart-3" class="w-5 h-5" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Analytics</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <!-- Main Mobile Content (16px gutters, stacked) -->
+    <main class="flex-1 px-lg py-xl flex flex-col gap-xl min-w-0">
+
+      <!-- Title & Draft Badge -->
+      <section aria-labelledby="editor-title" class="flex flex-col gap-xs">
+        <div class="flex flex-wrap items-center justify-between gap-sm">
+          <h1 id="editor-title" class="font-display text-display-lg-mobile text-on-canvas" data-design-text-token="display-lg-mobile">
+            Naive Bayes
+          </h1>
+          <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-pending-container text-on-pending-container font-label text-label-sm">
+            <i data-lucide="file-edit" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Draft v2.2</span>
+          </span>
+        </div>
+        <p class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">
+          Machine Learning › Classification · Live <span class="font-code text-code-sm text-on-surface">v2.1</span> (4 challenges) unaffected
+        </p>
+      </section>
+
+      <!-- Numbered Mobile Stepper Tabs -->
+      <nav aria-label="Topic editor steps" class="bg-surface border border-border rounded-card p-xs overflow-x-auto">
+        <ol class="flex items-center gap-xs min-w-max">
+          <li>
+            <a href="#/admin/topics/naive-bayes/edit" class="inline-flex items-center gap-xs min-h-[44px] px-md rounded-control text-on-surface font-label text-label-sm hover:bg-surface-secondary">
+              <span class="font-code text-code-sm text-secondary-text">1</span>
+              <span>Details</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/admin/topics/naive-bayes/edit?step=mcq" class="inline-flex items-center gap-xs min-h-[44px] px-md rounded-control text-on-surface font-label text-label-sm hover:bg-surface-secondary">
+              <span class="font-code text-code-sm text-secondary-text">2</span>
+              <span>MCQs</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/admin/topics/naive-bayes/edit?step=debug" aria-current="step" class="inline-flex items-center gap-xs min-h-[44px] px-md rounded-control bg-primary text-on-primary font-label text-label-sm">
+              <span class="font-code text-code-sm">3</span>
+              <span>Debug</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/admin/topics/naive-bayes/edit?step=industry" class="inline-flex items-center gap-xs min-h-[44px] px-md rounded-control text-on-surface font-label text-label-sm hover:bg-surface-secondary">
+              <span class="font-code text-code-sm text-secondary-text">4</span>
+              <span>Industry</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/admin/topics/naive-bayes/edit?step=review" class="inline-flex items-center gap-xs min-h-[44px] px-md rounded-control text-on-surface font-label text-label-sm hover:bg-surface-secondary">
+              <span class="font-code text-code-sm text-secondary-text">5</span>
+              <span>Review</span>
+            </a>
+          </li>
+        </ol>
+      </nav>
+
+      <!-- Stacked Upload Card -->
+      <section aria-labelledby="upload-heading" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+        <div class="flex flex-col gap-xs">
+          <h2 id="upload-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+            Debug CSV importer
+          </h2>
+          <p class="font-body text-body-md text-secondary-text" data-design-text-token="body-md">
+            Upload Python 3.11 challenges with multiline starter/reference code and JSON test suites.
+          </p>
+        </div>
+
+        <div class="bg-canvas border border-border rounded-control p-md flex flex-col gap-sm">
+          <div class="flex items-start gap-sm">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-control bg-surface-secondary text-on-surface-secondary shrink-0">
+              <i data-lucide="terminal" class="w-4 h-4" aria-hidden="true"></i>
+            </span>
+            <div class="flex flex-col gap-xs min-w-0">
+              <p class="font-label text-label-md text-on-surface font-medium truncate">naive-bayes-debug-v2.2.csv</p>
+              <p class="font-label text-label-sm text-secondary-text text-balance">
+                Batch <span class="font-code text-code-sm text-on-surface">batch_dbg_20261218_02</span> · 18.4 KB
+              </p>
+            </div>
+          </div>
+
+          <label for="debug-csv-input" class="inline-flex items-center justify-center gap-xs min-h-[44px] w-full px-md rounded-control bg-primary text-on-primary font-label text-label-md cursor-pointer">
+            <i data-lucide="upload" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Choose CSV file</span>
+          </label>
+          <input id="debug-csv-input" type="file" accept=".csv,text/csv" class="sr-only">
+        </div>
+
+        <div class="grid grid-cols-2 gap-sm">
+          <button type="button" class="inline-flex items-center justify-center gap-xs min-h-[44px] px-sm rounded-control bg-surface text-on-surface border border-border font-label text-label-sm hover:bg-surface-secondary">
+            <i data-lucide="download" class="w-4 h-4" aria-hidden="true"></i>
+            <span>CSV template</span>
+          </button>
+          <button type="button" id="clear-draft-btn" class="inline-flex items-center justify-center gap-xs min-h-[44px] px-sm rounded-control bg-surface text-on-error-container border border-border font-label text-label-sm hover:bg-error-container">
+            <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Clear draft</span>
+          </button>
+        </div>
+
+        <fieldset class="flex flex-col gap-sm pt-sm border-t border-border">
+          <legend class="font-label text-label-sm text-secondary-text mb-xs">Import mode</legend>
+          <label class="flex items-center gap-sm p-md rounded-control border border-border bg-canvas cursor-pointer min-h-[44px]">
+            <input type="radio" name="debug-import-mode" value="replace" checked class="text-accent focus:ring-accent">
+            <span class="flex flex-col">
+              <span class="font-label text-label-md text-on-surface font-medium">Replace draft</span>
+              <span class="font-label text-label-sm text-secondary-text">Replaces all 4 draft challenges</span>
+            </span>
+          </label>
+          <label class="flex items-center gap-sm p-md rounded-control border border-border bg-surface cursor-pointer min-h-[44px]">
+            <input type="radio" name="debug-import-mode" value="append" class="text-accent focus:ring-accent">
+            <span class="flex flex-col">
+              <span class="font-label text-label-md text-on-surface font-medium">Append to draft</span>
+              <span class="font-label text-label-sm text-secondary-text">Adds new IDs and updates existing</span>
+            </span>
+          </label>
+        </fieldset>
+      </section>
+
+      <!-- Sandbox Verification Card -->
+      <section aria-labelledby="sandbox-status-heading" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+        <div class="flex flex-wrap items-center justify-between gap-sm">
+          <h2 id="sandbox-status-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+            Sandbox verification
+          </h2>
+          <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-error-container text-on-error-container font-label text-label-sm">
+            <i data-lucide="alert-circle" class="w-4 h-4" aria-hidden="true"></i>
+            <span>1 blocked</span>
+          </span>
+        </div>
+
+        <ul class="border border-border rounded-control divide-y divide-border font-label text-label-sm text-on-surface">
+          <li class="flex items-center justify-between px-md py-sm">
+            <span>Multiline Python &amp; JSON</span>
+            <span class="text-on-success-container">Valid</span>
+          </li>
+          <li class="flex items-center justify-between px-md py-sm">
+            <span>Reference 100% pass</span>
+            <span class="text-on-error-container font-medium">NB-DBG-03 failed</span>
+          </li>
+          <li class="flex items-center justify-between px-md py-sm">
+            <span>Starter fails ≥ 1 test</span>
+            <span class="text-on-success-container">5/5 verified</span>
+          </li>
+          <li class="flex items-center justify-between px-md py-sm">
+            <span>Hidden tests isolated</span>
+            <span class="text-on-success-container">Protected</span>
+          </li>
+        </ul>
+
+        <button type="button" class="inline-flex items-center justify-center gap-xs min-h-[44px] w-full px-md rounded-control bg-surface border border-border text-on-surface font-label text-label-md hover:bg-surface-secondary">
+          <i data-lucide="play" class="w-4 h-4" aria-hidden="true"></i>
+          <span>Re-run sandbox</span>
+        </button>
+      </section>
+
+      <!-- Stacked Challenges List -->
+      <section aria-labelledby="challenges-list-heading" class="bg-surface border border-border rounded-card overflow-hidden">
+        <div class="px-lg py-md border-b border-border flex items-center justify-between">
+          <h2 id="challenges-list-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+            Staged challenges
+          </h2>
+          <span class="font-label text-label-sm text-secondary-text">5 rows</span>
+        </div>
+
+        <ul class="divide-y divide-border" id="challenge-list">
+          <li>
+            <button type="button" data-challenge-id="NB-DBG-01" aria-current="true" class="challenge-item w-full text-left px-lg py-md bg-surface-secondary flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-code text-code-sm text-on-surface font-medium">NB-DBG-01 · Line 2</span>
+                <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  <span>Ref 5/5</span>
+                </span>
+              </div>
+              <span class="font-title text-title-sm text-on-surface">Zero-Frequency Underflow</span>
+              <span class="font-label text-label-sm text-muted-ink">Laplace Smoothing · Python 3.11</span>
+            </button>
+          </li>
+
+          <li>
+            <button type="button" data-challenge-id="NB-DBG-02" class="challenge-item w-full text-left px-lg py-md bg-surface flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-code text-code-sm text-on-surface">NB-DBG-02 · Line 3</span>
+                <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  <span>Ref 6/6</span>
+                </span>
+              </div>
+              <span class="font-title text-title-sm text-on-surface">Log-Sum-Exp Overflow</span>
+              <span class="font-label text-label-sm text-secondary-text">Log-Probabilities · Python 3.11</span>
+            </button>
+          </li>
+
+          <li>
+            <button type="button" data-challenge-id="NB-DBG-03" class="challenge-item w-full text-left px-lg py-md bg-error-container/20 flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-code text-code-sm text-on-error-container font-medium">NB-DBG-03 · Line 4</span>
+                <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-error-container text-on-error-container font-label text-label-sm">
+                  <i data-lucide="alert-circle" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  <span>Ref 3/4</span>
+                </span>
+              </div>
+              <span class="font-title text-title-sm text-on-surface">Prior Normalization Bug</span>
+              <span class="font-label text-label-sm text-on-error-container">Reference failed test_uniform_prior</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Stacked Code & Test Inspector (Horizontal Scroll Contained Within Editor) -->
+      <section aria-labelledby="inspector-title" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md min-w-0">
+        <div class="flex flex-col gap-xs pb-sm border-b border-border">
+          <div class="flex items-center justify-between gap-sm">
+            <span id="inspector-id" class="font-code text-code-sm text-secondary-text">NB-DBG-01</span>
+            <span id="inspector-status-badge" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+              <span>Ref 5/5 · Starter 1/5</span>
+            </span>
+          </div>
+          <h2 id="inspector-title" class="font-headline text-headline-md text-on-surface truncate" data-design-text-token="headline-md">
+            Zero-Frequency Underflow
+          </h2>
+        </div>
+
+        <div id="inspector-error-banner" hidden class="p-md rounded-control bg-error-container text-on-error-container flex items-start gap-sm">
+          <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+          <div class="flex flex-col gap-xs">
+            <span class="font-label text-label-md font-medium">Reference solution failed</span>
+            <span id="inspector-error-detail" class="font-body text-body-md">AssertionError in test_uniform_prior</span>
+          </div>
+        </div>
+
+        <!-- Code Pane Tabs -->
+        <div role="tablist" aria-label="Code pane" class="grid grid-cols-2 gap-xs p-xs rounded-control bg-canvas border border-border">
+          <button type="button" role="tab" id="tab-broken" aria-selected="true" class="code-tab min-h-[44px] px-sm rounded-control bg-primary text-on-primary font-label text-label-sm whitespace-nowrap">
+            Broken starter
+          </button>
+          <button type="button" role="tab" id="tab-reference" aria-selected="false" class="code-tab min-h-[44px] px-sm rounded-control text-on-surface font-label text-label-sm whitespace-nowrap">
+            Reference
+          </button>
+        </div>
+
+        <!-- Contained Horizontal Scroll Code Block -->
+        <div class="border border-border rounded-control bg-canvas overflow-x-auto max-w-full">
+          <pre class="p-md font-code text-code-sm text-on-surface leading-relaxed w-max min-w-full"><code id="inspector-code">def word_likelihood(count, total_words, vocab_size, alpha=1.0):
+    # Bug: ignores alpha smoothing and vocab_size
+    if total_words == 0:
+        return 0.0
+    return count / total_words</code></pre>
+        </div>
+
+        <!-- Visible & Hidden Tests -->
+        <div class="flex flex-col gap-sm">
+          <div class="border border-border rounded-control p-md bg-canvas flex flex-col gap-xs">
+            <span class="font-label text-label-md text-on-surface font-medium">Visible tests (2)</span>
+            <ul class="flex flex-col gap-xs font-code text-code-sm text-on-surface">
+              <li>• test_laplace_unseen_word</li>
+              <li>• test_laplace_alpha_one</li>
+            </ul>
+          </div>
+          <div class="border border-border rounded-control p-md bg-canvas flex flex-col gap-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-on-surface font-medium">Hidden tests (3)</span>
+              <span class="font-label text-label-sm text-on-success-container">Server-only</span>
+            </div>
+            <ul class="flex flex-col gap-xs font-code text-code-sm text-secondary-text">
+              <li>• test_empty_vocab_guard</li>
+              <li>• test_large_alpha_symmetry</li>
+              <li>• test_log_posterior_precision</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Sticky Bottom Action Bar -->
+    <div class="fixed inset-x-0 bottom-0 z-30 bg-surface border-t border-border px-lg py-md">
+      <div class="flex items-center gap-sm">
+        <button type="button" disabled aria-disabled="true" class="flex-1 inline-flex items-center justify-center gap-xs min-h-[44px] px-md rounded-control bg-surface-secondary text-muted-ink border border-border font-label text-label-md cursor-not-allowed">
+          <i data-lucide="lock" class="w-4 h-4" aria-hidden="true"></i>
+          <span>Commit (1 error)</span>
+        </button>
+        <a href="#/admin/topics/naive-bayes/edit?step=industry" class="inline-flex items-center justify-center gap-xs min-h-[44px] px-lg rounded-control bg-primary text-on-primary font-label text-label-md">
+          <span>Next</span>
+          <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Clear Draft Confirmation Dialog -->
+  <div id="clear-confirm-backdrop" hidden class="fixed inset-0 bg-primary/30 z-40"></div>
+  <div id="clear-confirm-modal" hidden role="alertdialog" aria-modal="true" aria-labelledby="clear-modal-title" aria-describedby="clear-modal-desc" class="fixed inset-0 z-50 flex items-center justify-center p-lg">
+    <div class="w-full bg-surface border border-border rounded-card p-lg flex flex-col gap-lg">
+      <div class="flex flex-col gap-xs">
+        <h2 id="clear-modal-title" class="font-headline text-headline-md text-on-surface">Clear draft challenges?</h2>
+        <p id="clear-modal-desc" class="font-body text-body-md text-secondary-text">
+          This removes all staged debugging challenges from Draft v2.2. Live v2.1 challenges (4) remain unaffected.
+        </p>
+      </div>
+      <div class="flex items-center justify-end gap-sm">
+        <button type="button" id="cancel-clear-btn" class="inline-flex items-center justify-center min-h-[44px] px-lg rounded-control bg-surface border border-border text-on-surface font-label text-label-md">
+          Cancel
+        </button>
+        <button type="button" id="confirm-clear-btn" class="inline-flex items-center justify-center min-h-[44px] px-lg rounded-control bg-error-container text-on-error-container border border-border font-label text-label-md">
+          Clear draft
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const toggle = document.getElementById('admin-drawer-toggle');
+      const close = document.getElementById('admin-drawer-close');
+      const navDrawer = document.getElementById('admin-mobile-drawer');
+
+      if (toggle && navDrawer) {
+        toggle.addEventListener('click', () => {
+          const open = navDrawer.hidden;
+          navDrawer.hidden = !open;
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+      if (close && navDrawer && toggle) {
+        close.addEventListener('click', () => {
+          navDrawer.hidden = true;
+          toggle.setAttribute('aria-expanded', 'false');
+          toggle.focus();
+        });
+      }
+
+      const challenges = {
+        'NB-DBG-01': {
+          id: 'NB-DBG-01',
+          title: 'Zero-Frequency Underflow',
+          statusText: 'Ref 5/5 · Starter 1/5',
+          isError: false,
+          broken: `def word_likelihood(count, total_words, vocab_size, alpha=1.0):\n    # Bug: ignores alpha smoothing and vocab_size\n    if total_words == 0:\n        return 0.0\n    return count / total_words`,
+          reference: `def word_likelihood(count, total_words, vocab_size, alpha=1.0):\n    if vocab_size <= 0:\n        raise ValueError("vocab_size must be positive")\n    return (count + alpha) / (total_words + alpha * vocab_size)`
+        },
+        'NB-DBG-02': {
+          id: 'NB-DBG-02',
+          title: 'Log-Sum-Exp Overflow',
+          statusText: 'Ref 6/6 · Starter 2/6',
+          isError: false,
+          broken: `import numpy as np\n\ndef log_sum_exp(log_probs):\n    # Bug: direct exp overflows for large values\n    return float(np.log(np.sum(np.exp(log_probs))))`,
+          reference: `import numpy as np\n\ndef log_sum_exp(log_probs):\n    m = np.max(log_probs)\n    return float(m + np.log(np.sum(np.exp(log_probs - m))))`
+        },
+        'NB-DBG-03': {
+          id: 'NB-DBG-03',
+          title: 'Prior Normalization Bug',
+          statusText: 'Ref 3/4 · Failed',
+          isError: true,
+          errorDetail: 'AssertionError in test_uniform_prior: expected 0.50, got 0.00.',
+          broken: `def class_priors(counts):\n    total = sum(counts)\n    return [c / total for c in counts]`,
+          reference: `def class_priors(counts):\n    total = sum(counts)\n    # Bug in uploaded reference CSV row\n    return [c // total for c in counts]`
+        }
+      };
+
+      let activeId = 'NB-DBG-01';
+      let activeTab = 'broken';
+      const tabBroken = document.getElementById('tab-broken');
+      const tabRef = document.getElementById('tab-reference');
+      const codeEl = document.getElementById('inspector-code');
+
+      function renderInspector() {
+        const item = challenges[activeId];
+        if (!item) return;
+        document.getElementById('inspector-id').textContent = item.id;
+        document.getElementById('inspector-title').textContent = item.title;
+
+        const badge = document.getElementById('inspector-status-badge');
+        const errBanner = document.getElementById('inspector-error-banner');
+        if (item.isError) {
+          badge.className = 'inline-flex items-center gap-xs px-sm py-xs rounded-full bg-error-container text-on-error-container font-label text-label-sm';
+          badge.innerHTML = '<i data-lucide="alert-circle" class="w-3.5 h-3.5" aria-hidden="true"></i><span>' + item.statusText + '</span>';
+          errBanner.hidden = false;
+          document.getElementById('inspector-error-detail').textContent = item.errorDetail;
+        } else {
+          badge.className = 'inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm';
+          badge.innerHTML = '<i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i><span>' + item.statusText + '</span>';
+          errBanner.hidden = true;
+        }
+        codeEl.textContent = activeTab === 'broken' ? item.broken : item.reference;
+        if (window.lucide) lucide.createIcons();
+      }
+
+      document.querySelectorAll('.challenge-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeId = btn.dataset.challengeId;
+          document.querySelectorAll('.challenge-item').forEach(b => {
+            const selected = b === btn;
+            b.setAttribute('aria-current', selected ? 'true' : 'false');
+            b.classList.toggle('bg-surface-secondary', selected);
+          });
+          renderInspector();
+        });
+      });
+
+      function setTab(tab) {
+        activeTab = tab;
+        const isBroken = tab === 'broken';
+        tabBroken.setAttribute('aria-selected', isBroken ? 'true' : 'false');
+        tabRef.setAttribute('aria-selected', !isBroken ? 'true' : 'false');
+        tabBroken.className = isBroken
+          ? 'code-tab min-h-[44px] px-sm rounded-control bg-primary text-on-primary font-label text-label-sm whitespace-nowrap'
+          : 'code-tab min-h-[44px] px-sm rounded-control text-on-surface font-label text-label-sm whitespace-nowrap';
+        tabRef.className = !isBroken
+          ? 'code-tab min-h-[44px] px-sm rounded-control bg-primary text-on-primary font-label text-label-sm whitespace-nowrap'
+          : 'code-tab min-h-[44px] px-sm rounded-control text-on-surface font-label text-label-sm whitespace-nowrap';
+        renderInspector();
+      }
+
+      tabBroken.addEventListener('click', () => setTab('broken'));
+      tabRef.addEventListener('click', () => setTab('reference'));
+
+      const clearBtn = document.getElementById('clear-draft-btn');
+      const clearModal = document.getElementById('clear-confirm-modal');
+      const clearBackdrop = document.getElementById('clear-confirm-backdrop');
+      const cancelClearBtn = document.getElementById('cancel-clear-btn');
+      const confirmClearBtn = document.getElementById('confirm-clear-btn');
+
+      clearBtn.addEventListener('click', () => {
+        clearBackdrop.hidden = false;
+        clearModal.hidden = false;
+        cancelClearBtn.focus();
+      });
+      const closeClear = () => {
+        clearModal.hidden = true;
+        clearBackdrop.hidden = true;
+      };
+      cancelClearBtn.addEventListener('click', closeClear);
+      confirmClearBtn.addEventListener('click', closeClear);
+      clearBackdrop.addEventListener('click', closeClear);
+    })();
+  </script>
+
+
+</body></html>
