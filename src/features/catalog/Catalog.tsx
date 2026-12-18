@@ -1,3 +1,4 @@
+import { Distribution } from "./Distribution";
 import { useMemo, useState } from "react";
 import {
   BookOpen,
@@ -31,11 +32,12 @@ export function Landing() {
   return (
     <>
       <section className="landing-hero">
+        <Distribution />
         <div className="eyebrow">LYCEUMX · ACADEMIC WORKSPACE</div>
         <h1>
           Learn it. Debug it.
           <br />
-          Apply it.
+          <em>Apply it.</em>
         </h1>
         <p>
           A focused academic workspace connecting lecture concepts to

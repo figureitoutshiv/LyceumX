@@ -9,6 +9,8 @@ import {
   LogIn,
   ArrowLeft,
   Menu,
+  Sun,
+  Moon,
   X,
 } from "lucide-react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
@@ -38,6 +40,32 @@ const adminNav = [
   { to: "/admin/structure", title: "Structure", icon: Layers },
   { to: "/admin/analytics", title: "Analytics", icon: BarChart3 },
 ];
+function ThemeToggle() {
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+
+  function toggle() {
+    const theme = dark ? "light" : "dark";
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    setDark(!dark);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute(
+      "content", getComputedStyle(root).getPropertyValue("--canvas").trim(),
+    );
+    try {
+      localStorage.setItem("lyceumx.theme", theme);
+    } catch {
+      // Keep the selection for this visit when storage is unavailable.
+    }
+  }
+
+  return (
+    <button type="button" className="theme-toggle" onClick={toggle} aria-label={label} title={label}>
+      {dark ? <Sun size={19} /> : <Moon size={19} />}
+    </button>
+  );
+}
+
 function Account() {
   const { state } = useMock();
   return state.user ? (
@@ -68,6 +96,7 @@ export function PublicShell() {
         <Brand />
         <nav className="row">
           <Link to="/library">Library</Link>
+          <ThemeToggle />
           <LinkButton to="/auth/sign-in" variant="secondary">
             Sign in
           </LinkButton>
@@ -175,6 +204,7 @@ function Workspace({ admin = false }: { admin?: boolean }) {
                   ? "Course syllabus"
                   : ""}
           </span>
+          <ThemeToggle />
           <Account />
         </header>
         <main id="main" className="workspace-main">
@@ -232,7 +262,10 @@ export function FocusShell() {
               ? "Industry case study"
               : "MCQ assessment"}
         </strong>
-        <Account />
+        <div className="row">
+          <ThemeToggle />
+          <Account />
+        </div>
       </header>
       <main className="focus-main" id="main">
         <Outlet />
@@ -245,7 +278,10 @@ export function AuthShell() {
     <div className="auth-layout">
       <header className="public-header">
         <Brand />
-        <Link to="/library">Back to library</Link>
+        <div className="row">
+          <ThemeToggle />
+          <Link to="/library">Back to library</Link>
+        </div>
       </header>
       <main className="auth-main" id="main">
         <Outlet />

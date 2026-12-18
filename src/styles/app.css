@@ -257,7 +257,7 @@ ul {
   border-color: var(--primary);
 }
 .button-primary:hover {
-  background: #382e26;
+  background: var(--primary-hover);
 }
 .button-secondary {
   background: var(--surface);
@@ -403,8 +403,8 @@ progress::-moz-progress-bar {
   border-radius: 100px;
 }
 .hero-card {
-  background: var(--primary);
-  color: var(--on-primary);
+  background: var(--hero);
+  color: white;
   padding: 28px 32px;
   gap: 16px;
 }
@@ -448,7 +448,7 @@ progress::-moz-progress-bar {
 }
 .brand-icon {
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
   width: 34px;
   height: 34px;
 }
@@ -555,7 +555,7 @@ progress::-moz-progress-bar {
 }
 .nav-item.active {
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
 }
 .nav-item:hover:not(.active) {
   background: var(--canvas);
@@ -657,7 +657,7 @@ progress::-moz-progress-bar {
   min-width: 0;
 }
 .topic-row:hover {
-  background: #fbf9f5;
+  background: var(--row-hover);
 }
 .topic-row:last-child,
 .list-row:last-child {
@@ -761,7 +761,7 @@ progress::-moz-progress-bar {
 .selected,
 .radio-card.selected {
   border-color: var(--accent) !important;
-  background: #fbf6ef !important;
+  background: var(--selection) !important;
   box-shadow: 0 0 0 1px var(--accent);
 }
 .question-title {
@@ -792,7 +792,7 @@ progress::-moz-progress-bar {
   min-height: 44px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: white;
+  background: var(--surface);
   font-weight: 500;
 }
 .question-index.answered {
@@ -1033,7 +1033,7 @@ td .button {
 }
 .editor-tabs a.active {
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
 }
 .editor-tabs a span {
   width: 24px;
@@ -1082,7 +1082,7 @@ td .button {
   justify-content: space-between;
   gap: 16px;
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
   border-radius: 10px;
   padding: 12px 16px;
   max-width: min(420px, calc(100% - 32px));
@@ -1132,7 +1132,7 @@ dialog > p {
   left: 16px;
   top: -100px;
   padding: 12px;
-  color: white;
+  color: var(--on-primary);
   background: var(--primary);
   z-index: 100;
 }
@@ -1356,5 +1356,65 @@ dialog > p {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--primary);
+  transition: background var(--state-change), border-color var(--state-change);
+}
+.theme-toggle:hover {
+  border-color: var(--accent);
+  background: var(--selection);
+}
+.topbar .theme-toggle {
+  margin-left: auto;
+}
+@media (max-width: 375px) {
+  .public-header .brand {
+    font-size: 0;
+    gap: 0;
+  }
+  .public-header .row {
+    gap: 6px;
+  }
+  .topbar > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.landing-hero em,
+.landing-hero .eyebrow {
+  color: var(--accent);
+}
+.distribution {
+  display: none;
+}
+@media (min-width: 960px) {
+  .landing-hero {
+    position: relative;
+    max-width: none;
+    padding-right: 41%;
+  }
+  .distribution {
+    display: block;
+    position: absolute;
+    width: 39%;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--accent);
+    background: radial-gradient(ellipse, color-mix(in srgb, currentColor 9%, transparent), transparent 70%);
   }
 }
