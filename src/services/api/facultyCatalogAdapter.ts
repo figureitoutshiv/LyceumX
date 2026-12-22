@@ -10,7 +10,7 @@ export type FacultyModule = Entry & { course_id: string };
 export type TopicMetadata = {
   title: string; summary: string; objectives: Json[]; prerequisites: Json[];
   video_url: string | null; duration_seconds: number; default_language: string;
-  version_no: number; status: Status;
+  version_no: number; status: Status; lesson?: Json;
 };
 export type FacultyTopic = Omit<Entry, "title"> & {
   module_id: string; metadata: TopicMetadata | null; has_activities: boolean; can_delete: boolean;
@@ -32,5 +32,12 @@ export const facultyCatalog = {
     });
     if (result.error) throw new Error(result.error.message);
     return object(result.data).id as string;
+  },
+  async saveLesson(topicId: string, lesson: Json) {
+    const result = await requireSupabase().rpc("admin_save_lesson", {
+      p_topic_id: topicId, p_lesson: lesson,
+    });
+    if (result.error) throw new Error(result.error.message);
+    return object(result.data);
   },
 };

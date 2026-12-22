@@ -13,7 +13,6 @@ import {
   Circle,
   AlertCircle,
   Inbox,
-  Loader2,
   X,
   BookOpen,
   Code2,
@@ -151,7 +150,13 @@ export function Dialog({
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
-    return () => dialog?.close();
+    dialog?.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      dialog?.close();
+      document.body.style.overflow = previousOverflow;
+    };
   }, []);
   return (
     <dialog
@@ -206,10 +211,10 @@ export function AsyncState({
   retry?: () => void;
 }) {
   const Icon =
-    kind === "loading" ? Loader2 : kind === "error" ? AlertCircle : Inbox;
+    kind === "error" ? AlertCircle : kind === "empty" ? Inbox : null;
   return (
     <Card className="empty">
-      <Icon size={32} />
+      {Icon && <Icon size={32} />}
       <h2>{title}</h2>
       {detail && <p>{detail}</p>}
       {retry && (

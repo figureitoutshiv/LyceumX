@@ -35,7 +35,7 @@ import {
 import { LiveMcqAdmin, LiveQuizTopics } from "../features/admin/LiveMcqAdmin";
 import { DebugLab, DebugSummary } from "../features/debug/Debug";
 import { LiveDebugLab, LiveDebugSummary } from "../features/debug/LiveDebug";
-import { LiveDashboard, LiveReviewQueue, LiveProgressPage, LiveAnalytics } from "../features/progress/LiveProgress";
+import { LiveDashboard, LiveReviewQueue, LiveReviewItemPage, LiveProgressPage, LiveAnalytics } from "../features/progress/LiveProgress";
 import { LiveDebugAdmin } from "../features/admin/LiveDebugAdmin";
 import { LiveIndustryAdmin } from "../features/admin/LiveIndustryAdmin";
 import { LivePublish } from "../features/admin/LivePublish";
@@ -158,6 +158,14 @@ export function AppRouter() {
             element={
               <StudentAccess>
                 {isSupabaseConfigured ? <LiveReviewQueue /> : <ReviewQueue />}
+              </StudentAccess>
+            }
+          />
+          <Route
+            path="review/:itemId"
+            element={
+              <StudentAccess>
+                <LiveReviewItemPage />
               </StudentAccess>
             }
           />

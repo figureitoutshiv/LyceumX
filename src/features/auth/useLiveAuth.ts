@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { isSupabaseConfigured } from "../../lib/supabase/client";
 import type { User } from "../../types";
@@ -36,6 +36,10 @@ export function useLiveAuth() {
 
   const id = session?.user.id;
   const email = session?.user.email ?? "";
+  const recoveryAttempted = useRef(false);
+  useEffect(() => {
+    recoveryAttempted.current = false;
+  }, [id]);
   useEffect(() => {
     if (!id) return;
     let cancelled = false;
@@ -43,8 +47,30 @@ export function useLiveAuth() {
       (user) => {
         if (!cancelled) setProfile({ id, user });
       },
-      (error) => {
-        if (!cancelled) setProfile({ id, error: authErrorMessage(error) });
+      async (error) => {
+        if (cancelled) return;
+        const message = authErrorMessage(error);
+        // An expired access token should not block every page: refresh once,
+        // then clear the stale session so the app shows the signed-out state.
+        if (/jwt expired|invalid jwt|token (is )?expired|token.*invalid/i.test(message)) {
+          if (!recoveryAttempted.current) {
+            recoveryAttempted.current = true;
+            try {
+              const next = await authService.refreshSession();
+              if (cancelled) return;
+              if (next) {
+                setRefresh((value) => value + 1);
+                return;
+              }
+            } catch {
+              // Fall through to a local sign-out.
+            }
+          }
+          if (cancelled) return;
+          await authService.signOut().catch(() => undefined);
+          return;
+        }
+        setProfile({ id, error: message });
       },
     );
     return () => {

@@ -140,6 +140,32 @@ export interface PublishReadiness {
   metadata: MetadataReadiness;
   activities: ActivityReadiness[];
   can_publish: boolean;
+  alignment?: ReleaseAlignment;
+}
+export interface ReleaseAlignment {
+  topic_id: string;
+  topic_slug: string;
+  metadata_version_id: string | null;
+  metadata_title: string | null;
+  metadata_summary: string | null;
+  objectives: Json;
+  live_metadata_version_id: string | null;
+  live_title: string | null;
+  subject_changed: boolean;
+  retained_activities: PublishActivity[];
+  quiz_concepts: string[];
+  debug_concepts: string[];
+  case_title: string | null;
+  requires_acknowledgement: boolean;
+  acknowledged: boolean;
+  acknowledgement_id: string | null;
+  acknowledged_at: string | null;
+  warnings: string[];
+}
+export interface ReleaseAcknowledgement {
+  id: string;
+  metadata_version_id: string;
+  created_at: string;
 }
 export interface PublishResult {
   request_id: string;
@@ -252,9 +278,21 @@ export const industryApi = {
     );
   },
   async readiness(topicId: string) {
-    return unwrap<PublishReadiness>(
-      await requireSupabase().rpc("admin_get_publish_readiness", {
+    const client = requireSupabase();
+    const [report, alignment] = await Promise.all([
+      client.rpc("admin_get_publish_readiness", { p_topic_id: topicId }),
+      client.rpc("admin_release_alignment", { p_topic_id: topicId }),
+    ]);
+    return {
+      ...unwrap<PublishReadiness>(report),
+      alignment: unwrap<ReleaseAlignment>(alignment),
+    };
+  },
+  async acknowledge(topicId: string, note: string) {
+    return unwrap<ReleaseAcknowledgement>(
+      await requireSupabase().rpc("admin_acknowledge_release", {
         p_topic_id: topicId,
+        p_note: note,
       }),
     );
   },

@@ -13,6 +13,7 @@ import {
   Button,
   Card,
   Confirm,
+  FormField,
   LinkButton,
   PageTitle,
   StatusBadge,
@@ -27,10 +28,12 @@ import {
   type PublishActivity,
   type PublishReadiness,
   type PublishResult,
+  type ReleaseAlignment,
   type VersionReadiness,
 } from "../../services/api/industryAdapter";
 import { useQuizResource } from "../quiz/LiveQuiz";
 import { CaseArticle, SafeMarkdown } from "../industry/CaseArticle";
+import { LessonPanel, readLesson } from "../catalog/Lesson";
 
 export function LivePublish() {
   const { topicId } = useParams();
@@ -169,6 +172,127 @@ function ActivityCheck({
   );
 }
 
+function Concepts({ label, items }: { label: string; items: string[] }) {
+  return (
+    <div className="stack">
+      <small>{label}</small>
+      <div className="row wrap">
+        {items.length ? (
+          items.map((item) => (
+            <span key={item} className="badge badge-neutral">
+              {item}
+            </span>
+          ))
+        ) : (
+          <small className="muted">None in this release</small>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ReleaseReview({
+  alignment,
+  note,
+  busy,
+  error,
+  onNote,
+  onAcknowledge,
+}: {
+  alignment?: ReleaseAlignment;
+  note: string;
+  busy: boolean;
+  error: string;
+  onNote: (note: string) => void;
+  onAcknowledge: () => void;
+}) {
+  if (!alignment) return null;
+  const objectives = Array.isArray(alignment.objectives)
+    ? alignment.objectives.filter((v): v is string => typeof v === "string")
+    : [];
+  return (
+    <Card>
+      <h2>Combined release review</h2>
+      <div className="stack">
+        <div>
+          <small>Topic metadata</small>
+          <h3>{alignment.metadata_title ?? alignment.topic_slug}</h3>
+          {alignment.metadata_summary && (
+            <p className="muted">{alignment.metadata_summary}</p>
+          )}
+        </div>
+        {objectives.length > 0 && (
+          <div>
+            <small>Learning objectives</small>
+            <ul>
+              {objectives.map((objective, i) => (
+                <li key={i}>{objective}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <Concepts label="Quiz concepts" items={alignment.quiz_concepts} />
+        <Concepts
+          label="Debugging concepts"
+          items={alignment.debug_concepts}
+        />
+        <div>
+          <small>Industry case</small>
+          <p>{alignment.case_title ?? "None in this release"}</p>
+        </div>
+      </div>
+      {alignment.warnings.length > 0 && (
+        <div className="notice">
+          <strong>Review warnings</strong>
+          <ul>
+            {alignment.warnings.map((warning, i) => (
+              <li key={i}>{warning}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {alignment.requires_acknowledgement &&
+        (alignment.acknowledged ? (
+          <p className="notice notice-success">
+            Subject change acknowledged
+            {alignment.acknowledged_at
+              ? ` ${new Date(alignment.acknowledged_at).toLocaleString()}`
+              : ""}
+            .
+          </p>
+        ) : (
+          <div className="notice">
+            <strong>Acknowledgement required</strong>
+            <p>
+              The topic subject changed while earlier activities remain live.
+              Compare this combined preview with each activity, then record a
+              short review note.
+            </p>
+            <FormField
+              label="Review note"
+              hint="Stored with the release event. Do not include learner data."
+            >
+              <input
+                value={note}
+                maxLength={2000}
+                placeholder="e.g. Quiz, debugging and case all cover Naive Bayes."
+                onChange={(e) => onNote(e.target.value)}
+              />
+            </FormField>
+            <Button
+              variant="secondary"
+              disabled={busy || note.trim().length === 0}
+              onClick={onAcknowledge}
+            >
+              {busy ? "Recording…" : "Acknowledge review"}
+            </Button>
+            {error && <p className="notice notice-error">{error}</p>}
+          </div>
+        ))}
+    </Card>
+  );
+}
+
 function PublishPanel({
   report,
   published,
@@ -193,15 +317,38 @@ function PublishPanel({
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState("");
+  const [ackNote, setAckNote] = useState("");
+  const [ackBusy, setAckBusy] = useState(false);
+  const [ackError, setAckError] = useState("");
   const request = useRef<{ id: string; selection: string } | null>(null);
   const lock = useRef(false);
   const metadata = report.metadata.candidate;
+  const alignment = report.alignment;
+  const acknowledgementSatisfied =
+    !alignment?.requires_acknowledgement || alignment.acknowledged;
   const canPublish =
     report.can_publish &&
+    acknowledgementSatisfied &&
     selected.length > 0 &&
     selected.every((type) =>
       report.activities.some((a) => a.type === type && a.ready),
     );
+  const acknowledge = async () => {
+    if (ackBusy) return;
+    setAckBusy(true);
+    setAckError("");
+    try {
+      await industryApi.acknowledge(report.topic_id, ackNote.trim());
+      setAckNote("");
+      reload();
+    } catch (e) {
+      setAckError(
+        e instanceof Error ? e.message : "The review could not be recorded.",
+      );
+    } finally {
+      setAckBusy(false);
+    }
+  };
   const toggle = (type: PublishActivity) => {
     setSelected((previous) =>
       previous.includes(type)
@@ -421,6 +568,10 @@ function PublishPanel({
                     </small>
                   </Card>
                 </div>
+                <LessonPanel
+                  lesson={readLesson(metadata.lesson)}
+                  objectives={objectiveList}
+                />
               </div>
             ) : (
               <AsyncState title="Topic metadata incomplete" />
@@ -474,6 +625,14 @@ function PublishPanel({
               warnings={report.metadata.warnings}
             />
           </Card>
+          <ReleaseReview
+            alignment={alignment}
+            note={ackNote}
+            busy={ackBusy}
+            error={ackError}
+            onNote={setAckNote}
+            onAcknowledge={() => void acknowledge()}
+          />
           <Card>
             <h2>Release selection</h2>
             <p className="muted">
@@ -500,7 +659,7 @@ function PublishPanel({
       {confirm && (
         <Confirm
           title="Publish selected activities?"
-          message={`${selected.map((type) => activityLabels[type]).join(", ")} and the validated topic metadata will be published together. Existing attempts retain their original activity versions.`}
+          message={`${selected.map((type) => activityLabels[type]).join(", ")} and the validated topic metadata will be published together. Existing attempts retain their original activity versions.${alignment?.requires_acknowledgement ? " Your reviewed acknowledgement is recorded with this release." : ""}`}
           action={busy ? "Publishing…" : "Confirm & publish"}
           onClose={() => {
             if (!busy) setConfirm(false);

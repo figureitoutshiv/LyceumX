@@ -9,7 +9,14 @@
     "typecheck": "tsc -b",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test:progress": "node supabase/tests/progress-local.mjs"
+    "test:progress": "node supabase/tests/progress-local.mjs",
+    "test:baseline": "node supabase/tests/baseline-regressions.mjs",
+    "test:integrity": "node supabase/tests/content-integrity.mjs",
+    "test:lessons": "node supabase/tests/lessons.mjs",
+    "test:guest": "node supabase/tests/guest-feedback.mjs",
+    "test:sessions": "node supabase/tests/practice-sessions.mjs",
+    "test:review": "node supabase/tests/review-loop.mjs",
+    "test:evidence": "node supabase/tests/progress-evidence.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",

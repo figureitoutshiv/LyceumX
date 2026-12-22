@@ -105,6 +105,27 @@ export const naiveBayes: Topic = {
     "Prevent zero-probability collapse with Laplace smoothing",
     "Convert likelihood products to log-sums for numerical stability",
   ],
+  lesson: {
+    problem:
+      "An email filter must label messages spam or ham from word counts, but some words never appear in one class during training. How do we avoid a zero probability that wipes out the whole score?",
+    explanation:
+      "Naive Bayes applies Bayes' theorem and assumes words are conditionally independent given the class. The score is the class prior times each word's class-conditional probability. We compare sums of log-probabilities to avoid underflow, and Laplace smoothing adds a pseudocount so unseen words stay finite.",
+    example: {
+      title: "Smoothed spam score for \"offer\"",
+      body:
+        "With 4 spam emails (20 tokens, \"offer\" 3 times), 6 ham emails (60 tokens, \"offer\" once), a 10-word vocabulary and alpha = 1:\n\n- P(offer | spam) = (3 + 1) / (20 + 10) = 4/30 ≈ 0.133\n- P(offer | ham) = (1 + 1) / (60 + 10) = 2/70 ≈ 0.029\n\nWith priors 0.4 and 0.6, spam scores about -2.93 in log space and ham about -4.07, so spam wins without any zero term.",
+      takeaway:
+        "Compare sums of log-probabilities, and always smooth before taking the logarithm.",
+    },
+    quick_check: {
+      question:
+        "With alpha = 1, a 10-word vocabulary and 20 spam tokens, what is the smoothed probability of a word seen 3 times in spam?",
+      options: ["4/30", "3/20", "3/30", "4/20"],
+      correct: 0,
+      explanation:
+        "Laplace smoothing adds alpha to the count and alpha x vocabulary size to the denominator: (3 + 1) / (20 + 10) = 4/30.",
+    },
+  },
 };
 export const topics: Topic[] = [
   naiveBayes,

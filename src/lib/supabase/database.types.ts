@@ -93,6 +93,7 @@ type TopicVersion = Id &
     prerequisites: Json;
     default_language: string;
     status: Enums["content_status"];
+    lesson: Json;
   };
 type ActivityVersion = Id &
   RecordDates & {
@@ -547,6 +548,14 @@ export type Database = {
         Args: { p_item_id: string; p_action: string; p_snooze_days?: number };
         Returns: Json;
       };
+      get_review_item_detail: {
+        Args: { p_item_id: string };
+        Returns: Json;
+      };
+      submit_review_retry: {
+        Args: { p_item_id: string; p_selected_option: Json };
+        Returns: Json;
+      };
       admin_get_content_analytics: {
         Args: { p_course_id?: string | null; p_topic_id?: string | null; p_version_no?: number | null; p_from?: string | null; p_to?: string | null };
         Returns: Json;
@@ -568,12 +577,32 @@ export type Database = {
         Args: { p_topic_id: string };
         Returns: Json;
       };
+      admin_release_alignment: {
+        Args: { p_topic_id: string };
+        Returns: Json;
+      };
+      admin_acknowledge_release: {
+        Args: { p_topic_id: string; p_note: string };
+        Returns: Json;
+      };
       admin_publish_topic_atomic: {
         Args: {
           p_topic_id: string;
           p_request_id: string;
           p_activity_types?: Enums["activity_type"][];
         };
+        Returns: Json;
+      };
+      admin_save_lesson: {
+        Args: { p_topic_id: string; p_lesson: Json };
+        Returns: Json;
+      };
+      grade_guest_sample: {
+        Args: { p_topic_id: string; p_question_id: string; p_selected_option: Json };
+        Returns: Json;
+      };
+      start_practice_session: {
+        Args: { p_topic_id: string; p_length: number; p_attempt_id?: string | null };
         Returns: Json;
       };
       admin_import_debug_csv: {

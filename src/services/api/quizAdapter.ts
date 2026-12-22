@@ -20,6 +20,7 @@ export interface Feedback {
   correct_option: Exclude<Selection, null>;
   explanation: string;
   misconception: string | null;
+  revisit_concept?: string;
 }
 export interface Answer {
   question_id: string;
@@ -134,6 +135,15 @@ export const quizApi = {
     }
     return attempt;
   },
+  async startSession(topicId: string, length: number, attemptId?: string) {
+    return unwrap<LiveAttempt>(
+      await requireSupabase().rpc("start_practice_session", {
+        p_topic_id: topicId,
+        p_length: length,
+        ...(attemptId ? { p_attempt_id: attemptId } : {}),
+      }),
+    );
+  },
   async save(attemptId: string, answer: Answer) {
     unwrap<{ saved: boolean }>(
       await requireSupabase().rpc("save_quiz_answer", {
@@ -152,6 +162,16 @@ export const quizApi = {
         p_question_id: questionId,
       }),
     );
+  },
+  async guestCheck(topicId: string, questionId: string, selected: Selection) {
+    const feedback = unwrap<Feedback & { concept_tag?: string }>(
+      await requireSupabase().rpc("grade_guest_sample", {
+        p_topic_id: topicId,
+        p_question_id: questionId,
+        p_selected_option: selected,
+      }),
+    );
+    return { ...feedback, revisit_concept: feedback.concept_tag };
   },
   async submit(attemptId: string) {
     return unwrap<QuizResult>(

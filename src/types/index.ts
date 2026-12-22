@@ -18,6 +18,23 @@ export interface Module {
   title: string;
   description: string;
 }
+export interface LessonExample {
+  title: string;
+  body: string;
+  takeaway?: string;
+}
+export interface LessonQuickCheck {
+  question: string;
+  options: string[];
+  correct: number;
+  explanation: string;
+}
+export interface Lesson {
+  problem: string;
+  explanation: string;
+  example: LessonExample;
+  quick_check: LessonQuickCheck;
+}
 export interface Topic {
   id: string;
   slug?: string;
@@ -37,6 +54,7 @@ export interface Topic {
   quizCount: number;
   debugCount: number;
   caseMinutes: number;
+  lesson?: Lesson | null;
 }
 export interface Question {
   id: string;

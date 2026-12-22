@@ -118,6 +118,7 @@ export function Dashboard() {
             total={active.questionIds.length}
             label="Questions completed"
           />
+          <p className="muted">Why this? You have an unfinished attempt.</p>
           <LinkButton
             to={`/topics/${topic.id}/quiz/run/${active.id}`}
             variant="secondary"
@@ -131,6 +132,12 @@ export function Dashboard() {
           <p>
             Explore a topic and choose the learning activity that fits your
             goals.
+          </p>
+          <p className="muted">
+            Why this?{" "}
+            {due.length
+              ? `${due.length} review items are due now.`
+              : "No unfinished work or due reviews."}
           </p>
           <LinkButton to="/library" variant="secondary">
             Browse library
@@ -330,16 +337,20 @@ export function ReviewQueue() {
         <section className="section" key={title as string}>
           <h2>{title as string}</h2>
           {(items as ReviewItem[]).length ? (
-            <Card className="list-card">
+            <Card className="list-card review-list">
               {(items as ReviewItem[]).map((i) => (
                 <div className="list-row review-row" key={i.id}>
-                  <div>
+                  <div className="review-subject">
                     <h3>{i.title}</h3>
+                    <small>{i.concept}</small>
+                  </div>
+                  <div className="review-meta">
                     <small>
-                      {i.concept} · Due {formatDate(i.due)}
+                      <span className="review-meta-label">Due</span>{" "}
+                      {formatDate(i.due)}
                     </small>
                   </div>
-                  <div className="row wrap">
+                  <div className="review-actions">
                     <Button
                       variant="secondary"
                       onClick={() => {

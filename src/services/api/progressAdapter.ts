@@ -6,9 +6,15 @@ export type TopicSummary = {
   course_slug: string; course_title: string; published_at: string;
   quiz_count: number; debug_count: number; industry_count: number;
 };
+export type NextAction = {
+  kind: "resume" | "due_reviews" | "concept_errors" | "next_topic" | "start_here";
+  reason: string; topic_id: string | null; topic_title: string | null;
+  course_slug: string | null; topic_slug: string | null; path: string;
+};
 export type DashboardData = {
   display_name: string;
   resume: (TopicSummary & { attempt_id: string | null; challenge_id: string | null; action: string; activity_type: string }) | null;
+  next_action: NextAction | null;
   recommended: TopicSummary | null;
   due_count: number; latest_topics: TopicSummary[];
   summary: { topics_started: number; topics_completed: number; topics_available: number };
@@ -23,11 +29,34 @@ export type ReviewRow = {
 export type ReviewData = {
   due_now: ReviewRow[]; upcoming: ReviewRow[]; courses: CourseOption[]; concepts: string[];
 };
+export type ReviewItemDetail = {
+  item: {
+    id: string; source_type: "quiz" | "debug"; reason: string; state: string;
+    due_at: string; review_stage: number; source_version_id: string;
+  };
+  topic: { topic_id: string; topic_slug: string; course_slug: string; course_id: string; title: string };
+  release_published: boolean;
+  question: {
+    id: string; question: string; options: string[]; concept_tag: string;
+    difficulty: string; question_type: "single_choice" | "multiple_select"; code_snippet: string | null;
+  } | null;
+  previous_answer: {
+    selected_option: number | number[] | null; correct: boolean | null;
+    confidence: string | null; committed_at: string | null;
+  } | null;
+  challenge: {
+    id: string; title: string; description: string; starter_code: string;
+    concept_tag: string; difficulty: string;
+  } | null;
+  previous_submission: { outcome: string | null; state: string; created_at: string } | null;
+};
 type Concept = { concept: string; n: number; correct: number };
 type CourseProgress = CourseOption & { topics: number; started: number; completed: number };
 export type ProgressData = {
   topics_started: number; topics_completed: number; quiz_attempts: number;
-  independent_debug_solves: number; assisted_debug_solves: number; case_studies_read: number;
+  quiz: { attempts: number; correct: number; questions_answered: number };
+  independent_debug_solves: number; assisted_debug_solves: number;
+  solutions_reviewed: number; case_studies_read: number;
   courses: CourseProgress[]; course_options: CourseOption[]; concepts: Concept[];
   history: { id: string; topic_id: string; type: string; at: string; correct: number | null;
     total: number | null; outcome: string | null; title: string; course_slug: string; topic_slug: string }[];
@@ -61,6 +90,14 @@ export const progressAdapter = {
     })),
   act: (id: string, action: "mark_reviewed" | "snooze" | "dismiss") =>
     response<{ id: string }>(requireSupabase().rpc("act_on_review_item", { p_item_id: id, p_action: action })),
+  reviewItem: (id: string) =>
+    response<ReviewItemDetail>(requireSupabase().rpc("get_review_item_detail", { p_item_id: id })),
+  reviewRetry: (id: string, selected: number | number[]) =>
+    response<{ correct: boolean; correct_option: number | number[]; explanation: string;
+      misconception: string | null; attempt_id: string;
+      review: { id: string; state: string; due_at: string; review_stage: number } }>(
+      requireSupabase().rpc("submit_review_retry", { p_item_id: id, p_selected_option: selected }),
+    ),
   analytics: (course: string, topic: string, version: string, from: string | null) =>
     response<AnalyticsData>(requireSupabase().rpc("admin_get_content_analytics", {
       p_course_id: course || null, p_topic_id: topic || null, p_version_no: version ? Number(version) : null, p_from: from,

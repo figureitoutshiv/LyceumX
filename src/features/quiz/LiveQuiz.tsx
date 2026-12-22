@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
@@ -116,12 +116,25 @@ export function LiveQuizResults() {
   return <QuizPage page="result" />;
 }
 
+type SessionChoice = "quick" | "topic" | "full";
+const sessionChoices: {
+  key: SessionChoice;
+  label: string;
+  size: number;
+  detail: string;
+}[] = [
+  { key: "quick", label: "Quick practice", size: 5, detail: "Short warm-up. Check each answer for an explanation and misconception." },
+  { key: "topic", label: "Topic practice", size: 10, detail: "Broader coverage across the topic's concepts, checked as you go." },
+  { key: "full", label: "Full assessment", size: 0, detail: "The whole published bank. Practice checks answers; test reveals feedback at the end." },
+];
+
 function Setup({ topic, signedIn }: { topic: Topic; signedIn: boolean }) {
   const navigate = useNavigate();
   const path = quizPath(topic);
   const load = useCallback(() => quizApi.overview(topic.id), [topic.id]);
   const { result, retry } = useQuizResource(load);
   const [mode, setMode] = useState<QuizMode>("practice");
+  const [session, setSession] = useState<SessionChoice>("quick");
   const [timed, setTimed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -129,7 +142,10 @@ function Setup({ topic, signedIn }: { topic: Topic; signedIn: boolean }) {
     setBusy(true);
     setError("");
     try {
-      const attempt = await quizApi.start(topic.id, mode, timed);
+      const attempt =
+        signedIn && session !== "full"
+          ? await quizApi.startSession(topic.id, session === "quick" ? 5 : 10)
+          : await quizApi.start(topic.id, mode, timed);
       navigate(`${path}/${attempt.id}`);
     } catch (error) {
       setError(message(error));
@@ -150,6 +166,8 @@ function Setup({ topic, signedIn }: { topic: Topic; signedIn: boolean }) {
     );
   const { count, attempts } = result.data;
   const active = attempts.find((a) => a.status === "in_progress");
+  const planned =
+    session === "full" ? count : Math.min(session === "quick" ? 5 : 10, count);
   return (
     <>
       <PageTitle
@@ -171,63 +189,104 @@ function Setup({ topic, signedIn }: { topic: Topic; signedIn: boolean }) {
         </Card>
       )}
       <section className="section">
-        <h2>Choose assessment mode</h2>
-        <div className="grid two">
-          {(["practice", "test"] as const).map((m) => (
+        <h2>{signedIn ? "Choose a session" : "Guest sample"}</h2>
+        <div className="grid three">
+          {sessionChoices.map((choice) => (
             <label
-              className={`card radio-card ${mode === m ? "selected" : ""}`}
-              key={m}
+              key={choice.key}
+              className={`card radio-card ${session === choice.key ? "selected" : ""}`}
             >
               <div className="row between">
-                <strong>{m === "practice" ? "Practice" : "Test"}</strong>
+                <strong>{choice.label}</strong>
                 <input
                   type="radio"
-                  name="mode"
-                  checked={mode === m}
-                  disabled={!signedIn && m === "test"}
-                  onChange={() => setMode(m)}
+                  name="session"
+                  checked={session === choice.key}
+                  disabled={!signedIn && choice.key !== "quick"}
+                  onChange={() => setSession(choice.key)}
                 />
               </div>
               <StatusBadge
                 status={
-                  m === "practice" ? "Immediate feedback" : "Feedback on finish"
+                  choice.key === "full"
+                    ? "Feedback depends on mode"
+                    : "Immediate feedback"
                 }
               />
-              <p>
-                {m === "practice"
-                  ? signedIn
-                    ? "Check each answer to receive an explanation, then submit the assessment."
-                    : "Explore up to three questions. Sign in to check answers and get feedback."
-                  : "Answer the full question bank, then review your score and explanations."}
-              </p>
+              <p>{choice.detail}</p>
               <small>
-                {signedIn
-                  ? "Full question bank available"
-                  : m === "test"
-                    ? "Sign in required"
-                    : `Guest sample · ${Math.min(count, 3)} questions`}
+                {choice.key === "full"
+                  ? `${count} questions`
+                  : `${Math.min(choice.size, count)} of ${count} questions`}
               </small>
             </label>
           ))}
         </div>
+        {!signedIn && (
+          <p className="muted">
+            Guests try a {Math.min(count, 3)}-question sample with immediate
+            feedback. Sign in for short practice sessions and saved history.
+          </p>
+        )}
       </section>
+      {signedIn && session === "full" && (
+        <section className="section">
+          <h2>Choose assessment mode</h2>
+          <div className="grid two">
+            {(["practice", "test"] as const).map((m) => (
+              <label
+                className={`card radio-card ${mode === m ? "selected" : ""}`}
+                key={m}
+              >
+                <div className="row between">
+                  <strong>{m === "practice" ? "Practice" : "Test"}</strong>
+                  <input
+                    type="radio"
+                    name="mode"
+                    checked={mode === m}
+                    onChange={() => setMode(m)}
+                  />
+                </div>
+                <StatusBadge
+                  status={
+                    m === "practice" ? "Immediate feedback" : "Feedback on finish"
+                  }
+                />
+                <p>
+                  {m === "practice"
+                    ? "Check each answer to receive an explanation, then submit the assessment."
+                    : "Answer the full question bank, then review your score and explanations."}
+                </p>
+              </label>
+            ))}
+          </div>
+        </section>
+      )}
       <Card>
         {signedIn ? (
-          <label className="row">
-            <input
-              type="checkbox"
-              checked={!timed}
-              onChange={(e) => setTimed(!e.target.checked)}
-            />
-            <span>
-              <strong>Untimed mode (default)</strong>
-              <br />
-              <small>Uncheck for a soft 10-minute pace reminder.</small>
-            </span>
-          </label>
+          session === "full" ? (
+            <label className="row">
+              <input
+                type="checkbox"
+                checked={!timed}
+                onChange={(e) => setTimed(!e.target.checked)}
+              />
+              <span>
+                <strong>Untimed mode (default)</strong>
+                <br />
+                <small>Uncheck for a soft 10-minute pace reminder.</small>
+              </span>
+            </label>
+          ) : (
+            <p className="muted">
+              {session === "quick" ? "Five" : "Ten"} questions, or fewer when
+              the bank is smaller. Answers are saved and can be resumed.
+            </p>
+          )
         ) : (
           <p>
-            Sign in to record scores and unlock explanations.{" "}
+            Sign in to save scores and history and unlock the full question
+            bank.{" "}
             <LinkButton
               to={`/auth/sign-in?next=${encodeURIComponent(path)}`}
               variant="secondary"
@@ -246,7 +305,13 @@ function Setup({ topic, signedIn }: { topic: Topic; signedIn: boolean }) {
             disabled={busy || !!active || count === 0}
             onClick={() => void start()}
           >
-            {busy ? "Starting…" : `Start ${signedIn ? mode : "sample"}`}{" "}
+            {busy
+              ? "Starting…"
+              : !signedIn
+                ? "Start sample"
+                : session === "full"
+                  ? `Start ${mode}`
+                  : `Start ${planned}-question practice`}{" "}
             <ArrowRight size={16} />
           </Button>
         </div>
@@ -420,7 +485,9 @@ function RunnerBody({
     setWorking(true);
     setError("");
     try {
-      const feedback = await quizApi.check(attempt.id, question.id);
+      const feedback = attempt.guest
+        ? await quizApi.guestCheck(topic.id, question.id, answer.selected_option)
+        : await quizApi.check(attempt.id, question.id);
       update({ ...answer, feedback, committed_at: new Date().toISOString() });
     } catch (error) {
       setError(message(error));
@@ -465,6 +532,7 @@ function RunnerBody({
     void save({
       ...answer,
       selected_option: Array.isArray(next) && !next.length ? null : next,
+      ...(attempt.guest ? { feedback: null, committed_at: null } : {}),
     });
   };
   return (
@@ -584,7 +652,7 @@ function RunnerBody({
               )}
             </div>
           </div>
-          {attempt.mode === "practice" && !attempt.guest && !committed && (
+          {attempt.mode === "practice" && !committed && (
             <Button
               disabled={blocked || !options(answer.selected_option).length}
               onClick={() => void check()}
@@ -606,11 +674,41 @@ function RunnerBody({
               {answer.feedback.misconception && (
                 <p>{answer.feedback.misconception}</p>
               )}
+              {answer.feedback.revisit_concept && (
+                <p>
+                  <small>
+                    Concept to revisit: {answer.feedback.revisit_concept}
+                  </small>
+                </p>
+              )}
+            </div>
+          )}
+          {answer.feedback && !answer.feedback.correct && (
+            <div className="row wrap">
+              <LinkButton to={`/topics/${topic.id}`} variant="secondary">
+                Review the lesson
+              </LinkButton>
+              {attempt.guest ? (
+                <Link
+                  className="text-link"
+                  to={`/auth/sign-in?next=${encodeURIComponent(path)}`}
+                >
+                  Sign in to save it for review
+                </Link>
+              ) : (
+                <LinkButton to="/review" variant="secondary">
+                  Open review queue
+                </LinkButton>
+              )}
             </div>
           )}
           {attempt.guest && (
             <p className="muted">
-              Sign in for graded feedback and explanations.
+              This guest sample is temporary and is not saved to your account.{" "}
+              <Link className="text-link" to={`/auth/sign-in?next=${encodeURIComponent(path)}`}>
+                Sign in
+              </Link>{" "}
+              to keep your progress, history and the full question bank.
             </p>
           )}
           <div className="row between wrap space-top">
@@ -667,7 +765,7 @@ function RunnerBody({
       {confirm && (
         <Confirm
           title={attempt.guest ? "Finish sample?" : "Submit attempt?"}
-          message={`${answered} of ${attempt.questions.length} answered. ${attempt.guest ? "Sign in to receive graded feedback." : "All assigned questions will be scored and locked."}`}
+          message={`${answered} of ${attempt.questions.length} answered. ${attempt.guest ? "This sample is not saved. Sign in to keep your progress." : "All assigned questions will be scored and locked."}`}
           action={working ? "Submitting…" : "Confirm"}
           onClose={() => {
             if (!working) setConfirm(false);
@@ -707,25 +805,68 @@ function Results({ topic, attemptId }: { topic: Topic; attemptId: string }) {
       />
     );
   const { sample, graded } = result.data;
-  if (sample)
+  if (sample) {
+    const answered = sample.answers.filter((a) => a.selected_option !== null);
+    const checked = answered.filter((a) => a.feedback);
+    const correct = checked.filter((a) => a.feedback?.correct).length;
     return (
-      <Card className="hero-card">
-        <h2>Guest sample complete</h2>
-        <p>
-          {sample.answers.filter((a) => a.selected_option !== null).length} of{" "}
-          {sample.questions.length} questions answered. Sign in for scores,
-          explanations and review.
-        </p>
-        <div className="row wrap">
-          <LinkButton to={`/auth/sign-in?next=${encodeURIComponent(path)}`}>
-            Sign in
-          </LinkButton>
-          <LinkButton to={path} variant="secondary">
-            Back to assessment
-          </LinkButton>
-        </div>
-      </Card>
+      <>
+        <Card className="hero-card">
+          <h2>Guest sample complete</h2>
+          <p>
+            {answered.length} of {sample.questions.length} questions answered
+            {checked.length
+              ? ` · ${correct} of ${checked.length} checked answers correct`
+              : ""}
+            . This sample is not saved. Sign in to keep your progress, review
+            history and unlock the full question bank.
+          </p>
+          <div className="row wrap">
+            <LinkButton to={`/auth/sign-in?next=${encodeURIComponent(path)}`}>
+              Sign in
+            </LinkButton>
+            <LinkButton to={path} variant="secondary">
+              Back to assessment
+            </LinkButton>
+          </div>
+        </Card>
+        <Card>
+          <h2>Your answers</h2>
+          {sample.questions.map((q) => {
+            const a = sample.answers.find((x) => x.question_id === q.id);
+            return (
+              <div className="list-row" key={q.id}>
+                <span>
+                  <strong>{q.question}</strong>
+                  <br />
+                  <small>
+                    Your answer:{" "}
+                    {displaySelection(q, a?.selected_option ?? null)}
+                  </small>
+                </span>
+                {a?.feedback ? (
+                  <StatusBadge
+                    status={a.feedback.correct ? "Correct" : "Incorrect"}
+                    tone={a.feedback.correct ? "success" : "error"}
+                  />
+                ) : (
+                  <StatusBadge status="Not checked" />
+                )}
+                {a?.feedback && (
+                  <p>
+                    {a.feedback.explanation}
+                    {a.feedback.revisit_concept
+                      ? ` Concept to revisit: ${a.feedback.revisit_concept}.`
+                      : ""}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </Card>
+      </>
     );
+  }
   if (!graded) return <AsyncState title="Results unavailable" />;
   const missed = graded.questions.filter((q) => !q.correct);
   return (

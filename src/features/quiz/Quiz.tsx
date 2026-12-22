@@ -36,15 +36,18 @@ export function QuizSetup() {
   const { state, commit, busy } = useMock();
   const navigate = useNavigate();
   const [mode, setMode] = useState<QuizMode>("practice");
+  const [length, setLength] = useState<"quick" | "topic" | "full">("quick");
   const [timed, setTimed] = useState(false);
   const [discard, setDiscard] = useState(false);
   if (!topic) return <AsyncState title="Assessment unavailable" />;
   const bank = state.live[topic.id]?.questions ?? [];
   const attempts = visibleAttempts(state).filter((a) => a.topicId === topic.id);
   const active = attempts.find((a) => !a.completed);
+  const sessionSize =
+    length === "quick" ? 5 : length === "topic" ? 10 : bank.length;
   const start = async () => {
     const id = crypto.randomUUID();
-    const sample = state.user ? bank : bank.slice(0, 3);
+    const sample = state.user ? bank.slice(0, sessionSize) : bank.slice(0, 3);
     const attempt: QuizAttempt = {
       id,
       topicId: topic.id,
@@ -90,6 +93,47 @@ export function QuizSetup() {
             </Button>
           </div>
         </Card>
+      )}
+      {state.user && (
+        <section className="section">
+          <h2>Choose a session</h2>
+          <div className="grid three">
+            {(
+              [
+                ["quick", "Quick practice", 5],
+                ["topic", "Topic practice", 10],
+                ["full", "Full assessment", 0],
+              ] as const
+            ).map(([key, label, size]) => (
+              <label
+                key={key}
+                className={`card radio-card ${length === key ? "selected" : ""}`}
+              >
+                <div className="row between">
+                  <strong>{label}</strong>
+                  <input
+                    type="radio"
+                    name="length"
+                    checked={length === key}
+                    onChange={() => setLength(key)}
+                  />
+                </div>
+                <StatusBadge
+                  status={
+                    key === "full"
+                      ? "Feedback depends on mode"
+                      : "Immediate feedback"
+                  }
+                />
+                <small>
+                  {key === "full"
+                    ? `${bank.length} questions`
+                    : `${Math.min(size, bank.length)} of ${bank.length} questions`}
+                </small>
+              </label>
+            ))}
+          </div>
+        </section>
       )}
       <section className="section">
         <h2>Choose assessment mode</h2>

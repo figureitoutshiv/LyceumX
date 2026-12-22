@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Distribution } from "./Distribution";
+import { LessonPanel } from "./Lesson";
 import {
   BookOpen,
   Code2,
@@ -65,7 +66,7 @@ export function Landing() {
           </LinkButton>
           {naiveBayes && (
             <LinkButton to={`/topics/${naiveBayes.id}`} variant="secondary">
-              Open Naive Bayes
+              Open {naiveBayes.title}
             </LinkButton>
           )}
         </div>
@@ -545,6 +546,12 @@ export function TopicWorkspace() {
           </small>
         </Card>
       )}
+      <section className="section">
+        <LessonPanel
+          lesson={topic.lesson ?? null}
+          objectives={topic.objectives}
+        />
+      </section>
       <section className="section">
         <div className="row between wrap">
           <h2>Learning activities</h2>

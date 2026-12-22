@@ -18,16 +18,31 @@ values
 on conflict do nothing;
 
 insert into public.topic_versions
-  (id, topic_id, version_no, title, summary, objectives, duration_seconds, prerequisites, default_language, status)
+  (id, topic_id, version_no, title, summary, objectives, duration_seconds, prerequisites, default_language, status, lesson)
 values
   ('40000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000001', 1, 'Naive Bayes',
    'Apply Bayes’ theorem with conditional independence assumptions, handle unseen features with Laplace smoothing, and avoid numerical underflow using log-probabilities.',
    '["Derive posterior class probabilities","Explain conditional independence","Apply smoothing and work in log space"]', 1440,
-   '["Conditional Probability","Bayes’ theorem"]', 'Python 3.11', 'published'),
+   '["Conditional Probability","Bayes’ theorem"]', 'Python 3.11', 'published',
+   $lesson${
+     "problem": "An email filter must label each message spam or ham from its word counts. With many possible words and only a few labelled emails, some word never appears in one class during training. How do we estimate probabilities without a single unseen word forcing the whole score to zero?",
+     "explanation": "Naive Bayes applies Bayes' theorem and assumes that words are conditionally independent given the class. The score for a class is the class prior multiplied by each word's class-conditional probability. Because raw products of many small probabilities underflow, we add logarithms instead. Laplace smoothing adds a pseudocount alpha to every word count so an unseen word gets a small, finite probability rather than zero.",
+     "example": {
+       "title": "Smoothed spam score for the word \"offer\"",
+       "body": "Suppose 4 spam emails contain 20 tokens in total and \"offer\" appears 3 times; 6 ham emails contain 60 tokens and \"offer\" appears once. With a 10-word vocabulary and alpha = 1:\n\n- P(offer | spam) = (3 + 1) / (20 + 1 x 10) = 4/30 ≈ 0.133\n- P(offer | ham) = (1 + 1) / (60 + 1 x 10) = 2/70 ≈ 0.029\n\nUsing the priors P(spam) = 0.4 and P(ham) = 0.6, the log scores are log(0.4) + log(0.133) ≈ -2.93 for spam and log(0.6) + log(0.029) ≈ -4.07 for ham. Spam wins, and no term was zero.",
+       "takeaway": "Compare sums of log-probabilities, and always smooth before taking the logarithm."
+     },
+     "quick_check": {
+       "question": "With alpha = 1, a 10-word vocabulary and 20 spam tokens, what is the smoothed probability of a word seen 3 times in spam?",
+       "options": ["4/30", "3/20", "3/30", "4/20"],
+       "correct": 0,
+       "explanation": "Laplace smoothing adds alpha to the count and alpha x vocabulary size to the denominator: (3 + 1) / (20 + 10) = 4/30."
+     }
+   }$lesson$::jsonb),
   ('40000000-0000-4000-8000-000000000002', '30000000-0000-4000-8000-000000000002', 1, 'Logistic Regression',
    'Model binary outcomes through the log-odds of a linear predictor.',
    '["Interpret log-odds","Use the sigmoid function","Explain the classification threshold"]', 1200,
-   '["Linear algebra","Probability"]', 'Python 3.11', 'published')
+   '["Linear algebra","Probability"]', 'Python 3.11', 'published', '{}'::jsonb)
 on conflict do nothing;
 
 update public.topics t set live_metadata_version_id = v.id

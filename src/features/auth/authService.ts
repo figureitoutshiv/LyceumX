@@ -34,6 +34,12 @@ export const authService = {
     if (error) throw error;
   },
 
+  async refreshSession() {
+    const { data, error } = await requireSupabase().auth.refreshSession();
+    if (error) throw error;
+    return data.session;
+  },
+
   async requestPasswordReset(email: string) {
     const { error } = await requireSupabase().auth.resetPasswordForEmail(
       email.trim(),

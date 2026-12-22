@@ -5,6 +5,7 @@ import {
 import type { Json, Tables } from "../../lib/supabase/database.types";
 import type { Course, Topic, MockState } from "../../types";
 import { mockRequest } from "./index";
+import { readLesson } from "../../features/catalog/Lesson";
 
 export interface Catalog {
   courses: Course[];
@@ -134,6 +135,7 @@ export function mapPublishedCatalog(
         quizCount: activityCount("quiz")?.item_count ?? 0,
         debugCount: activityCount("debug")?.item_count ?? 0,
         caseMinutes: activityCount("industry")?.case_minutes ?? 0,
+        lesson: readLesson(version.lesson),
       },
     ];
   });
