@@ -1,0 +1,530 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Content Analytics — Content Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#F7F4EE',
+        'on-canvas': '#1F1A17',
+        'surface': '#FFFFFF',
+        'on-surface': '#1F1A17',
+        'surface-secondary': '#EDE7DC',
+        'on-surface-secondary': '#1F1A17',
+        'primary': '#1F1A17',
+        'on-primary': '#FFFFFF',
+        'secondary-text': '#626A78',
+        'muted-ink': '#4A515E',
+        'accent': '#A85A32',
+        'on-accent': '#FFFFFF',
+        'border': '#DDD5C7',
+        'success': '#2E6F40',
+        'success-container': '#E2F1E6',
+        'on-success-container': '#2E6F40',
+        'pending': '#8B4D0A',
+        'pending-container': '#FDF1DF',
+        'on-pending-container': '#8B4D0A',
+        'error': '#B91C1C',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#B91C1C',
+      },
+      borderRadius: {
+        'control': '10px',
+        'card': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Source Serif 4"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Left Admin Sidebar (248px on Desktop) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-[248px] lg:shrink-0 min-h-[1024px] bg-surface-secondary border-r border-border px-lg py-xl justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-2xl">
+        <!-- Wordmark & Studio Role -->
+        <a href="#/admin/topics" class="flex items-center gap-md px-sm min-h-[44px] rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-control bg-primary text-on-primary">
+            <i data-lucide="book-marked" class="w-4 h-4" aria-hidden="true"></i>
+          </span>
+          <span class="flex flex-col">
+            <span class="font-title text-title-sm text-on-surface-secondary tracking-tight" data-design-text-token="title-sm">Coursework</span>
+            <span class="font-label text-label-sm text-muted-ink" data-design-text-token="label-sm">Content Studio</span>
+          </span>
+        </a>
+
+        <!-- Admin Navigation -->
+        <nav aria-label="Admin navigation">
+          <ul data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive" class="flex flex-col gap-xs">
+            <li>
+              <a href="#/admin/topics" class="flex items-center gap-md px-md min-h-[44px] rounded-control text-on-surface-secondary font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                <i data-lucide="layers" class="w-5 h-5" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">Topics</span>
+              </a>
+            </li>
+            <li>
+              <a href="#/admin/structure" class="flex items-center gap-md px-md min-h-[44px] rounded-control text-on-surface-secondary font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                <i data-lucide="git-branch" class="w-5 h-5" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">Structure</span>
+              </a>
+            </li>
+            <li>
+              <a href="#/admin/analytics" aria-current="page" class="flex items-center gap-md px-md min-h-[44px] rounded-control bg-primary text-on-primary font-label text-label-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                <i data-lucide="bar-chart-3" class="w-5 h-5" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">Analytics</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Subtle Studio Metadata -->
+      <div class="px-sm pt-lg border-t border-border">
+        <p class="font-label text-label-sm text-muted-ink" data-design-text-token="label-sm">Faculty Workspace</p>
+        <p class="font-label text-label-sm text-muted-ink" data-design-text-token="label-sm">Fall Term 2026</p>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header -->
+      <header class="border-b border-border bg-canvas px-lg md:px-2xl py-md">
+        <div class="max-w-[1200px] mx-auto flex items-center justify-between gap-lg">
+          <!-- Breadcrumb -->
+          <nav aria-label="Breadcrumb" class="flex items-center gap-sm min-h-[44px]">
+            <ol class="flex items-center gap-sm font-label text-label-md">
+              <li>
+                <span aria-current="page" class="text-on-surface font-medium" data-design-text-token="label-md">Analytics</span>
+              </li>
+            </ol>
+          </nav>
+
+          <!-- Profile -->
+          <button type="button" aria-label="Instructor profile: Dr. Maya Lin" class="inline-flex items-center gap-sm min-h-[44px] px-md py-xs rounded-control bg-surface border border-border text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent shrink-0">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-secondary text-on-surface-secondary font-label text-label-sm" aria-hidden="true">ML</span>
+            <span class="hidden md:inline font-label text-label-md text-on-surface" data-design-text-token="label-md">Dr. Maya Lin</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 px-lg md:px-2xl py-2xl">
+        <div class="max-w-[1200px] mx-auto flex flex-col gap-xl">
+
+          <!-- Title & Privacy Scope Note -->
+          <section aria-labelledby="analytics-title" class="flex flex-col md:flex-row md:items-end justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <h1 id="analytics-title" class="font-display text-display-lg-mobile lg:text-display-lg text-on-canvas" data-design-text-token="display-lg">
+                Content analytics
+              </h1>
+              <p class="font-body text-body-md text-secondary-text">
+                Aggregated submission outcomes to spot confusing concepts before your next lecture.
+              </p>
+            </div>
+
+            <div class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-secondary border border-border font-label text-label-sm text-on-surface-secondary shrink-0">
+              <i data-lucide="shield-check" class="w-4 h-4 text-on-success-container" aria-hidden="true"></i>
+              <span>Excludes preview &amp; guest sessions · No student PII</span>
+            </div>
+          </section>
+
+          <!-- Filter Bar -->
+          <section aria-label="Analytics filters" class="bg-surface border border-border rounded-card p-lg">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md">
+              <div class="flex flex-col gap-xs">
+                <label for="filter-course" class="font-label text-label-sm text-secondary-text">Course</label>
+                <select id="filter-course" class="min-h-[44px] px-md rounded-control bg-surface border border-border font-label text-label-md text-on-surface focus:border-accent focus:ring-0">
+                  <option value="ml" selected>Machine Learning</option>
+                  <option value="ds">Data Structures &amp; Algorithms</option>
+                </select>
+              </div>
+
+              <div class="flex flex-col gap-xs">
+                <label for="filter-topic" class="font-label text-label-sm text-secondary-text">Topic</label>
+                <select id="filter-topic" class="min-h-[44px] px-md rounded-control bg-surface border border-border font-label text-label-md text-on-surface focus:border-accent focus:ring-0">
+                  <option value="naive-bayes" selected>Naive Bayes (Classification)</option>
+                  <option value="logistic-regression">Logistic Regression</option>
+                  <option value="all">All published topics</option>
+                </select>
+              </div>
+
+              <div class="flex flex-col gap-xs">
+                <label for="filter-date" class="font-label text-label-sm text-secondary-text">Date range</label>
+                <select id="filter-date" class="min-h-[44px] px-md rounded-control bg-surface border border-border font-label text-label-md text-on-surface focus:border-accent focus:ring-0">
+                  <option value="30d" selected>Last 30 days</option>
+                  <option value="term">Fall Term 2026</option>
+                  <option value="7d">Last 7 days</option>
+                </select>
+              </div>
+
+              <div class="flex flex-col gap-xs">
+                <label for="filter-version" class="font-label text-label-sm text-secondary-text">Release version</label>
+                <select id="filter-version" class="min-h-[44px] px-md rounded-control bg-surface border border-border font-label text-label-md text-on-surface focus:border-accent focus:ring-0">
+                  <option value="v2.1" selected>Live v2.1</option>
+                  <option value="v2.0">Archived v2.0</option>
+                  <option value="all">All live versions</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <!-- Aggregate KPI Row (with explicit denominators) -->
+          <section aria-label="Aggregate topic metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-lg">
+            <div class="bg-surface border border-border rounded-card p-xl flex flex-col gap-xs">
+              <span class="font-label text-label-sm text-secondary-text">Submitted attempts</span>
+              <span id="kpi-attempts" class="font-display text-display-lg text-on-surface">142</span>
+              <span id="kpi-attempts-sub" class="font-label text-label-sm text-secondary-text">38 enrolled accounts · Live v2.1</span>
+            </div>
+
+            <div class="bg-surface border border-border rounded-card p-xl flex flex-col gap-xs">
+              <span class="font-label text-label-sm text-secondary-text">Quiz accuracy</span>
+              <span id="kpi-accuracy" class="font-display text-display-lg text-on-surface">74%</span>
+              <span id="kpi-accuracy-sub" class="font-label text-label-sm text-secondary-text">1,051 / 1,420 graded answers</span>
+            </div>
+
+            <div class="bg-surface border border-border rounded-card p-xl flex flex-col gap-xs">
+              <span class="font-label text-label-sm text-secondary-text">Independent debug rate</span>
+              <span id="kpi-debug" class="font-display text-display-lg text-on-surface">61%</span>
+              <span id="kpi-debug-sub" class="font-label text-label-sm text-secondary-text">87 / 142 solved without hints</span>
+            </div>
+
+            <div class="bg-surface border border-border rounded-card p-xl flex flex-col gap-xs">
+              <span class="font-label text-label-sm text-secondary-text">Hint usage rate</span>
+              <span id="kpi-hints" class="font-display text-display-lg text-on-surface">29%</span>
+              <span id="kpi-hints-sub" class="font-label text-label-sm text-secondary-text">41 / 142 runs opened ≥1 hint</span>
+            </div>
+          </section>
+
+          <!-- Main Analytical Split: Most Missed Concepts (Left) & Challenge Outcomes Table (Right) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+
+            <!-- Left 5 Cols: Most Missed Concepts & Question Sample Sizes -->
+            <section aria-labelledby="missed-heading" class="lg:col-span-5 bg-surface border border-border rounded-card p-xl flex flex-col gap-lg">
+              <div class="flex items-start justify-between gap-sm">
+                <div class="flex flex-col gap-xs">
+                  <h2 id="missed-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+                    Most missed concepts
+                  </h2>
+                  <p class="font-label text-label-sm text-secondary-text">
+                    Ranked by error rate across submitted MCQs. Samples below 5 are suppressed.
+                  </p>
+                </div>
+                <a href="#/admin/topics/naive-bayes/edit?step=mcq" class="inline-flex items-center gap-xs min-h-[44px] px-sm rounded-control font-label text-label-sm text-accent hover:underline shrink-0">
+                  <span>Edit MCQs</span>
+                  <i data-lucide="arrow-up-right" class="w-4 h-4" aria-hidden="true"></i>
+                </a>
+              </div>
+
+              <ul class="divide-y divide-border border border-border rounded-control">
+                <li class="p-md flex flex-col gap-xs">
+                  <div class="flex items-center justify-between gap-sm">
+                    <span class="font-title text-title-sm text-on-surface">Laplace smoothing denominator</span>
+                    <span class="font-code text-code-sm text-on-error-container font-medium">48% missed</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-secondary overflow-hidden" aria-hidden="true">
+                    <div class="h-full bg-accent rounded-full" style="width: 48%"></div>
+                  </div>
+                  <div class="flex items-center justify-between font-label text-label-sm text-secondary-text">
+                    <span>NB-MCQ-04, NB-MCQ-09</span>
+                    <span>68 / 142 attempts</span>
+                  </div>
+                </li>
+
+                <li class="p-md flex flex-col gap-xs">
+                  <div class="flex items-center justify-between gap-sm">
+                    <span class="font-title text-title-sm text-on-surface">Log-probability underflow</span>
+                    <span class="font-code text-code-sm text-on-pending-container font-medium">34% missed</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-secondary overflow-hidden" aria-hidden="true">
+                    <div class="h-full bg-accent rounded-full" style="width: 34%"></div>
+                  </div>
+                  <div class="flex items-center justify-between font-label text-label-sm text-secondary-text">
+                    <span>NB-MCQ-01, NB-MCQ-07</span>
+                    <span>48 / 142 attempts</span>
+                  </div>
+                </li>
+
+                <li class="p-md flex flex-col gap-xs">
+                  <div class="flex items-center justify-between gap-sm">
+                    <span class="font-title text-title-sm text-on-surface">Conditional independence assumption</span>
+                    <span class="font-code text-code-sm text-on-surface font-medium">19% missed</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-secondary overflow-hidden" aria-hidden="true">
+                    <div class="h-full bg-primary rounded-full" style="width: 19%"></div>
+                  </div>
+                  <div class="flex items-center justify-between font-label text-label-sm text-secondary-text">
+                    <span>NB-MCQ-02, NB-MCQ-11</span>
+                    <span>27 / 142 attempts</span>
+                  </div>
+                </li>
+
+                <!-- Suppressed Tiny Sample -->
+                <li class="p-md flex flex-col gap-xs bg-canvas">
+                  <div class="flex items-center justify-between gap-sm">
+                    <span class="font-title text-title-sm text-on-surface">Dirichlet prior extension</span>
+                    <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-surface-secondary text-on-surface-secondary font-label text-label-sm">
+                      <i data-lucide="info" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                      <span>Insufficient data</span>
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between font-label text-label-sm text-secondary-text">
+                    <span>NB-MCQ-14 (new item)</span>
+                    <span>n = 3 (&lt; 5 minimum)</span>
+                  </div>
+                </li>
+              </ul>
+            </section>
+
+            <!-- Right 7 Cols: Challenge Outcomes Table -->
+            <section aria-labelledby="challenges-heading" class="lg:col-span-7 bg-surface border border-border rounded-card p-xl flex flex-col gap-lg min-w-0">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+                <div class="flex flex-col gap-xs">
+                  <h2 id="challenges-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+                    Debugging challenge outcomes
+                  </h2>
+                  <p class="font-label text-label-sm text-secondary-text">
+                    Aggregated pass rates and hint dependency per challenge in Live v2.1.
+                  </p>
+                </div>
+                <a href="#/admin/topics/naive-bayes/edit?step=debug" class="inline-flex items-center gap-xs min-h-[44px] px-md rounded-control bg-surface border border-border font-label text-label-sm text-on-surface hover:bg-surface-secondary shrink-0">
+                  <i data-lucide="file-edit" class="w-4 h-4" aria-hidden="true"></i>
+                  <span>Open draft editor</span>
+                </a>
+              </div>
+
+              <div class="overflow-x-auto border border-border rounded-control">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-surface-secondary border-b border-border font-label text-label-sm text-on-surface-secondary">
+                      <th scope="col" class="px-md py-sm font-medium">Challenge</th>
+                      <th scope="col" class="px-md py-sm font-medium">Attempts</th>
+                      <th scope="col" class="px-md py-sm font-medium">Pass (no hint)</th>
+                      <th scope="col" class="px-md py-sm font-medium">Hint rate</th>
+                      <th scope="col" class="px-md py-sm font-medium text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-border font-body text-body-md text-on-surface">
+                    <tr class="hover:bg-canvas/60">
+                      <td class="px-md py-md">
+                        <div class="flex flex-col">
+                          <span class="font-code text-code-sm text-secondary-text">NB-DBG-01</span>
+                          <span class="font-label text-label-md text-on-surface font-medium">Zero-Frequency Underflow</span>
+                        </div>
+                      </td>
+                      <td class="px-md py-md font-label text-label-sm text-secondary-text">142</td>
+                      <td class="px-md py-md">
+                        <div class="flex flex-col">
+                          <span class="font-label text-label-md text-on-success-container font-medium">72%</span>
+                          <span class="font-label text-label-sm text-secondary-text">102 / 142</span>
+                        </div>
+                      </td>
+                      <td class="px-md py-md font-label text-label-sm text-secondary-text">21% (30/142)</td>
+                      <td class="px-md py-md text-right">
+                        <a href="#/admin/topics/naive-bayes/edit?step=debug" class="inline-flex items-center min-h-[44px] font-label text-label-sm text-accent hover:underline">Inspect</a>
+                      </td>
+                    </tr>
+
+                    <tr class="hover:bg-canvas/60">
+                      <td class="px-md py-md">
+                        <div class="flex flex-col">
+                          <span class="font-code text-code-sm text-secondary-text">NB-DBG-02</span>
+                          <span class="font-label text-label-md text-on-surface font-medium">Laplace Vocabulary Offset</span>
+                        </div>
+                      </td>
+                      <td class="px-md py-md font-label text-label-sm text-secondary-text">136</td>
+                      <td class="px-md py-md">
+                        <div class="flex flex-col">
+                          <span class="font-label text-label-md text-on-pending-container font-medium">49%</span>
+                          <span class="font-label text-label-sm text-secondary-text">67 / 136</span>
+                        </div>
+                      </td>
+                      <td class="px-md py-md font-label text-label-sm text-secondary-text">38% (52/136)</td>
+                      <td class="px-md py-md text-right">
+                        <a href="#/admin/topics/naive-bayes/edit?step=debug" class="inline-flex items-center min-h-[44px] font-label text-label-sm text-accent hover:underline">Inspect</a>
+                      </td>
+                    </tr>
+
+                    <tr class="hover:bg-canvas/60">
+                      <td class="px-md py-md">
+                        <div class="flex flex-col">
+                          <span class="font-code text-code-sm text-secondary-text">NB-DBG-03</span>
+                          <span class="font-label text-label-md text-on-surface font-medium">Prior Log-Sum Normalization</span>
+                        </div>
+                      </td>
+                      <td class="px-md py-md font-label text-label-sm text-secondary-text">118</td>
+                      <td class="px-md py-md">
+                        <div class="flex flex-col">
+                          <span class="font-label text-label-md text-on-surface font-medium">64%</span>
+                          <span class="font-label text-label-sm text-secondary-text">75 / 118</span>
+                        </div>
+                      </td>
+                      <td class="px-md py-md font-label text-label-sm text-secondary-text">27% (32/118)</td>
+                      <td class="px-md py-md text-right">
+                        <a href="#/admin/topics/naive-bayes/edit?step=debug" class="inline-flex items-center min-h-[44px] font-label text-label-sm text-accent hover:underline">Inspect</a>
+                      </td>
+                    </tr>
+
+                    <tr class="bg-canvas">
+                      <td class="px-md py-md">
+                        <div class="flex flex-col">
+                          <span class="font-code text-code-sm text-secondary-text">NB-DBG-04</span>
+                          <span class="font-label text-label-md text-on-surface font-medium">Sparse Vector Tie-Breaker</span>
+                        </div>
+                      </td>
+                      <td class="px-md py-md font-label text-label-sm text-secondary-text">4</td>
+                      <td class="px-md py-md" colspan="2">
+                        <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-surface-secondary text-on-surface-secondary font-label text-label-sm">
+                          <i data-lucide="info" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                          <span>Insufficient data (n = 4, min 5)</span>
+                        </span>
+                      </td>
+                      <td class="px-md py-md text-right">
+                        <a href="#/admin/topics/naive-bayes/edit?step=debug" class="inline-flex items-center min-h-[44px] font-label text-label-sm text-accent hover:underline">Inspect</a>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Review Queue & Industry Engagement Note -->
+              <div class="bg-canvas border border-border rounded-control p-md flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+                <div class="flex flex-col gap-xs">
+                  <span class="font-title text-title-sm text-on-surface">Spaced review &amp; industry case</span>
+                  <span class="font-label text-label-sm text-secondary-text">
+                    64% of accounts completed the industry case study (24 / 38) · 92 review events logged
+                  </span>
+                </div>
+                <a href="#/admin/topics/naive-bayes/edit?step=industry" class="font-label text-label-sm text-accent hover:underline shrink-0">
+                  Edit industry case
+                </a>
+              </div>
+            </section>
+
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const topicSelect = document.getElementById('filter-topic');
+      const versionSelect = document.getElementById('filter-version');
+
+      const datasets = {
+        'naive-bayes:v2.1': {
+          attempts: '142',
+          attemptsSub: '38 enrolled accounts · Live v2.1',
+          accuracy: '74%',
+          accuracySub: '1,051 / 1,420 graded answers',
+          debug: '61%',
+          debugSub: '87 / 142 solved without hints',
+          hints: '29%',
+          hintsSub: '41 / 142 runs opened ≥1 hint'
+        },
+        'naive-bayes:v2.0': {
+          attempts: '98',
+          attemptsSub: '31 enrolled accounts · Archived v2.0',
+          accuracy: '68%',
+          accuracySub: '666 / 980 graded answers',
+          debug: '54%',
+          debugSub: '53 / 98 solved without hints',
+          hints: '36%',
+          hintsSub: '35 / 98 runs opened ≥1 hint'
+        },
+        'logistic-regression:v2.1': {
+          attempts: '116',
+          attemptsSub: '35 enrolled accounts · Live v2.1',
+          accuracy: '79%',
+          accuracySub: '916 / 1,160 graded answers',
+          debug: '66%',
+          debugSub: '77 / 116 solved without hints',
+          hints: '24%',
+          hintsSub: '28 / 116 runs opened ≥1 hint'
+        }
+      };
+
+      function updateMetrics() {
+        const key = `${topicSelect.value}:${versionSelect.value}`;
+        const d = datasets[key] || datasets['naive-bayes:v2.1'];
+        document.getElementById('kpi-attempts').textContent = d.attempts;
+        document.getElementById('kpi-attempts-sub').textContent = d.attemptsSub;
+        document.getElementById('kpi-accuracy').textContent = d.accuracy;
+        document.getElementById('kpi-accuracy-sub').textContent = d.accuracySub;
+        document.getElementById('kpi-debug').textContent = d.debug;
+        document.getElementById('kpi-debug-sub').textContent = d.debugSub;
+        document.getElementById('kpi-hints').textContent = d.hints;
+        document.getElementById('kpi-hints-sub').textContent = d.hintsSub;
+      }
+
+      topicSelect.addEventListener('change', updateMetrics);
+      versionSelect.addEventListener('change', updateMetrics);
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,566 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Debugging lab — Naive Bayes (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#F7F4EE',
+        'on-canvas': '#1F1A17',
+        'surface': '#FFFFFF',
+        'on-surface': '#1F1A17',
+        'surface-secondary': '#EDE7DC',
+        'on-surface-secondary': '#1F1A17',
+        'primary': '#1F1A17',
+        'on-primary': '#FFFFFF',
+        'secondary-text': '#626A78',
+        'muted-ink': '#4A515E',
+        'accent': '#A85A32',
+        'on-accent': '#FFFFFF',
+        'border': '#DDD5C7',
+        'success': '#2E6F40',
+        'success-container': '#E2F1E6',
+        'on-success-container': '#2E6F40',
+        'pending': '#8B4D0A',
+        'pending-container': '#FDF1DF',
+        'on-pending-container': '#8B4D0A',
+        'error': '#B91C1C',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#B91C1C',
+      },
+      borderRadius: {
+        'control': '10px',
+        'card': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Source Serif 4"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Focus Shell Header (64px, No Sidebar) -->
+    <header class="h-16 border-b border-border bg-canvas px-lg">
+      <div class="h-full flex items-center justify-between gap-sm">
+        <a href="#/learn/machine-learning/naive-bayes" class="inline-flex items-center gap-xs min-h-[44px] px-xs rounded-control font-label text-label-md text-on-surface hover:bg-surface-secondary transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent shrink-0">
+          <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Back to topic</span>
+        </a>
+
+        <div class="flex items-center gap-sm shrink-0">
+          <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-secondary text-on-surface-secondary font-label text-label-sm tabular-nums">
+            <i data-lucide="terminal" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">1 / 5</span>
+          </span>
+
+          <a href="#/learn/machine-learning/naive-bayes" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center min-h-[44px] px-md py-xs rounded-control bg-surface text-on-surface border border-border font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <span data-design-text-token="label-sm">Save &amp; exit</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Mobile Content (16px gutters, pb-24 for sticky action bar) -->
+    <main class="flex-1 px-lg py-lg pb-24 flex flex-col gap-lg">
+
+      <!-- Challenge Title & Status Row -->
+      <section aria-labelledby="challenge-heading" class="flex flex-col gap-sm">
+        <div class="flex flex-wrap items-center justify-between gap-sm">
+          <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-pending-container text-on-pending-container font-label text-label-sm">
+            <i data-lucide="gauge" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Intermediate</span>
+          </span>
+
+          <span id="save-status-badge" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+            <i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i>
+            <span id="save-status-text" data-design-text-token="label-sm">Saved</span>
+          </span>
+        </div>
+
+        <h1 id="challenge-heading" class="font-display text-display-lg-mobile text-on-canvas text-balance" data-design-text-token="display-lg-mobile">
+          Fix unseen token log-likelihood crash
+        </h1>
+      </section>
+
+      <!-- Mobile Workspace Tabs: Task / Editor / Results -->
+      <div role="tablist" aria-label="Debugging lab sections" class="grid grid-cols-3 gap-xs p-xs rounded-control bg-surface-secondary border border-border">
+        <button type="button" role="tab" data-lab-tab="task" aria-selected="false" class="inline-flex items-center justify-center min-h-[44px] px-sm rounded-control font-label text-label-sm text-on-surface-secondary transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          <span data-design-text-token="label-sm">Task</span>
+        </button>
+        <button type="button" role="tab" data-lab-tab="editor" aria-selected="true" class="inline-flex items-center justify-center min-h-[44px] px-sm rounded-control bg-primary text-on-primary font-label text-label-sm transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          <span data-design-text-token="label-sm">Editor</span>
+        </button>
+        <button type="button" role="tab" data-lab-tab="results" aria-selected="false" class="inline-flex items-center justify-center min-h-[44px] px-sm rounded-control font-label text-label-sm text-on-surface-secondary transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          <span data-design-text-token="label-sm">Results (1/2)</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: TASK PANE -->
+      <section id="tab-panel-task" role="tabpanel" aria-label="Task specification" class="flex flex-col gap-lg" hidden>
+        <article class="bg-surface border border-border rounded-card p-lg flex flex-col gap-lg">
+          <p class="font-body text-body-md text-secondary-text text-pretty" data-design-text-token="body-md">
+            The starter function computes the log-likelihood of a document under a multinomial Naive Bayes class, but fails with a <span class="font-code text-code-sm text-on-surface">ValueError</span> whenever an incoming document contains a token never seen during training.
+          </p>
+
+          <div class="p-md rounded-control bg-canvas border border-border flex flex-col gap-sm">
+            <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">
+              Expected behavior
+            </span>
+            <p class="font-body text-body-md text-secondary-text text-pretty" data-design-text-token="body-md">
+              Return a <span class="font-code text-code-sm text-on-surface">float</span> equal to the sum of <span class="font-code text-code-sm text-on-surface">math.log((count + alpha) / (total_words + alpha * vocab_size))</span> across all tokens, including unseen tokens where <span class="font-code text-code-sm text-on-surface">count == 0</span>.
+            </p>
+            <span class="font-code text-code-sm text-on-surface" data-design-text-token="code-sm">
+              Python 3.11 · Standard library (math)
+            </span>
+          </div>
+
+          <!-- Progressive Hints -->
+          <div class="flex flex-col gap-sm pt-md border-t border-border">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">
+                Progressive hints
+              </span>
+              <span id="hint-counter" class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">
+                0 of 2 revealed
+              </span>
+            </div>
+
+            <button id="hint-1-btn" type="button" aria-expanded="false" aria-controls="hint-1-body" class="w-full flex items-center justify-between min-h-[44px] px-md py-xs rounded-control bg-canvas border border-border font-label text-label-sm text-on-surface hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <span data-design-text-token="label-sm">Reveal Hint 1: Unsmoothed zero count</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            </button>
+            <div id="hint-1-body" class="p-md rounded-control bg-canvas border border-border font-body text-body-md text-secondary-text" hidden>
+              <span data-design-text-token="body-md">When <span class="font-code text-code-sm text-on-surface">counts.get(token, 0)</span> is <span class="font-code text-code-sm text-on-surface">0</span>, <span class="font-code text-code-sm text-on-surface">math.log(0)</span> raises <span class="font-code text-code-sm text-on-surface">ValueError</span>.</span>
+            </div>
+
+            <button id="hint-2-btn" type="button" disabled aria-expanded="false" aria-controls="hint-2-body" class="w-full flex items-center justify-between min-h-[44px] px-md py-xs rounded-control bg-surface-secondary border border-border font-label text-label-sm text-secondary-text disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <span data-design-text-token="label-sm">Hint 2: Denominator (unlocks after Hint 1)</span>
+              <i data-lucide="lock" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            </button>
+            <div id="hint-2-body" class="p-md rounded-control bg-canvas border border-border font-body text-body-md text-secondary-text" hidden>
+              <span data-design-text-token="body-md">Add <span class="font-code text-code-sm text-on-surface">alpha * vocab_size</span> to <span class="font-code text-code-sm text-on-surface">total_words</span> in the denominator.</span>
+            </div>
+          </div>
+
+          <!-- Reveal Reference Solution -->
+          <div class="pt-md border-t border-border flex flex-col gap-sm">
+            <button id="reveal-solution-btn" type="button" class="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-md py-xs rounded-control bg-surface text-on-surface border border-border font-label text-label-sm hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-sm">Reveal reference solution (marks as assisted)</span>
+            </button>
+
+            <div id="reveal-confirm-box" class="p-md rounded-control bg-pending-container border border-border flex flex-col gap-sm" hidden>
+              <p class="font-body text-body-md text-on-pending-container" data-design-text-token="body-md">
+                Revealing the solution never counts as an independent solve. Continue?
+              </p>
+              <div class="grid grid-cols-2 gap-sm">
+                <button id="confirm-reveal-btn" type="button" class="inline-flex items-center justify-center min-h-[44px] px-md py-xs rounded-control bg-primary text-on-primary font-label text-label-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                  <span data-design-text-token="label-sm">Confirm reveal</span>
+                </button>
+                <button id="cancel-reveal-btn" type="button" class="inline-flex items-center justify-center min-h-[44px] px-md py-xs rounded-control bg-surface text-on-surface border border-border font-label text-label-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                  <span data-design-text-token="label-sm">Cancel</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- TAB 2: EDITOR PANE (Default Active on Mobile) -->
+      <section id="tab-panel-editor" role="tabpanel" aria-label="Code editor" class="flex flex-col gap-md">
+
+        <!-- Compact Expected Return Reminder -->
+        <div class="p-md rounded-control bg-surface border border-border flex items-center justify-between gap-sm">
+          <span class="font-code text-code-sm text-on-surface truncate" data-design-text-token="code-sm">
+            log_likelihood(tokens, counts, total_words, vocab_size, alpha=1.0)
+          </span>
+          <span class="font-label text-label-sm text-secondary-text shrink-0" data-design-text-token="label-sm">
+            float
+          </span>
+        </div>
+
+        <!-- Dark Code Editor Card (Contained Horizontal Scroll at 390px) -->
+        <article class="bg-primary text-on-primary rounded-card border border-border overflow-hidden flex flex-col">
+          <div class="px-lg py-sm border-b border-border/30 flex items-center justify-between gap-sm">
+            <span class="font-code text-code-sm text-on-primary truncate" data-design-text-token="code-sm">
+              naive_bayes_debug.py
+            </span>
+
+            <button id="reset-code-btn" type="button" class="inline-flex items-center gap-xs min-h-[44px] px-md py-xs rounded-control border border-border/40 text-on-primary font-label text-label-sm hover:bg-surface/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent shrink-0">
+              <i data-lucide="rotate-ccw" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-sm">Reset</span>
+            </button>
+          </div>
+
+          <!-- Inline Reset Confirmation -->
+          <div id="reset-confirm-bar" class="px-lg py-md border-b border-border/30 flex flex-col gap-sm" hidden>
+            <span class="font-label text-label-sm text-surface-secondary" data-design-text-token="label-sm">
+              Reset code back to starter snapshot? Your edits will be lost.
+            </span>
+            <div class="grid grid-cols-2 gap-sm">
+              <button id="confirm-reset-btn" type="button" class="inline-flex items-center justify-center min-h-[44px] px-md py-xs rounded-control bg-error-container text-on-error-container font-label text-label-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                <span data-design-text-token="label-sm">Confirm reset</span>
+              </button>
+              <button id="cancel-reset-btn" type="button" class="inline-flex items-center justify-center min-h-[44px] px-md py-xs rounded-control border border-border/40 text-on-primary font-label text-label-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                <span data-design-text-token="label-sm">Keep edits</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Contained Scrollable Code Area -->
+          <div class="flex font-code text-code-sm overflow-x-auto">
+            <div aria-hidden="true" class="select-none py-md pl-md pr-sm text-right text-surface-secondary border-r border-border/20 shrink-0 tabular-nums">
+              <div>01</div>
+              <div>02</div>
+              <div>03</div>
+              <div>04</div>
+              <div>05</div>
+              <div>06</div>
+              <div>07</div>
+              <div>08</div>
+              <div>09</div>
+              <div>10</div>
+              <div>11</div>
+            </div>
+            <textarea id="code-editor" aria-label="Python code editor for naive_bayes_debug.py" spellcheck="false" rows="11" wrap="off" class="min-w-[460px] w-full py-md px-md bg-primary text-on-primary font-code text-code-sm border-0 focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent resize-none">import math
+
+def log_likelihood(tokens, counts, total_words, vocab_size, alpha=1.0):
+    total_log_prob = 0.0
+    for token in tokens:
+        count = counts.get(token, 0)
+        # Bug: unsmoothed numerator collapses to 0
+        prob = count / total_words
+        total_log_prob += math.log(prob)
+    return total_log_prob</textarea>
+          </div>
+
+          <!-- Explicit Mobile Typing Helper Bar -->
+          <div class="px-md py-sm border-t border-border/30 flex items-center gap-xs overflow-x-auto" aria-label="Mobile code typing shortcuts">
+            <button type="button" data-insert-snippet="    " class="inline-flex items-center justify-center min-h-[44px] px-md rounded-control border border-border/40 text-on-primary font-code text-code-sm shrink-0 hover:bg-surface/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <span data-design-text-token="code-sm">Tab</span>
+            </button>
+            <button type="button" data-insert-snippet="(count + alpha)" class="inline-flex items-center justify-center min-h-[44px] px-md rounded-control border border-border/40 text-on-primary font-code text-code-sm shrink-0 hover:bg-surface/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <span data-design-text-token="code-sm">(count + alpha)</span>
+            </button>
+            <button type="button" data-insert-snippet="alpha * vocab_size" class="inline-flex items-center justify-center min-h-[44px] px-md rounded-control border border-border/40 text-on-primary font-code text-code-sm shrink-0 hover:bg-surface/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <span data-design-text-token="code-sm">alpha * vocab_size</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Latest Diagnostic Summary Banner -->
+        <div class="p-md rounded-control bg-error-container/50 border border-border flex items-start gap-sm">
+          <i data-lucide="x-circle" class="w-5 h-5 text-on-error-container shrink-0 mt-xs" aria-hidden="true"></i>
+          <div class="flex flex-col gap-xs min-w-0">
+            <span class="font-title text-title-sm text-on-error-container" data-design-text-token="title-sm">
+              1 of 2 visible tests failing
+            </span>
+            <span class="font-code text-code-sm text-on-surface break-words" data-design-text-token="code-sm">
+              ValueError: math domain error at line 9 (math.log(0.0))
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: RESULTS PANE (Tests / Output) -->
+      <section id="tab-panel-results" role="tabpanel" aria-label="Test results and output" class="flex flex-col gap-md" hidden>
+        <article class="bg-surface border border-border rounded-card overflow-hidden flex flex-col">
+          <div class="px-lg pt-md border-b border-border flex items-center justify-between gap-sm">
+            <div role="tablist" aria-label="Results view" class="flex items-center gap-md">
+              <button type="button" role="tab" data-result-tab="tests" aria-selected="true" class="inline-flex items-center min-h-[44px] px-xs border-b-2 border-accent font-label text-label-md text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                <span data-design-text-token="label-md">Tests</span>
+              </button>
+              <button type="button" role="tab" data-result-tab="output" aria-selected="false" class="inline-flex items-center min-h-[44px] px-xs border-b-2 border-transparent font-label text-label-md text-secondary-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                <span data-design-text-token="label-md">Output</span>
+              </button>
+            </div>
+
+            <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-error-container text-on-error-container font-label text-label-sm tabular-nums">
+              <i data-lucide="x-circle" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-sm">1 / 2 passed</span>
+            </span>
+          </div>
+
+          <div id="panel-tests" class="p-lg flex flex-col gap-md">
+            <div class="p-md rounded-control bg-canvas border border-border flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">
+                  Test 1: Seen tokens
+                </span>
+                <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                  <i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i>
+                  <span data-design-text-token="label-sm">Passed</span>
+                </span>
+              </div>
+              <span class="font-code text-code-sm text-secondary-text break-words" data-design-text-token="code-sm">
+                log_likelihood([&#34;invoice&#34;], {&#34;invoice&#34;: 3}, 10, 5) → -1.3218
+              </span>
+            </div>
+
+            <div class="p-md rounded-control bg-error-container/40 border border-border flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">
+                  Test 2: Unseen token
+                </span>
+                <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-error-container text-on-error-container font-label text-label-sm">
+                  <i data-lucide="x-circle" class="w-4 h-4" aria-hidden="true"></i>
+                  <span data-design-text-token="label-sm">Failed</span>
+                </span>
+              </div>
+              <span class="font-code text-code-sm text-on-surface break-words" data-design-text-token="code-sm">
+                Expected -2.7081 · ValueError: math domain error
+              </span>
+            </div>
+
+            <div class="p-md rounded-control bg-surface-secondary border border-border flex items-center justify-between gap-sm">
+              <span class="font-label text-label-sm text-on-surface-secondary" data-design-text-token="label-sm">
+                Hidden suite: 4 edge-case tests
+              </span>
+              <span class="font-label text-label-sm text-on-surface-secondary shrink-0" data-design-text-token="label-sm">
+                Not submitted
+              </span>
+            </div>
+          </div>
+
+          <div id="panel-output" class="p-lg" hidden>
+            <pre class="p-md rounded-control bg-primary text-on-primary font-code text-code-sm overflow-x-auto whitespace-pre-wrap">Running 2 visible tests (2.0s timeout)...
+[PASS] test_seen_tokens (0.4ms)
+[FAIL] test_unseen_token:
+  ValueError: math domain error at line 9</pre>
+          </div>
+        </article>
+      </section>
+
+    </main>
+
+    <!-- Sticky Bottom Action Bar (Run / Submit / Next Challenge) -->
+    <footer class="fixed bottom-0 inset-x-0 z-20 bg-surface border-t border-border px-lg py-sm">
+      <div class="flex items-center gap-sm">
+        <button id="mobile-run-btn" type="button" class="flex-1 inline-flex items-center justify-center gap-xs min-h-[44px] px-md py-xs rounded-control bg-surface text-on-surface border border-border font-label text-label-md hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          <i data-lucide="play" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Run</span>
+        </button>
+
+        <button id="mobile-submit-btn" type="button" class="flex-1 inline-flex items-center justify-center gap-xs min-h-[44px] px-md py-xs rounded-control bg-primary text-on-primary font-label text-label-md hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          <i data-lucide="check" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Submit</span>
+        </button>
+
+        <a href="#/learn/machine-learning/naive-bayes/debug/2" aria-label="Next challenge: Class Prior Log" class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-md rounded-control bg-surface-secondary text-on-surface-secondary border border-border hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+        </a>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const STARTER_CODE = document.getElementById('code-editor').value;
+      const REFERENCE_CODE = `import math
+
+def log_likelihood(tokens, counts, total_words, vocab_size, alpha=1.0):
+    total_log_prob = 0.0
+    denom = total_words + alpha * vocab_size
+    for token in tokens:
+        count = counts.get(token, 0)
+        prob = (count + alpha) / denom
+        total_log_prob += math.log(prob)
+    return total_log_prob`;
+
+      const labTabs = Array.from(document.querySelectorAll('[data-lab-tab]'));
+      const panels = {
+        task: document.getElementById('tab-panel-task'),
+        editor: document.getElementById('tab-panel-editor'),
+        results: document.getElementById('tab-panel-results')
+      };
+
+      const editor = document.getElementById('code-editor');
+      const saveText = document.getElementById('save-status-text');
+      const saveBadge = document.getElementById('save-status-badge');
+
+      labTabs.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const target = btn.getAttribute('data-lab-tab');
+          labTabs.forEach(function (b) {
+            const active = b === btn;
+            b.setAttribute('aria-selected', String(active));
+            b.classList.toggle('bg-primary', active);
+            b.classList.toggle('text-on-primary', active);
+            b.classList.toggle('text-on-surface-secondary', !active);
+          });
+          Object.keys(panels).forEach(function (key) {
+            if (panels[key]) panels[key].hidden = key !== target;
+          });
+        });
+      });
+
+      editor.addEventListener('input', function () {
+        saveText.textContent = 'Unsaved';
+        saveBadge.classList.remove('bg-success-container', 'text-on-success-container');
+        saveBadge.classList.add('bg-pending-container', 'text-on-pending-container');
+      });
+
+      Array.from(document.querySelectorAll('[data-insert-snippet]')).forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const snippet = btn.getAttribute('data-insert-snippet') || '';
+          const start = editor.selectionStart || 0;
+          const end = editor.selectionEnd || 0;
+          editor.value = editor.value.slice(0, start) + snippet + editor.value.slice(end);
+          editor.focus();
+          editor.setSelectionRange(start + snippet.length, start + snippet.length);
+          editor.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const hint1Btn = document.getElementById('hint-1-btn');
+      const hint1Body = document.getElementById('hint-1-body');
+      const hint2Btn = document.getElementById('hint-2-btn');
+      const hint2Body = document.getElementById('hint-2-body');
+      const hintCounter = document.getElementById('hint-counter');
+
+      if (hint1Btn && hint1Body) {
+        hint1Btn.addEventListener('click', function () {
+          const expanded = hint1Btn.getAttribute('aria-expanded') === 'true';
+          hint1Btn.setAttribute('aria-expanded', String(!expanded));
+          hint1Body.hidden = expanded;
+          if (!expanded && hint2Btn) {
+            hint2Btn.disabled = false;
+            hintCounter.textContent = '1 of 2 revealed';
+          }
+        });
+      }
+
+      if (hint2Btn && hint2Body) {
+        hint2Btn.addEventListener('click', function () {
+          if (hint2Btn.disabled) return;
+          const expanded = hint2Btn.getAttribute('aria-expanded') === 'true';
+          hint2Btn.setAttribute('aria-expanded', String(!expanded));
+          hint2Body.hidden = expanded;
+          if (!expanded) {
+            hintCounter.textContent = '2 of 2 revealed';
+          }
+        });
+      }
+
+      const resetBtn = document.getElementById('reset-code-btn');
+      const resetConfirmBar = document.getElementById('reset-confirm-bar');
+      const confirmResetBtn = document.getElementById('confirm-reset-btn');
+      const cancelResetBtn = document.getElementById('cancel-reset-btn');
+
+      resetBtn.addEventListener('click', function () { resetConfirmBar.hidden = false; });
+      cancelResetBtn.addEventListener('click', function () { resetConfirmBar.hidden = true; });
+      confirmResetBtn.addEventListener('click', function () {
+        editor.value = STARTER_CODE;
+        resetConfirmBar.hidden = true;
+        saveText.textContent = 'Saved';
+        saveBadge.classList.remove('bg-pending-container', 'text-on-pending-container');
+        saveBadge.classList.add('bg-success-container', 'text-on-success-container');
+      });
+
+      const revealBtn = document.getElementById('reveal-solution-btn');
+      const revealConfirm = document.getElementById('reveal-confirm-box');
+      const confirmRevealBtn = document.getElementById('confirm-reveal-btn');
+      const cancelRevealBtn = document.getElementById('cancel-reveal-btn');
+
+      revealBtn.addEventListener('click', function () { revealConfirm.hidden = false; });
+      cancelRevealBtn.addEventListener('click', function () { revealConfirm.hidden = true; });
+      confirmRevealBtn.addEventListener('click', function () {
+        editor.value = REFERENCE_CODE;
+        revealConfirm.hidden = true;
+        saveText.textContent = 'Assisted';
+        saveBadge.classList.remove('bg-success-container', 'text-on-success-container');
+        saveBadge.classList.add('bg-pending-container', 'text-on-pending-container');
+      });
+
+      const resultTabs = Array.from(document.querySelectorAll('[data-result-tab]'));
+      const panelTests = document.getElementById('panel-tests');
+      const panelOutput = document.getElementById('panel-output');
+
+      resultTabs.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const tab = btn.getAttribute('data-result-tab');
+          resultTabs.forEach(function (b) {
+            const active = b === btn;
+            b.setAttribute('aria-selected', String(active));
+            b.classList.toggle('border-accent', active);
+            b.classList.toggle('text-on-surface', active);
+            b.classList.toggle('border-transparent', !active);
+            b.classList.toggle('text-secondary-text', !active);
+          });
+          panelTests.hidden = tab !== 'tests';
+          panelOutput.hidden = tab !== 'output';
+        });
+      });
+
+      document.getElementById('mobile-run-btn').addEventListener('click', function () {
+        const resultsTabBtn = document.querySelector('[data-lab-tab="results"]');
+        if (resultsTabBtn) resultsTabBtn.click();
+      });
+    })();
+  </script>
+
+
+</body></html>

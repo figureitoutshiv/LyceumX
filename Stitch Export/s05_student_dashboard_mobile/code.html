@@ -1,0 +1,395 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overview — Academic Workspace (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#F7F4EE',
+        'on-canvas': '#1F1A17',
+        'surface': '#FFFFFF',
+        'on-surface': '#1F1A17',
+        'surface-secondary': '#EDE7DC',
+        'on-surface-secondary': '#1F1A17',
+        'primary': '#1F1A17',
+        'on-primary': '#FFFFFF',
+        'secondary-text': '#626A78',
+        'muted-ink': '#4A515E',
+        'accent': '#A85A32',
+        'on-accent': '#FFFFFF',
+        'border': '#DDD5C7',
+        'success': '#2E6F40',
+        'success-container': '#E2F1E6',
+        'on-success-container': '#2E6F40',
+        'pending': '#8B4D0A',
+        'pending-container': '#FDF1DF',
+        'on-pending-container': '#8B4D0A',
+        'error': '#B91C1C',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#B91C1C',
+      },
+      borderRadius: {
+        'control': '10px',
+        'card': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Source Serif 4"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+
+  <div class="min-h-[884px] flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Mobile Top Header (Wordmark, Breadcrumb, Search Toggle, Profile) -->
+    <header class="border-b border-border bg-canvas px-lg py-md">
+      <div class="flex items-center justify-between gap-md">
+        <!-- Wordmark + Breadcrumb -->
+        <nav aria-label="Breadcrumb" class="flex items-center gap-sm min-h-[44px]">
+          <a href="#overview" class="inline-flex items-center justify-center w-8 h-8 rounded-control bg-primary text-on-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" aria-label="Coursework home">
+            <i data-lucide="book-marked" class="w-4 h-4" aria-hidden="true"></i>
+          </a>
+          <ol class="flex items-center gap-xs font-label text-label-md">
+            <li>
+              <span class="text-secondary-text" data-design-text-token="label-md">Overview</span>
+            </li>
+            <li aria-hidden="true" class="text-secondary-text">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </li>
+            <li>
+              <span aria-current="page" class="text-on-surface font-medium" data-design-text-token="label-md">Dashboard</span>
+            </li>
+          </ol>
+        </nav>
+
+        <!-- Search Toggle & Profile -->
+        <div class="flex items-center gap-sm shrink-0">
+          <button id="mobile-search-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search topics or courses" aria-expanded="false" aria-controls="mobile-search-panel" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-control bg-surface text-on-surface border border-border transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <i data-lucide="search" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+
+          <button type="button" aria-label="Student profile: Elena Vance" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-control bg-surface border border-border text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-secondary text-on-surface-secondary font-label text-label-sm" aria-hidden="true">EV</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Expandable Mobile Search Bar -->
+      <div id="mobile-search-panel" class="pt-md" hidden>
+        <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="relative flex items-center w-full" onsubmit="return false;">
+          <i data-lucide="search" class="w-5 h-5 text-secondary-text absolute left-md pointer-events-none" aria-hidden="true"></i>
+          <input id="mobile-dashboard-search" type="search" aria-label="Search topics, courses, or notes" placeholder="Search topics or courses..." class="w-full min-h-[44px] pl-3xl pr-lg py-sm rounded-control bg-surface text-on-surface border border-border font-body text-body-md placeholder:text-secondary-text focus:border-accent focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        </form>
+      </div>
+    </header>
+
+    <!-- Main Mobile Content (16px gutters, Hero First, One-Column Lists) -->
+    <main class="flex-1 px-lg py-xl flex flex-col gap-xl">
+
+      <!-- Editorial Greeting -->
+      <section aria-labelledby="greeting-heading" class="flex flex-col gap-xs">
+        <h1 id="greeting-heading" class="font-display text-display-lg-mobile text-on-canvas text-balance" data-design-text-token="display-lg-mobile">
+          Good morning, Elena
+        </h1>
+        <p class="font-body text-body-md text-secondary-text text-pretty" data-design-text-token="body-md">
+          Resume your saved Naive Bayes quiz attempt or clear 3 missed questions.
+        </p>
+      </section>
+
+      <!-- Hero First: Dark Continue Learning Card -->
+      <section aria-label="Continue learning">
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-primary text-on-primary rounded-card p-xl flex flex-col gap-lg">
+          <div class="flex flex-col gap-sm">
+            <span class="font-label text-label-sm text-surface-secondary" data-design-text-token="label-sm">
+              Machine Learning › Classification › Naive Bayes
+            </span>
+            <h2 class="font-headline text-headline-md text-on-primary text-balance" data-design-text-token="headline-md">
+              Naive Bayes Classifier: Conditional Independence
+            </h2>
+            <p class="font-body text-body-md text-surface-secondary text-pretty" data-design-text-token="body-md">
+              Next up: Question 10 of 15 — Applying Laplace smoothing to unseen vocabulary tokens.
+            </p>
+          </div>
+
+          <!-- Activity Completion -->
+          <div class="flex flex-col gap-sm">
+            <div class="flex flex-col gap-xs font-label text-label-sm text-surface-secondary">
+              <span class="tabular-nums" data-design-text-token="label-sm">9 of 15 questions completed</span>
+              <span class="tabular-nums" data-design-text-token="label-sm">5 challenges · 6 min case study</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-surface-secondary/20 overflow-hidden" role="progressbar" aria-valuenow="9" aria-valuemin="0" aria-valuemax="15" aria-label="Naive Bayes quiz completion: 9 of 15 questions">
+              <div class="h-full w-3/5 rounded-full bg-surface"></div>
+            </div>
+          </div>
+
+          <footer>
+            <button data-component-id="button-on-dark" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-control bg-surface text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <i data-lucide="play" class="w-5 h-5" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Resume Attempt</span>
+            </button>
+          </footer>
+        </article>
+      </section>
+
+      <!-- One-Column Latest Published Topics -->
+      <section aria-labelledby="latest-topics-heading" class="flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-md">
+          <h2 id="latest-topics-heading" class="font-headline text-headline-md text-on-canvas" data-design-text-token="headline-md">
+            Latest topics
+          </h2>
+          <a href="#library" class="inline-flex items-center gap-xs min-h-[44px] px-xs font-label text-label-md text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-control">
+            <span data-design-text-token="label-md">Browse Library</span>
+            <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+          </a>
+        </div>
+
+        <div class="bg-surface border border-border rounded-card overflow-hidden">
+          <ul id="mobile-topics-list" data-component-id="list-two-line" data-component-type="list" data-component-variant="two-line" class="divide-y divide-border">
+            <!-- Topic 1 (Newest Published) -->
+            <li data-topic-title="naive bayes machine learning classification">
+              <a href="#topic-naive-bayes" class="flex flex-col gap-sm px-lg py-lg min-h-[44px] transition-colors duration-state-change ease-state-change hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent">
+                <div class="flex items-start justify-between gap-sm">
+                  <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Naive Bayes</span>
+                  <span data-component-id="badge-pending" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-pending-container text-on-pending-container font-label text-label-sm shrink-0">
+                    <i data-lucide="clock" class="w-4 h-4" aria-hidden="true"></i>
+                    <span data-design-text-token="label-sm">In progress</span>
+                  </span>
+                </div>
+                <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">
+                  Published Dec 17 · 15 questions · 5 challenges · 6 min case study
+                </span>
+              </a>
+            </li>
+
+            <!-- Topic 2 -->
+            <li data-topic-title="decision trees entropy machine learning classification">
+              <a href="#topic-decision-trees" class="flex flex-col gap-sm px-lg py-lg min-h-[44px] transition-colors duration-state-change ease-state-change hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent">
+                <div class="flex items-start justify-between gap-sm">
+                  <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Decision Trees &amp; Entropy</span>
+                  <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">
+                    <i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i>
+                    <span data-design-text-token="label-sm">Completed</span>
+                  </span>
+                </div>
+                <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">
+                  Published Dec 12 · 12 questions · 4 challenges · 8 min case study
+                </span>
+              </a>
+            </li>
+
+            <!-- Topic 3 -->
+            <li data-topic-title="logistic regression machine learning classification">
+              <a href="#topic-logistic-regression" class="flex flex-col gap-sm px-lg py-lg min-h-[44px] transition-colors duration-state-change ease-state-change hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent">
+                <div class="flex items-start justify-between gap-sm">
+                  <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Logistic Regression</span>
+                  <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">
+                    <i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i>
+                    <span data-design-text-token="label-sm">Completed</span>
+                  </span>
+                </div>
+                <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">
+                  Published Dec 5 · 18 questions · 6 challenges · 5 min case study
+                </span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- One-Column Recommended Review Panel -->
+      <section aria-labelledby="review-heading" class="flex flex-col gap-md">
+        <h2 id="review-heading" class="font-headline text-headline-md text-on-canvas" data-design-text-token="headline-md">
+          Recommended review
+        </h2>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface text-on-surface border border-border rounded-card p-lg flex flex-col gap-lg">
+          <header class="flex items-start justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <h3 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Recent mistakes</h3>
+              <p class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">Questions missed in your last two quizzes</p>
+            </div>
+            <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-error-container text-on-error-container font-label text-label-sm shrink-0 tabular-nums">
+              <i data-lucide="alert-circle" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-sm">3 due</span>
+            </span>
+          </header>
+
+          <ul class="divide-y divide-border border-t border-b border-border">
+            <li class="py-md flex flex-col gap-xs">
+              <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Laplace smoothing with zero-frequency features</span>
+              <span class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">Naive Bayes · Question 7</span>
+            </li>
+            <li class="py-md flex flex-col gap-xs">
+              <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Log-probabilities vs. raw product underflow</span>
+              <span class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">Naive Bayes · Question 8</span>
+            </li>
+            <li class="py-md flex flex-col gap-xs">
+              <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Information gain split on continuous attributes</span>
+              <span class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">Decision Trees · Question 4</span>
+            </li>
+          </ul>
+
+          <footer>
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-control bg-surface text-on-surface border border-border font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <i data-lucide="rotate-ccw" class="w-5 h-5" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Review 3 Mistakes</span>
+            </button>
+          </footer>
+        </article>
+      </section>
+
+      <!-- Understated Progress Summary -->
+      <section aria-labelledby="progress-heading">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface text-on-surface border border-border rounded-card p-lg flex flex-col gap-lg">
+          <header class="flex items-center justify-between gap-md">
+            <h2 id="progress-heading" class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">
+              Progress summary
+            </h2>
+            <a href="#progress" class="inline-flex items-center gap-xs min-h-[44px] px-xs font-label text-label-sm text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-control">
+              <span data-design-text-token="label-sm">View progress</span>
+            </a>
+          </header>
+
+          <dl class="grid grid-cols-3 gap-md pt-sm border-t border-border">
+            <div class="flex flex-col gap-xs">
+              <dt class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">Topics</dt>
+              <dd class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">3 / 6</dd>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <dt class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">Challenges</dt>
+              <dd class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">11 / 15</dd>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <dt class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">Case studies</dt>
+              <dd class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">3 / 6</dd>
+            </div>
+          </dl>
+        </article>
+      </section>
+
+    </main>
+
+    <!-- Mobile Bottom Navigation Bar (Same 4 Links, No Duplicate Top Tab Bar) -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 inset-x-0 z-20 bg-surface-secondary border-t border-border px-sm py-xs">
+      <ul class="grid grid-cols-4 gap-xs">
+        <li>
+          <a href="#overview" aria-current="page" class="flex flex-col items-center justify-center gap-xs min-h-[44px] py-xs rounded-control bg-primary text-on-primary font-label text-label-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <i data-lucide="layout-dashboard" class="w-5 h-5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Overview</span>
+          </a>
+        </li>
+        <li>
+          <a href="#library" class="flex flex-col items-center justify-center gap-xs min-h-[44px] py-xs rounded-control text-on-surface-secondary font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <i data-lucide="book-open" class="w-5 h-5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Library</span>
+          </a>
+        </li>
+        <li>
+          <a href="#review" class="flex flex-col items-center justify-center gap-xs min-h-[44px] py-xs rounded-control text-on-surface-secondary font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <i data-lucide="rotate-ccw" class="w-5 h-5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Review</span>
+          </a>
+        </li>
+        <li>
+          <a href="#progress" class="flex flex-col items-center justify-center gap-xs min-h-[44px] py-xs rounded-control text-on-surface-secondary font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <i data-lucide="bar-chart-2" class="w-5 h-5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Progress</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      const searchToggle = document.getElementById('mobile-search-toggle');
+      const searchPanel = document.getElementById('mobile-search-panel');
+      const searchInput = document.getElementById('mobile-dashboard-search');
+      const topicRows = document.querySelectorAll('#mobile-topics-list > li');
+
+      if (searchToggle && searchPanel) {
+        searchToggle.addEventListener('click', function () {
+          const isOpen = !searchPanel.hidden;
+          searchPanel.hidden = isOpen;
+          searchToggle.setAttribute('aria-expanded', String(!isOpen));
+          if (!isOpen && searchInput) {
+            searchInput.focus();
+          }
+        });
+      }
+
+      if (searchInput && topicRows.length) {
+        searchInput.addEventListener('input', function () {
+          const query = searchInput.value.trim().toLowerCase();
+          topicRows.forEach(function (row) {
+            const text = (row.getAttribute('data-topic-title') || '').toLowerCase();
+            row.hidden = query !== '' && !text.includes(query);
+          });
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

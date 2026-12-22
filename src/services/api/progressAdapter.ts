@@ -1,0 +1,68 @@
+import { requireSupabase } from "../../lib/supabase/client";
+import type { Json } from "../../lib/supabase/database.types";
+
+export type TopicSummary = {
+  topic_id: string; topic_slug: string; title: string; course_id: string;
+  course_slug: string; course_title: string; published_at: string;
+  quiz_count: number; debug_count: number; industry_count: number;
+};
+export type DashboardData = {
+  display_name: string;
+  resume: (TopicSummary & { attempt_id: string | null; challenge_id: string | null; action: string; activity_type: string }) | null;
+  recommended: TopicSummary | null;
+  due_count: number; latest_topics: TopicSummary[];
+  summary: { topics_started: number; topics_completed: number; topics_available: number };
+};
+type CourseOption = { id: string; title: string };
+export type ReviewRow = {
+  id: string; source_type: "quiz" | "debug"; reason: string; due_at: string;
+  topic_id: string; topic_slug: string; title: string; course_id: string;
+  course_slug: string; course_title: string; concept: string; label: string;
+  last_attempted_at: string | null; challenge_id: string | null;
+};
+export type ReviewData = {
+  due_now: ReviewRow[]; upcoming: ReviewRow[]; courses: CourseOption[]; concepts: string[];
+};
+type Concept = { concept: string; n: number; correct: number };
+type CourseProgress = CourseOption & { topics: number; started: number; completed: number };
+export type ProgressData = {
+  topics_started: number; topics_completed: number; quiz_attempts: number;
+  independent_debug_solves: number; assisted_debug_solves: number; case_studies_read: number;
+  courses: CourseProgress[]; course_options: CourseOption[]; concepts: Concept[];
+  history: { id: string; topic_id: string; type: string; at: string; correct: number | null;
+    total: number | null; outcome: string | null; title: string; course_slug: string; topic_slug: string }[];
+};
+type Rate = { n: number; insufficient_data: boolean };
+export type AnalyticsData = {
+  quiz_attempts: number; quiz: Rate & { correct: number };
+  debug: Rate & { independent: number; hints: number };
+  concepts: (Concept & { missed: number; insufficient_data: boolean })[];
+  challenges: (Rate & { challenge_id: string; title: string; topic_id: string;
+    independent: number; assisted: number; hints: number; other: number })[];
+  courses: CourseOption[]; topics: (CourseOption & { course_id: string })[]; versions: number[];
+};
+function decode<T>(data: Json): T {
+  if (!data || typeof data !== "object" || Array.isArray(data))
+    throw new Error("Unexpected response from the reporting service.");
+  return data as unknown as T;
+}
+async function response<T>(request: PromiseLike<{ data: Json | null; error: { message: string } | null }>): Promise<T> {
+  const { data, error } = await request;
+  if (error) throw new Error(error.message);
+  return decode<T>(data);
+}
+export const progressAdapter = {
+  dashboard: () => response<DashboardData>(requireSupabase().rpc("get_student_dashboard")),
+  progress: (course: string, from: string | null, to: string | null = null) =>
+    response<ProgressData>(requireSupabase().rpc("get_student_progress", { p_course_id: course || null, p_from: from, p_to: to })),
+  review: (course: string, concept: string, activity: "" | "quiz" | "debug") =>
+    response<ReviewData>(requireSupabase().rpc("get_review_queue", {
+      p_course_id: course || null, p_concept: concept || null, p_activity_type: activity || null,
+    })),
+  act: (id: string, action: "mark_reviewed" | "snooze" | "dismiss") =>
+    response<{ id: string }>(requireSupabase().rpc("act_on_review_item", { p_item_id: id, p_action: action })),
+  analytics: (course: string, topic: string, version: string, from: string | null) =>
+    response<AnalyticsData>(requireSupabase().rpc("admin_get_content_analytics", {
+      p_course_id: course || null, p_topic_id: topic || null, p_version_no: version ? Number(version) : null, p_from: from,
+    })),
+};

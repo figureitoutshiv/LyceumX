@@ -1,0 +1,502 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topic Manager — Content Studio (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#F7F4EE',
+        'on-canvas': '#1F1A17',
+        'surface': '#FFFFFF',
+        'on-surface': '#1F1A17',
+        'surface-secondary': '#EDE7DC',
+        'on-surface-secondary': '#1F1A17',
+        'primary': '#1F1A17',
+        'on-primary': '#FFFFFF',
+        'secondary-text': '#626A78',
+        'muted-ink': '#4A515E',
+        'accent': '#A85A32',
+        'on-accent': '#FFFFFF',
+        'border': '#DDD5C7',
+        'success': '#2E6F40',
+        'success-container': '#E2F1E6',
+        'on-success-container': '#2E6F40',
+        'pending': '#8B4D0A',
+        'pending-container': '#FDF1DF',
+        'on-pending-container': '#8B4D0A',
+        'error': '#B91C1C',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#B91C1C',
+      },
+      borderRadius: {
+        'control': '10px',
+        'card': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Source Serif 4"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Mobile Admin Top Header -->
+    <header class="border-b border-border bg-canvas px-lg py-md">
+      <div class="flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-xs min-w-0">
+          <button id="admin-drawer-toggle" type="button" aria-label="Open admin navigation" aria-expanded="false" aria-controls="admin-mobile-drawer" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-control bg-surface text-on-surface border border-border transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent shrink-0">
+            <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+
+          <nav aria-label="Breadcrumb" class="flex items-center gap-xs min-h-[44px] min-w-0">
+            <ol class="flex items-center gap-xs font-label text-label-sm flex-wrap">
+              <li>
+                <span class="text-secondary-text" data-design-text-token="label-sm">Studio</span>
+              </li>
+              <li aria-hidden="true" class="text-secondary-text">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </li>
+              <li>
+                <span aria-current="page" class="text-on-surface font-medium" data-design-text-token="label-sm">Topics</span>
+              </li>
+            </ol>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-sm shrink-0">
+          <button id="mobile-search-toggle" type="button" aria-label="Search topics or modules" aria-expanded="false" aria-controls="mobile-search-panel" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-control bg-surface text-on-surface border border-border transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <i data-lucide="search" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+
+          <button type="button" aria-label="Instructor profile: Dr. Maya Lin" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-control bg-surface border border-border text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-secondary text-on-surface-secondary font-label text-label-sm" aria-hidden="true">ML</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Search -->
+      <div id="mobile-search-panel" class="pt-md" hidden>
+        <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="relative flex items-center w-full" onsubmit="return false;">
+          <i data-lucide="search" class="w-5 h-5 text-secondary-text absolute left-md pointer-events-none" aria-hidden="true"></i>
+          <input id="admin-topic-search" type="search" aria-label="Search topics or modules" placeholder="Search topics or modules..." class="w-full min-h-[44px] pl-3xl pr-lg py-sm rounded-control bg-surface text-on-surface border border-border font-body text-body-md placeholder:text-secondary-text focus:border-accent focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        </form>
+      </div>
+    </header>
+
+    <!-- Accessible Mobile Admin Drawer -->
+    <div id="admin-mobile-drawer" class="bg-surface-secondary border-b border-border px-lg py-lg flex flex-col gap-lg" hidden>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-sm">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-control bg-primary text-on-primary">
+            <i data-lucide="book-marked" class="w-4 h-4" aria-hidden="true"></i>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-title text-title-sm text-on-surface-secondary" data-design-text-token="title-sm">Coursework</span>
+            <span class="font-label text-label-sm text-muted-ink" data-design-text-token="label-sm">Content Studio</span>
+          </div>
+        </div>
+        <button id="admin-drawer-close" type="button" aria-label="Close admin navigation" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-control bg-surface text-on-surface border border-border">
+          <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <nav aria-label="Admin navigation">
+        <ul class="flex flex-col gap-xs">
+          <li>
+            <a href="#/admin/topics" aria-current="page" class="flex items-center gap-md px-md min-h-[44px] rounded-control bg-primary text-on-primary font-label text-label-md">
+              <i data-lucide="layers" class="w-5 h-5" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Topics</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/admin/structure" class="flex items-center gap-md px-md min-h-[44px] rounded-control text-on-surface-secondary font-label text-label-md hover:bg-canvas">
+              <i data-lucide="git-branch" class="w-5 h-5" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Structure</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/admin/analytics" class="flex items-center gap-md px-md min-h-[44px] rounded-control text-on-surface-secondary font-label text-label-md hover:bg-canvas">
+              <i data-lucide="bar-chart-3" class="w-5 h-5" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Analytics</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <!-- Main Mobile Content (16px gutters) -->
+    <main class="flex-1 px-lg py-xl flex flex-col gap-xl">
+
+      <!-- Title & New Topic CTA -->
+      <section aria-labelledby="topics-title" class="flex flex-col gap-md">
+        <div class="flex flex-col gap-xs">
+          <h1 id="topics-title" class="font-display text-display-lg-mobile text-on-canvas text-balance" data-design-text-token="display-lg-mobile">
+            Topic manager
+          </h1>
+          <p class="font-body text-body-md text-secondary-text text-pretty" data-design-text-token="body-md">
+            Audit draft and live versions across courses. Archiving hides a topic from new enrollment while retaining all student attempt records.
+          </p>
+        </div>
+
+        <a href="#/admin/topics/new" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-control bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">New topic</span>
+        </a>
+      </section>
+
+      <!-- Stacked Filters -->
+      <section aria-label="Filter topics" class="flex flex-col gap-md">
+        <div class="flex flex-col gap-xs">
+          <label for="filter-course" class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">Course</label>
+          <select id="filter-course" class="w-full min-h-[44px] px-md rounded-control bg-surface border border-border font-body text-body-md text-on-surface focus:border-accent focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+            <option value="all">All courses</option>
+            <option value="ml">Machine Learning</option>
+            <option value="opt">Applied Optimization</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <label for="filter-status" class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">Status</label>
+          <select id="filter-status" class="w-full min-h-[44px] px-md rounded-control bg-surface border border-border font-body text-body-md text-on-surface focus:border-accent focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+            <option value="all">All statuses</option>
+            <option value="published">Published</option>
+            <option value="draft">Has unpublished draft</option>
+            <option value="archived">Archived</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Stacked Topic Cards -->
+      <section aria-label="Topics list" class="flex flex-col gap-md" id="topics-list">
+
+        <!-- Card 1: Naive Bayes (Live v2.1 + Draft v2.2) -->
+        <article data-course="ml" data-status="draft" data-title="naive bayes classification" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+          <div class="flex flex-wrap items-center justify-between gap-sm">
+            <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-pending-container text-on-pending-container font-label text-label-sm">
+              <i data-lucide="file-edit" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-sm">Draft changes</span>
+            </span>
+            <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">Dec 18, 2026</span>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">ML › Classification</span>
+            <h2 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Naive Bayes</h2>
+            <div class="flex items-center gap-sm font-label text-label-sm text-secondary-text">
+              <span>Live <span class="font-code text-code-sm text-on-surface">v2.1</span></span>
+              <span>·</span>
+              <span class="text-on-pending-container">Draft <span class="font-code text-code-sm">v2.2</span></span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-sm pt-sm border-t border-border">
+            <div class="flex flex-col">
+              <span class="font-label text-label-sm text-secondary-text">MCQ</span>
+              <span class="font-label text-label-sm text-on-surface tabular-nums">15 · Live</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-label text-label-sm text-secondary-text">Debug</span>
+              <span class="font-label text-label-sm text-on-pending-container tabular-nums">5 · Draft</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-label text-label-sm text-secondary-text">Case</span>
+              <span class="font-label text-label-sm text-on-success-container">Live</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-sm pt-sm border-t border-border">
+            <a href="#/admin/topics/naive-bayes/edit" class="inline-flex items-center justify-center min-h-[44px] px-sm rounded-control bg-primary text-on-primary font-label text-label-sm hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">Edit</a>
+            <a href="#/admin/topics/naive-bayes/preview" class="inline-flex items-center justify-center min-h-[44px] px-sm rounded-control bg-surface text-on-surface border border-border font-label text-label-sm hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">Preview</a>
+            <button type="button" data-archive-topic="Naive Bayes" class="inline-flex items-center justify-center min-h-[44px] px-sm rounded-control bg-surface text-secondary-text border border-border font-label text-label-sm hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">Archive</button>
+          </div>
+        </article>
+
+        <!-- Card 2: Logistic Regression (Published v1.4) -->
+        <article data-course="ml" data-status="published" data-title="logistic regression classification" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+          <div class="flex flex-wrap items-center justify-between gap-sm">
+            <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+              <i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-sm">Published</span>
+            </span>
+            <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">Dec 11, 2026</span>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">ML › Classification</span>
+            <h2 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Logistic Regression</h2>
+            <span class="font-label text-label-sm text-secondary-text">Live <span class="font-code text-code-sm text-on-surface">v1.4</span> · No pending draft</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-sm pt-sm border-t border-border">
+            <div class="flex flex-col">
+              <span class="font-label text-label-sm text-secondary-text">MCQ</span>
+              <span class="font-label text-label-sm text-on-surface tabular-nums">15 · Live</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-label text-label-sm text-secondary-text">Debug</span>
+              <span class="font-label text-label-sm text-on-surface tabular-nums">4 · Live</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-label text-label-sm text-secondary-text">Case</span>
+              <span class="font-label text-label-sm text-on-success-container">Live</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-sm pt-sm border-t border-border">
+            <a href="#/admin/topics/logistic-regression/edit" class="inline-flex items-center justify-center min-h-[44px] px-sm rounded-control bg-primary text-on-primary font-label text-label-sm hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">Edit</a>
+            <a href="#/admin/topics/logistic-regression/preview" class="inline-flex items-center justify-center min-h-[44px] px-sm rounded-control bg-surface text-on-surface border border-border font-label text-label-sm hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">Preview</a>
+            <button type="button" data-archive-topic="Logistic Regression" class="inline-flex items-center justify-center min-h-[44px] px-sm rounded-control bg-surface text-secondary-text border border-border font-label text-label-sm hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">Archive</button>
+          </div>
+        </article>
+
+        <!-- Card 3: Support Vector Machines (Draft only v0.3) -->
+        <article data-course="ml" data-status="draft" data-title="support vector machines classification" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+          <div class="flex flex-wrap items-center justify-between gap-sm">
+            <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-secondary text-on-surface-secondary font-label text-label-sm">
+              <i data-lucide="pencil" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-sm">Draft only</span>
+            </span>
+            <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">Dec 15, 2026</span>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">ML › Classification</span>
+            <h2 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Support Vector Machines</h2>
+            <span class="font-label text-label-sm text-secondary-text">No live version · Draft <span class="font-code text-code-sm text-on-surface">v0.3</span></span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-sm pt-sm border-t border-border">
+            <div class="flex flex-col">
+              <span class="font-label text-label-sm text-secondary-text">MCQ</span>
+              <span class="font-label text-label-sm text-secondary-text tabular-nums">8 · Draft</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-label text-label-sm text-secondary-text">Debug</span>
+              <span class="font-label text-label-sm text-secondary-text tabular-nums">2 · Draft</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-label text-label-sm text-secondary-text">Case</span>
+              <span class="font-label text-label-sm text-on-error-container">Missing</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-sm pt-sm border-t border-border">
+            <a href="#/admin/topics/svm/edit" class="inline-flex items-center justify-center min-h-[44px] px-sm rounded-control bg-primary text-on-primary font-label text-label-sm hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">Edit</a>
+            <a href="#/admin/topics/svm/preview" class="inline-flex items-center justify-center min-h-[44px] px-sm rounded-control bg-surface text-on-surface border border-border font-label text-label-sm hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">Preview</a>
+            <button type="button" data-archive-topic="Support Vector Machines" class="inline-flex items-center justify-center min-h-[44px] px-sm rounded-control bg-surface text-secondary-text border border-border font-label text-label-sm hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">Archive</button>
+          </div>
+        </article>
+
+        <!-- Card 4: Perceptron Baseline (Archived v1.0) -->
+        <article data-course="ml" data-status="archived" data-title="perceptron baseline classification" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+          <div class="flex flex-wrap items-center justify-between gap-sm">
+            <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-secondary text-on-surface-secondary font-label text-label-sm">
+              <i data-lucide="archive" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-sm">Archived</span>
+            </span>
+            <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">Nov 19, 2026</span>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">ML › Classification</span>
+            <h2 class="font-title text-title-sm text-secondary-text" data-design-text-token="title-sm">Perceptron Baseline</h2>
+            <span class="font-label text-label-sm text-secondary-text">Archived <span class="font-code text-code-sm">v1.0</span> · Attempts retained</span>
+          </div>
+
+          <a href="#/admin/topics/perceptron/edit" class="w-full inline-flex items-center justify-center min-h-[44px] px-lg rounded-control bg-surface text-on-surface border border-border font-label text-label-sm hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">View archived topic</a>
+        </article>
+
+      </section>
+
+      <!-- Empty Filter Match State -->
+      <div id="empty-topics-state" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md items-start" hidden>
+        <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">No matching topics</span>
+        <p class="font-body text-body-md text-secondary-text" data-design-text-token="body-md">
+          Clear your search or filters to view all draft, published, and archived topics.
+        </p>
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- Archive Confirmation Dialog -->
+  <div id="archive-dialog" role="dialog" aria-modal="true" aria-labelledby="archive-dialog-title" class="fixed inset-0 z-30 bg-primary/40 flex items-center justify-center p-lg" hidden>
+    <div class="bg-surface border border-border rounded-card p-lg max-w-sm w-full flex flex-col gap-lg">
+      <div class="flex flex-col gap-xs">
+        <h2 id="archive-dialog-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+          Archive topic?
+        </h2>
+        <p class="font-body text-body-md text-secondary-text" data-design-text-token="body-md">
+          Archiving removes this topic from the student library. All existing student attempt records and review history will be preserved.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-sm">
+        <button id="archive-cancel-btn" type="button" class="inline-flex items-center justify-center min-h-[44px] px-md rounded-control bg-surface text-on-surface border border-border font-label text-label-md hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          Cancel
+        </button>
+        <button id="archive-confirm-btn" type="button" class="inline-flex items-center justify-center min-h-[44px] px-md rounded-control bg-primary text-on-primary font-label text-label-md hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const drawerToggle = document.getElementById('admin-drawer-toggle');
+      const drawerClose = document.getElementById('admin-drawer-close');
+      const drawer = document.getElementById('admin-mobile-drawer');
+
+      if (drawerToggle && drawer) {
+        drawerToggle.addEventListener('click', function () {
+          const isOpen = !drawer.hidden;
+          drawer.hidden = isOpen;
+          drawerToggle.setAttribute('aria-expanded', String(!isOpen));
+        });
+      }
+      if (drawerClose && drawer && drawerToggle) {
+        drawerClose.addEventListener('click', function () {
+          drawer.hidden = true;
+          drawerToggle.setAttribute('aria-expanded', 'false');
+          drawerToggle.focus();
+        });
+      }
+
+      const searchToggle = document.getElementById('mobile-search-toggle');
+      const searchPanel = document.getElementById('mobile-search-panel');
+      const searchInput = document.getElementById('admin-topic-search');
+
+      if (searchToggle && searchPanel) {
+        searchToggle.addEventListener('click', function () {
+          const isOpen = !searchPanel.hidden;
+          searchPanel.hidden = isOpen;
+          searchToggle.setAttribute('aria-expanded', String(!isOpen));
+          if (!isOpen && searchInput) searchInput.focus();
+        });
+      }
+
+      const courseSelect = document.getElementById('filter-course');
+      const statusSelect = document.getElementById('filter-status');
+      const cards = Array.from(document.querySelectorAll('#topics-list > article'));
+      const emptyState = document.getElementById('empty-topics-state');
+
+      function applyFilters() {
+        const course = courseSelect.value;
+        const status = statusSelect.value;
+        const query = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
+        let visibleCount = 0;
+
+        cards.forEach(function (card) {
+          const matchCourse = course === 'all' || card.getAttribute('data-course') === course;
+          const matchStatus = status === 'all' || card.getAttribute('data-status') === status;
+          const matchSearch = !query || (card.getAttribute('data-title') || '').includes(query);
+          const visible = matchCourse && matchStatus && matchSearch;
+          card.hidden = !visible;
+          if (visible) visibleCount += 1;
+        });
+
+        emptyState.hidden = visibleCount > 0;
+      }
+
+      [courseSelect, statusSelect].forEach(function (el) {
+        if (el) el.addEventListener('change', applyFilters);
+      });
+      if (searchInput) searchInput.addEventListener('input', applyFilters);
+
+      const dialog = document.getElementById('archive-dialog');
+      const dialogTitle = document.getElementById('archive-dialog-title');
+      const cancelBtn = document.getElementById('archive-cancel-btn');
+      const confirmBtn = document.getElementById('archive-confirm-btn');
+      let pendingCard = null;
+
+      Array.from(document.querySelectorAll('[data-archive-topic]')).forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          pendingCard = btn.closest('article');
+          const name = btn.getAttribute('data-archive-topic');
+          dialogTitle.textContent = 'Archive "' + name + '"?';
+          dialog.hidden = false;
+          confirmBtn.focus();
+        });
+      });
+
+      cancelBtn.addEventListener('click', function () {
+        dialog.hidden = true;
+        pendingCard = null;
+      });
+
+      confirmBtn.addEventListener('click', function () {
+        if (pendingCard) {
+          pendingCard.setAttribute('data-status', 'archived');
+          applyFilters();
+        }
+        dialog.hidden = true;
+        pendingCard = null;
+      });
+    })();
+  </script>
+
+
+</body></html>

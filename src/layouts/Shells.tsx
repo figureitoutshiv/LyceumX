@@ -1,0 +1,326 @@
+import {
+  BookMarked,
+  BookOpen,
+  LayoutDashboard,
+  RotateCcw,
+  BarChart3,
+  Settings,
+  Layers,
+  LogIn,
+  ArrowLeft,
+  Menu,
+  Sun,
+  Moon,
+  X,
+} from "lucide-react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { useState } from "react";
+import { useMock } from "../app/MockStateContext";
+import { Card, LinkButton } from "../components/ui";
+import { demoUsers } from "../mocks/fixtures";
+import { isSupabaseConfigured } from "../lib/supabase/client";
+
+export function Brand() {
+  return (
+    <Link to="/" className="brand">
+      <span className="brand-icon">
+        <BookMarked size={20} />
+      </span>{" "}
+      Coursework<span className="brand-sub">LyceumX</span>
+    </Link>
+  );
+}
+const studentNav = [
+  { to: "/dashboard", title: "Overview", icon: LayoutDashboard },
+  { to: "/library", title: "Library", icon: BookOpen },
+  { to: "/review", title: "Review", icon: RotateCcw },
+  { to: "/progress", title: "Progress", icon: BarChart3 },
+];
+const adminNav = [
+  { to: "/admin/topics", title: "Topics", icon: BookOpen },
+  { to: "/admin/structure", title: "Courses & modules", icon: Layers },
+  { to: "/admin/analytics", title: "Analytics", icon: BarChart3 },
+];
+function ThemeToggle() {
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+
+  function toggle() {
+    const theme = dark ? "light" : "dark";
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    setDark(!dark);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute(
+      "content", getComputedStyle(root).getPropertyValue("--canvas").trim(),
+    );
+    try {
+      localStorage.setItem("lyceumx.theme", theme);
+    } catch {
+      // Keep the selection for this visit when storage is unavailable.
+    }
+  }
+
+  return (
+    <button type="button" className="theme-toggle" onClick={toggle} aria-label={label} title={label}>
+      {dark ? <Sun size={19} /> : <Moon size={19} />}
+    </button>
+  );
+}
+
+function Account() {
+  const { state, liveAuth } = useMock();
+  if (isSupabaseConfigured && liveAuth.loading)
+    return <small role="status">Checking session…</small>;
+  return state.user ? (
+    <Link
+      to="/settings"
+      className="account"
+      aria-label={`Account settings for ${state.user.name}`}
+    >
+      <span className="avatar">
+        {state.user.name
+          .split(" ")
+          .map((s) => s[0])
+          .slice(0, 2)
+          .join("")}
+      </span>
+      <span>{state.user.name}</span>
+    </Link>
+  ) : (
+    <LinkButton to="/auth/sign-in" variant="secondary">
+      <LogIn size={16} /> Sign in
+    </LinkButton>
+  );
+}
+export function PublicShell() {
+  return (
+    <>
+      <header className="public-header">
+        <Brand />
+        <nav className="row">
+          <Link to="/library">Library</Link>
+          <ThemeToggle />
+          {isSupabaseConfigured ? (
+            <Account />
+          ) : (
+            <LinkButton to="/auth/sign-in" variant="secondary">
+              Sign in
+            </LinkButton>
+          )}
+        </nav>
+      </header>
+      <main className="public-main" id="main">
+        <Outlet />
+      </main>
+      <footer className="public-header footer">
+        <Brand />
+        <span>
+          {isSupabaseConfigured
+            ? "Public access for published courses and case studies"
+            : "Public access for sample quizzes and case studies"}
+        </span>
+        <Link to="/library">Library</Link>
+      </footer>
+    </>
+  );
+}
+function Workspace({ admin = false }: { admin?: boolean }) {
+  const { state, update } = useMock();
+  const [open, setOpen] = useState(false);
+  const location = useLocation();
+  const nav = admin ? adminNav : studentNav;
+  const section =
+    nav.find((n) => location.pathname.startsWith(n.to))?.title ??
+    (admin ? "Topics" : "Library");
+  const due = state.user
+    ? state.review.filter(
+        (item) =>
+          item.due.slice(0, 10) <= new Date().toISOString().slice(0, 10),
+      ).length
+    : 0;
+  const entries = nav.map(({ to, title, icon: Icon }) => (
+    <NavLink
+      key={to}
+      to={to}
+      onClick={() => setOpen(false)}
+      className={({ isActive }) =>
+        `nav-item ${isActive || (title === section && !admin) ? "active" : ""}`
+      }
+    >
+      <Icon size={20} />
+      <span>{title}</span>
+      {title === "Review" && due > 0 && (
+        <span className="nav-count">{due}</span>
+      )}
+    </NavLink>
+  ));
+  return (
+    <div className="workspace">
+      <aside className={`sidebar ${open ? "sidebar-open" : ""}`}>
+        <Brand />
+        <div className="stack">
+          <div className="eyebrow">
+            {admin ? "Content Studio" : "Learning workspace"}
+          </div>
+          <nav aria-label="Primary navigation">{entries}</nav>
+        </div>
+        <div className="sidebar-foot">
+          <div>
+            <strong>{admin ? "Faculty Workspace" : "Fall Term 2026"}</strong>
+            <small>{admin ? "Fall Term 2026" : "Machine Learning Track"}</small>
+          </div>
+          {state.user && !isSupabaseConfigured && (
+            <Link
+              className="nav-item"
+              to={admin ? "/dashboard" : "/admin/topics"}
+              onClick={() => {
+                setOpen(false);
+                update((s) => ({
+                  ...s,
+                  user: demoUsers[admin ? "student" : "admin"],
+                }));
+              }}
+            >
+              {admin ? <BookOpen size={18} /> : <Settings size={18} />}{" "}
+              {admin ? "Student demo" : "Faculty demo"}
+            </Link>
+          )}
+          {isSupabaseConfigured && state.user?.role === "admin" && (
+            <Link
+              to={admin ? "/library" : "/admin/topics"}
+              className="nav-item"
+              onClick={() => setOpen(false)}
+            >
+              {admin ? <BookOpen size={18} /> : <Settings size={18} />}
+              {admin ? "Learning library" : "Content Studio"}
+            </Link>
+          )}
+        </div>
+      </aside>
+      {open && (
+        <button
+          className="scrim"
+          aria-label="Close navigation"
+          onClick={() => setOpen(false)}
+        />
+      )}
+      <div className="workspace-body">
+        <header className="topbar">
+          <button
+            className="mobile-menu icon-button"
+            onClick={() => setOpen(!open)}
+            aria-label="Toggle navigation"
+            aria-expanded={open}
+          >
+            {open ? <X /> : <Menu />}
+          </button>
+          <span>
+            {admin ? "Content Studio" : section}{" "}
+            <span className="breadcrumb-separator">/</span>{" "}
+            {admin
+              ? section
+              : location.pathname.includes("/topics/")
+                ? "Topic workspace"
+                : location.pathname.includes("/courses/")
+                  ? "Course syllabus"
+                  : ""}
+          </span>
+          <ThemeToggle />
+          <Account />
+        </header>
+        <main id="main" className="workspace-main">
+          <Outlet />
+        </main>
+        {!admin && (
+          <nav className="bottom-nav" aria-label="Mobile primary navigation">
+            {entries}
+          </nav>
+        )}
+      </div>
+    </div>
+  );
+}
+export function StudentShell() {
+  return <Workspace />;
+}
+export function AdminShell() {
+  const { state, liveAuth } = useMock();
+  const location = useLocation();
+  if (isSupabaseConfigured && liveAuth.loading)
+    return (
+      <main id="main" className="public-main">
+        <Card className="empty">
+          <p role="status">Checking faculty access…</p>
+        </Card>
+      </main>
+    );
+  if (state.user?.role !== "admin")
+    return (
+      <main id="main" className="public-main">
+        <Card className="empty">
+          <h1>Faculty access required</h1>
+          <p>
+            {isSupabaseConfigured
+              ? "An administrator-assigned faculty role is required."
+              : "Sign in to the mock faculty workspace to manage course content."}
+          </p>
+          <div className="row wrap">
+            <LinkButton
+              to={`/auth/sign-in?${isSupabaseConfigured ? "" : "role=admin&"}next=${encodeURIComponent(location.pathname + location.search)}`}
+            >
+              Sign in as faculty
+            </LinkButton>
+            <LinkButton to="/library" variant="secondary">
+              Back to library
+            </LinkButton>
+          </div>
+        </Card>
+      </main>
+    );
+  return <Workspace admin />;
+}
+export function FocusShell() {
+  const { pathname } = useLocation();
+  const id =
+    pathname.split("/")[pathname.startsWith("/learn/") ? 3 : 2] ||
+    "naive-bayes";
+  return (
+    <>
+      <header className="public-header focus-header">
+        <Link className="row" to={`/topics/${id}`}>
+          <ArrowLeft size={18} /> Back to topic
+        </Link>
+        <strong>
+          {pathname.includes("/debug")
+            ? "Debugging lab"
+            : pathname.includes("/case") || pathname.includes("/industry")
+              ? "Industry case study"
+              : "MCQ assessment"}
+        </strong>
+        <div className="row">
+          <ThemeToggle />
+          <Account />
+        </div>
+      </header>
+      <main className="focus-main" id="main">
+        <Outlet />
+      </main>
+    </>
+  );
+}
+export function AuthShell() {
+  return (
+    <div className="auth-layout">
+      <header className="public-header">
+        <Brand />
+        <div className="row">
+          <ThemeToggle />
+          <Link to="/library">Back to library</Link>
+        </div>
+      </header>
+      <main className="auth-main" id="main">
+        <Outlet />
+      </main>
+    </div>
+  );
+}

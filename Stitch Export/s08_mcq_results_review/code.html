@@ -1,0 +1,528 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Results &amp; review — Naive Bayes MCQ — Academic Workspace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#F7F4EE',
+        'on-canvas': '#1F1A17',
+        'surface': '#FFFFFF',
+        'on-surface': '#1F1A17',
+        'surface-secondary': '#EDE7DC',
+        'on-surface-secondary': '#1F1A17',
+        'primary': '#1F1A17',
+        'on-primary': '#FFFFFF',
+        'secondary-text': '#626A78',
+        'muted-ink': '#4A515E',
+        'accent': '#A85A32',
+        'on-accent': '#FFFFFF',
+        'border': '#DDD5C7',
+        'success': '#2E6F40',
+        'success-container': '#E2F1E6',
+        'on-success-container': '#2E6F40',
+        'pending': '#8B4D0A',
+        'pending-container': '#FDF1DF',
+        'on-pending-container': '#8B4D0A',
+        'error': '#B91C1C',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#B91C1C',
+      },
+      borderRadius: {
+        'control': '10px',
+        'card': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Source Serif 4"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Focus Shell Header (64px, No Sidebar) -->
+    <header class="h-16 border-b border-border bg-canvas px-lg md:px-2xl">
+      <div class="max-w-[1200px] h-full mx-auto flex items-center justify-between gap-lg">
+        <div class="flex items-center gap-lg min-w-0">
+          <a href="#/learn/machine-learning/naive-bayes" class="inline-flex items-center gap-xs min-h-[44px] px-sm rounded-control font-label text-label-md text-on-surface hover:bg-surface-secondary transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent shrink-0">
+            <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-md">Back to topic</span>
+          </a>
+
+          <span class="hidden sm:inline-block h-5 w-px bg-border" aria-hidden="true"></span>
+
+          <span class="hidden md:inline font-title text-title-sm text-on-surface truncate" data-design-text-token="title-sm">
+            Naive Bayes — Attempt #2 Results
+          </span>
+        </div>
+
+        <div class="flex items-center gap-md shrink-0">
+          <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-secondary text-on-surface-secondary font-label text-label-sm tabular-nums">
+            <i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">11 / 15 correct</span>
+          </span>
+
+          <a href="#/learn/machine-learning/naive-bayes" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center min-h-[44px] px-lg py-xs rounded-control bg-surface text-on-surface border border-border font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <span data-design-text-token="label-md">Return to topic</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Centered Results Content -->
+    <main class="flex-1 px-lg md:px-2xl py-2xl">
+      <div class="max-w-[960px] mx-auto flex flex-col gap-2xl">
+
+        <!-- Score Summary Hero Card -->
+        <section aria-labelledby="results-heading">
+          <article class="bg-surface border border-border rounded-card p-xl flex flex-col gap-xl">
+            <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-xl">
+              <div class="flex flex-col gap-sm max-w-[580px]">
+                <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">
+                  Test Attempt #2 · Pinned to <span class="font-code text-code-sm text-on-surface">v2.1</span> · Submitted Dec 18, 2026
+                </span>
+
+                <h1 id="results-heading" class="font-display text-display-lg-mobile lg:text-display-lg text-on-canvas tabular-nums" data-design-text-token="display-lg">
+                  11 / 15 correct
+                </h1>
+
+                <p class="font-body text-body-md text-secondary-text text-pretty" data-design-text-token="body-md">
+                  11 correct, 3 incorrect, and 1 unanswered (included in the 15-question denominator). Prior Attempt #1 used version <span class="font-code text-code-sm text-on-surface">v2.0</span> and is not directly comparable.
+                </p>
+              </div>
+
+              <!-- Next Actions -->
+              <div class="flex flex-col sm:flex-row lg:flex-col gap-sm shrink-0">
+                <a href="#/learn/machine-learning/naive-bayes/quiz/new?mode=practice&amp;filter=missed" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-control bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4" aria-hidden="true"></i>
+                  <span data-design-text-token="label-md">Retry missed &amp; unanswered (4)</span>
+                </a>
+
+                <button id="add-to-review-btn" type="button" class="inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-control bg-surface text-on-surface border border-border font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                  <i data-lucide="bookmark-plus" class="w-4 h-4" aria-hidden="true"></i>
+                  <span id="add-to-review-label" data-design-text-token="label-md">Add 4 items to Review</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Confidence Mismatch Flag Banner -->
+            <div class="p-lg rounded-control bg-pending-container border border-border flex items-start gap-md">
+              <i data-lucide="alert-triangle" class="w-5 h-5 text-on-pending-container shrink-0 mt-xs" aria-hidden="true"></i>
+              <div class="flex flex-col gap-xs">
+                <span class="font-title text-title-sm text-on-pending-container" data-design-text-token="title-sm">
+                  2 confidence mismatches flagged
+                </span>
+                <p class="font-body text-body-md text-on-pending-container text-pretty" data-design-text-token="body-md">
+                  You marked High confidence on Questions 10 and 12, which were answered incorrectly. Review the Laplace smoothing and log-probability explanations below before retrying.
+                </p>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Concept-Wise Results (Labeled Bars + Sample Sizes) -->
+        <section aria-labelledby="concepts-heading" class="flex flex-col gap-lg">
+          <div class="flex flex-wrap items-center justify-between gap-md">
+            <h2 id="concepts-heading" class="font-headline text-headline-md text-on-canvas" data-design-text-token="headline-md">
+              Concept-wise breakdown
+            </h2>
+            <span class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">
+              Counts reflect v2.1 sample sizes, not course mastery
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-lg">
+            <!-- Concept 1 -->
+            <article class="bg-surface border border-border rounded-card p-xl flex flex-col gap-md">
+              <div class="flex items-start justify-between gap-sm">
+                <h3 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">
+                  Conditional Independence
+                </h3>
+                <span class="font-label text-label-sm text-on-success-container bg-success-container px-md py-xs rounded-full tabular-nums shrink-0" data-design-text-token="label-sm">
+                  5 / 5
+                </span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-surface-secondary overflow-hidden" role="progressbar" aria-valuenow="5" aria-valuemin="0" aria-valuemax="5" aria-label="Conditional Independence: 5 of 5 correct">
+                <div class="h-full w-full rounded-full bg-on-success-container"></div>
+              </div>
+              <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">
+                Sample size: n = 5 questions
+              </span>
+            </article>
+
+            <!-- Concept 2 -->
+            <article class="bg-surface border border-border rounded-card p-xl flex flex-col gap-md">
+              <div class="flex items-start justify-between gap-sm">
+                <h3 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">
+                  Bayes&#39; Theorem &amp; Priors
+                </h3>
+                <span class="font-label text-label-sm text-on-success-container bg-success-container px-md py-xs rounded-full tabular-nums shrink-0" data-design-text-token="label-sm">
+                  4 / 5
+                </span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-surface-secondary overflow-hidden" role="progressbar" aria-valuenow="4" aria-valuemin="0" aria-valuemax="5" aria-label="Bayes&#39; Theorem and Priors: 4 of 5 correct">
+                <div class="h-full w-4/5 rounded-full bg-on-success-container"></div>
+              </div>
+              <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">
+                Sample size: n = 5 questions (1 unanswered)
+              </span>
+            </article>
+
+            <!-- Concept 3 -->
+            <article class="bg-surface border border-border rounded-card p-xl flex flex-col gap-md">
+              <div class="flex items-start justify-between gap-sm">
+                <h3 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">
+                  Laplace Smoothing &amp; Log-Sum
+                </h3>
+                <span class="font-label text-label-sm text-on-pending-container bg-pending-container px-md py-xs rounded-full tabular-nums shrink-0" data-design-text-token="label-sm">
+                  2 / 5
+                </span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-surface-secondary overflow-hidden" role="progressbar" aria-valuenow="2" aria-valuemin="0" aria-valuemax="5" aria-label="Laplace Smoothing and Log-Sum: 2 of 5 correct">
+                <div class="h-full w-2/5 rounded-full bg-on-pending-container"></div>
+              </div>
+              <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">
+                Sample size: n = 5 questions · 2 confidence mismatches
+              </span>
+            </article>
+          </div>
+        </section>
+
+        <!-- Question-by-Question Review with Filter -->
+        <section aria-labelledby="review-heading" class="flex flex-col gap-lg">
+          <div class="flex flex-wrap items-center justify-between gap-md">
+            <h2 id="review-heading" class="font-headline text-headline-md text-on-canvas" data-design-text-token="headline-md">
+              Question review
+            </h2>
+
+            <!-- Filter Incorrect / All -->
+            <div role="group" aria-label="Filter review questions" class="flex items-center gap-sm">
+              <button type="button" data-filter-btn="incorrect" aria-pressed="true" class="inline-flex items-center justify-center min-h-[44px] px-lg py-xs rounded-control bg-primary text-on-primary font-label text-label-sm transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                <span data-design-text-token="label-sm">Incorrect &amp; unanswered (4)</span>
+              </button>
+              <button type="button" data-filter-btn="all" aria-pressed="false" class="inline-flex items-center justify-center min-h-[44px] px-lg py-xs rounded-control bg-surface text-on-surface border border-border font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                <span data-design-text-token="label-sm">All questions (6 shown)</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="review-items-list" class="flex flex-col gap-lg">
+
+            <!-- Item 1: Q10 (Incorrect + Confidence Mismatch) -->
+            <article data-status="incorrect" class="bg-surface border border-border rounded-card p-xl flex flex-col gap-lg">
+              <div class="flex flex-wrap items-center justify-between gap-sm pb-md border-b border-border">
+                <div class="flex flex-wrap items-center gap-sm">
+                  <span class="font-code text-code-sm text-secondary-text tabular-nums" data-design-text-token="code-sm">Q10</span>
+                  <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Laplace Smoothing &amp; Log-Sum</span>
+                  <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-error-container text-on-error-container font-label text-label-sm">
+                    <i data-lucide="x-circle" class="w-4 h-4" aria-hidden="true"></i>
+                    <span data-design-text-token="label-sm">Incorrect</span>
+                  </span>
+                  <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-pending-container text-on-pending-container font-label text-label-sm">
+                    <i data-lucide="alert-triangle" class="w-4 h-4" aria-hidden="true"></i>
+                    <span data-design-text-token="label-sm">High confidence mismatch</span>
+                  </span>
+                </div>
+              </div>
+
+              <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                In a multinomial Naive Bayes spam filter using Laplace smoothing (<span class="font-code text-code-sm">alpha = 1.0</span>), what happens if an incoming email contains a token <span class="font-code text-code-sm">unseen_token</span> that never appeared in the training corpus for class <span class="font-code text-code-sm">spam</span>?
+              </p>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+                <div class="p-md rounded-control bg-error-container/50 border border-border flex flex-col gap-xs">
+                  <span class="font-label text-label-sm text-on-error-container font-medium" data-design-text-token="label-sm">Your answer</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                    A. The posterior probability for <span class="font-code text-code-sm">spam</span> drops to zero, overriding all other words.
+                  </span>
+                </div>
+                <div class="p-md rounded-control bg-success-container/60 border border-border flex flex-col gap-xs">
+                  <span class="font-label text-label-sm text-on-success-container font-medium" data-design-text-token="label-sm">Correct answer</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                    B. The numerator becomes <span class="font-code text-code-sm">alpha</span> (1.0), yielding a small non-zero probability scaled by <span class="font-code text-code-sm">total + alpha * V</span>.
+                  </span>
+                </div>
+              </div>
+
+              <div class="p-lg rounded-control bg-canvas border border-border flex flex-col gap-sm">
+                <span class="font-label text-label-sm text-on-surface font-medium" data-design-text-token="label-sm">Explanation</span>
+                <p class="font-body text-body-md text-secondary-text text-pretty" data-design-text-token="body-md">
+                  Zero-frequency collapse only occurs without smoothing. Adding <span class="font-code text-code-sm">alpha = 1.0</span> to every numerator and <span class="font-code text-code-sm">alpha * vocab_size</span> to the denominator guarantees strictly positive probabilities for unseen tokens.
+                </p>
+                <a href="#/learn/machine-learning/naive-bayes?t=14m20s" class="inline-flex items-center gap-xs min-h-[44px] self-start font-label text-label-sm text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-control">
+                  <i data-lucide="play-circle" class="w-4 h-4" aria-hidden="true"></i>
+                  <span data-design-text-token="label-sm">Jump to lecture 14:20 — Zero-frequency problem &amp; Laplace smoothing</span>
+                </a>
+              </div>
+            </article>
+
+            <!-- Item 2: Q12 (Incorrect + Confidence Mismatch) -->
+            <article data-status="incorrect" class="bg-surface border border-border rounded-card p-xl flex flex-col gap-lg">
+              <div class="flex flex-wrap items-center justify-between gap-sm pb-md border-b border-border">
+                <div class="flex flex-wrap items-center gap-sm">
+                  <span class="font-code text-code-sm text-secondary-text tabular-nums" data-design-text-token="code-sm">Q12</span>
+                  <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Laplace Smoothing &amp; Log-Sum</span>
+                  <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-error-container text-on-error-container font-label text-label-sm">
+                    <i data-lucide="x-circle" class="w-4 h-4" aria-hidden="true"></i>
+                    <span data-design-text-token="label-sm">Incorrect</span>
+                  </span>
+                  <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-pending-container text-on-pending-container font-label text-label-sm">
+                    <i data-lucide="alert-triangle" class="w-4 h-4" aria-hidden="true"></i>
+                    <span data-design-text-token="label-sm">High confidence mismatch</span>
+                  </span>
+                </div>
+              </div>
+
+              <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                Why do production Naive Bayes implementations sum log-probabilities instead of multiplying raw conditional probabilities?
+              </p>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+                <div class="p-md rounded-control bg-error-container/50 border border-border flex flex-col gap-xs">
+                  <span class="font-label text-label-sm text-on-error-container font-medium" data-design-text-token="label-sm">Your answer</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                    C. Log-probabilities normalize the posterior to sum to 1.0 automatically.
+                  </span>
+                </div>
+                <div class="p-md rounded-control bg-success-container/60 border border-border flex flex-col gap-xs">
+                  <span class="font-label text-label-sm text-on-success-container font-medium" data-design-text-token="label-sm">Correct answer</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                    A. Multiplying many small probabilities underflows 64-bit floating-point precision to 0.0.
+                  </span>
+                </div>
+              </div>
+
+              <div class="p-lg rounded-control bg-canvas border border-border flex flex-col gap-sm">
+                <span class="font-label text-label-sm text-on-surface font-medium" data-design-text-token="label-sm">Explanation</span>
+                <p class="font-body text-body-md text-secondary-text text-pretty" data-design-text-token="body-md">
+                  In long documents, multiplying hundreds of probabilities below <span class="font-code text-code-sm">1e-4</span> underflows IEEE-754 floats. Taking logs turns products into sums while preserving argmax ordering.
+                </p>
+                <a href="#/learn/machine-learning/naive-bayes?t=19:05" class="inline-flex items-center gap-xs min-h-[44px] self-start font-label text-label-sm text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-control">
+                  <i data-lucide="play-circle" class="w-4 h-4" aria-hidden="true"></i>
+                  <span data-design-text-token="label-sm">Jump to lecture 19:05 — Numerical stability in log-space</span>
+                </a>
+              </div>
+            </article>
+
+            <!-- Item 3: Q14 (Incorrect) -->
+            <article data-status="incorrect" class="bg-surface border border-border rounded-card p-xl flex flex-col gap-lg">
+              <div class="flex flex-wrap items-center justify-between gap-sm pb-md border-b border-border">
+                <div class="flex flex-wrap items-center gap-sm">
+                  <span class="font-code text-code-sm text-secondary-text tabular-nums" data-design-text-token="code-sm">Q14</span>
+                  <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Laplace Smoothing &amp; Log-Sum</span>
+                  <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-error-container text-on-error-container font-label text-label-sm">
+                    <i data-lucide="x-circle" class="w-4 h-4" aria-hidden="true"></i>
+                    <span data-design-text-token="label-sm">Incorrect</span>
+                  </span>
+                </div>
+              </div>
+
+              <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                How does increasing the smoothing parameter <span class="font-code text-code-sm">alpha</span> from 1.0 to 10.0 affect the model&#39;s variance?
+              </p>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+                <div class="p-md rounded-control bg-error-container/50 border border-border flex flex-col gap-xs">
+                  <span class="font-label text-label-sm text-on-error-container font-medium" data-design-text-token="label-sm">Your answer</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                    B. It increases variance by fitting rare training tokens more aggressively.
+                  </span>
+                </div>
+                <div class="p-md rounded-control bg-success-container/60 border border-border flex flex-col gap-xs">
+                  <span class="font-label text-label-sm text-on-success-container font-medium" data-design-text-token="label-sm">Correct answer</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                    D. It reduces variance and pulls word likelihoods closer to a uniform distribution.
+                  </span>
+                </div>
+              </div>
+
+              <div class="p-lg rounded-control bg-canvas border border-border flex flex-col gap-sm">
+                <span class="font-label text-label-sm text-on-surface font-medium" data-design-text-token="label-sm">Explanation</span>
+                <p class="font-body text-body-md text-secondary-text text-pretty" data-design-text-token="body-md">
+                  Larger <span class="font-code text-code-sm">alpha</span> acts as stronger regularization toward uniform priors, lowering variance at the cost of higher bias.
+                </p>
+                <a href="#/learn/machine-learning/naive-bayes?t=22:10" class="inline-flex items-center gap-xs min-h-[44px] self-start font-label text-label-sm text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-control">
+                  <i data-lucide="play-circle" class="w-4 h-4" aria-hidden="true"></i>
+                  <span data-design-text-token="label-sm">Jump to lecture 22:10 — Bias-variance effect of alpha</span>
+                </a>
+              </div>
+            </article>
+
+            <!-- Item 4: Q15 (Unanswered) -->
+            <article data-status="unanswered" class="bg-surface border border-border rounded-card p-xl flex flex-col gap-lg">
+              <div class="flex flex-wrap items-center justify-between gap-sm pb-md border-b border-border">
+                <div class="flex flex-wrap items-center gap-sm">
+                  <span class="font-code text-code-sm text-secondary-text tabular-nums" data-design-text-token="code-sm">Q15</span>
+                  <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Bayes&#39; Theorem &amp; Priors</span>
+                  <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-pending-container text-on-pending-container font-label text-label-sm">
+                    <i data-lucide="minus-circle" class="w-4 h-4" aria-hidden="true"></i>
+                    <span data-design-text-token="label-sm">Unanswered</span>
+                  </span>
+                </div>
+              </div>
+
+              <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                When class <span class="font-code text-code-sm">ham</span> makes up 90% of training emails, what role does <span class="font-code text-code-sm">log(P(ham))</span> play in classification?
+              </p>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+                <div class="p-md rounded-control bg-canvas border border-border flex flex-col gap-xs">
+                  <span class="font-label text-label-sm text-secondary-text font-medium" data-design-text-token="label-sm">Your answer</span>
+                  <span class="font-body text-body-md text-secondary-text" data-design-text-token="body-md">
+                    No option selected before submission.
+                  </span>
+                </div>
+                <div class="p-md rounded-control bg-success-container/60 border border-border flex flex-col gap-xs">
+                  <span class="font-label text-label-sm text-on-success-container font-medium" data-design-text-token="label-sm">Correct answer</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                    B. It shifts the decision threshold in favor of <span class="font-code text-code-sm">ham</span> unless word evidence strongly favors <span class="font-code text-code-sm">spam</span>.
+                  </span>
+                </div>
+              </div>
+
+              <div class="p-lg rounded-control bg-canvas border border-border flex flex-col gap-sm">
+                <span class="font-label text-label-sm text-on-surface font-medium" data-design-text-token="label-sm">Explanation</span>
+                <p class="font-body text-body-md text-secondary-text text-pretty" data-design-text-token="body-md">
+                  The log-prior <span class="font-code text-code-sm">log(P(c))</span> is added once per class to the sum of token log-likelihoods, encoding base-rate prevalence.
+                </p>
+                <a href="#/learn/machine-learning/naive-bayes?t=08:45" class="inline-flex items-center gap-xs min-h-[44px] self-start font-label text-label-sm text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-control">
+                  <i data-lucide="play-circle" class="w-4 h-4" aria-hidden="true"></i>
+                  <span data-design-text-token="label-sm">Jump to lecture 08:45 — Class priors and base rates</span>
+                </a>
+              </div>
+            </article>
+
+            <!-- Item 5: Q1 (Correct, hidden in default Incorrect filter) -->
+            <article data-status="correct" class="bg-surface border border-border rounded-card p-xl flex flex-col gap-lg" hidden>
+              <div class="flex flex-wrap items-center justify-between gap-sm pb-md border-b border-border">
+                <div class="flex flex-wrap items-center gap-sm">
+                  <span class="font-code text-code-sm text-secondary-text tabular-nums" data-design-text-token="code-sm">Q01</span>
+                  <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Conditional Independence</span>
+                  <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                    <i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i>
+                    <span data-design-text-token="label-sm">Correct</span>
+                  </span>
+                </div>
+              </div>
+
+              <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                What does the &#34;naive&#34; assumption in Naive Bayes state about feature tokens <span class="font-code text-code-sm">x_1, ..., x_n</span>?
+              </p>
+
+              <div class="p-md rounded-control bg-success-container/60 border border-border flex flex-col gap-xs">
+                <span class="font-label text-label-sm text-on-success-container font-medium" data-design-text-token="label-sm">Your answer (Correct)</span>
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                  A. Features are conditionally independent of each other given the class label <span class="font-code text-code-sm">y</span>.
+                </span>
+              </div>
+            </article>
+
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const filterButtons = Array.from(document.querySelectorAll('[data-filter-btn]'));
+      const reviewItems = Array.from(document.querySelectorAll('#review-items-list > article'));
+      const addReviewBtn = document.getElementById('add-to-review-btn');
+      const addReviewLabel = document.getElementById('add-to-review-label');
+
+      filterButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const mode = btn.getAttribute('data-filter-btn');
+
+          filterButtons.forEach(function (b) {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', String(active));
+            b.classList.toggle('bg-primary', active);
+            b.classList.toggle('text-on-primary', active);
+            b.classList.toggle('bg-surface', !active);
+            b.classList.toggle('text-on-surface', !active);
+            b.classList.toggle('border', !active);
+            b.classList.toggle('border-border', !active);
+          });
+
+          reviewItems.forEach(function (item) {
+            const status = item.getAttribute('data-status');
+            item.hidden = mode === 'incorrect' && status === 'correct';
+          });
+        });
+      });
+
+      if (addReviewBtn && addReviewLabel) {
+        addReviewBtn.addEventListener('click', function () {
+          addReviewBtn.disabled = true;
+          addReviewLabel.textContent = 'Added 4 items to Review';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

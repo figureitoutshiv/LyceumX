@@ -1,0 +1,433 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Question 10 of 15 — Naive Bayes MCQ (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#F7F4EE',
+        'on-canvas': '#1F1A17',
+        'surface': '#FFFFFF',
+        'on-surface': '#1F1A17',
+        'surface-secondary': '#EDE7DC',
+        'on-surface-secondary': '#1F1A17',
+        'primary': '#1F1A17',
+        'on-primary': '#FFFFFF',
+        'secondary-text': '#626A78',
+        'muted-ink': '#4A515E',
+        'accent': '#A85A32',
+        'on-accent': '#FFFFFF',
+        'border': '#DDD5C7',
+        'success': '#2E6F40',
+        'success-container': '#E2F1E6',
+        'on-success-container': '#2E6F40',
+        'pending': '#8B4D0A',
+        'pending-container': '#FDF1DF',
+        'on-pending-container': '#8B4D0A',
+        'error': '#B91C1C',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#B91C1C',
+      },
+      borderRadius: {
+        'control': '10px',
+        'card': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Source Serif 4"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+
+  <div class="min-h-[884px] flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Compact 64px Focus Shell Top Bar -->
+    <header class="h-16 border-b border-border bg-canvas px-lg">
+      <div class="h-full flex items-center justify-between gap-sm">
+        <a href="#/learn/machine-learning/naive-bayes/quiz" class="inline-flex items-center gap-xs min-h-[44px] px-xs rounded-control font-label text-label-md text-on-surface hover:bg-surface-secondary transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent shrink-0">
+          <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Topic</span>
+        </a>
+
+        <div class="flex items-center gap-xs shrink-0">
+          <span id="mobile-save-status-pill" role="status" aria-live="polite" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+            <i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i>
+            <span id="mobile-save-status-text" data-design-text-token="label-sm">Saved</span>
+          </span>
+
+          <button id="mobile-nav-open-btn" type="button" aria-expanded="false" aria-controls="mobile-nav-sheet" class="inline-flex items-center gap-xs min-h-[44px] px-md py-xs rounded-control bg-surface text-on-surface border border-border font-label text-label-sm tabular-nums transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <i data-lucide="layout-grid" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">10 / 15</span>
+          </button>
+
+          <a href="#/learn/machine-learning/naive-bayes/quiz" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center min-h-[44px] px-md py-xs rounded-control bg-surface text-on-surface border border-border font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <span data-design-text-token="label-sm">Exit</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Single Question Column (16px gutters) -->
+    <main class="flex-1 px-lg py-xl flex flex-col gap-lg min-w-0">
+
+      <!-- Question Card -->
+      <article class="bg-surface border border-border rounded-card p-lg flex flex-col gap-lg min-w-0">
+
+        <!-- Question Meta & Flag -->
+        <div class="flex items-center justify-between gap-sm pb-md border-b border-border flex-wrap">
+          <div class="flex flex-col gap-xs">
+            <span class="font-label text-label-md text-on-surface font-medium tabular-nums" data-design-text-token="label-md">
+              Question 10 of 15
+            </span>
+            <span class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">
+              Test mode · <span id="mobile-header-progress-count">9</span> / 15 answered
+            </span>
+          </div>
+
+          <button id="mobile-flag-question-btn" type="button" aria-pressed="false" class="inline-flex items-center gap-xs min-h-[44px] px-md py-xs rounded-control bg-canvas text-on-surface border border-border font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <i data-lucide="flag" class="w-4 h-4" aria-hidden="true"></i>
+            <span id="mobile-flag-label" data-design-text-token="label-sm">Flag</span>
+          </button>
+        </div>
+
+        <!-- Question Stem & Horizontal-Scrollable Code Block -->
+        <div class="flex flex-col gap-md min-w-0">
+          <h1 class="font-headline text-headline-md text-on-surface text-pretty" data-design-text-token="headline-md">
+            In a multinomial Naive Bayes spam filter using Laplace smoothing, what happens if an incoming email contains a token <span class="font-code text-code-sm">unseen_token</span> that never appeared in the training corpus for class <span class="font-code text-code-sm">spam</span>?
+          </h1>
+
+          <div class="w-full max-w-full bg-surface-secondary border border-border rounded-control p-md overflow-x-auto">
+            <pre class="font-code text-code-sm text-on-surface-secondary"><code>def word_log_prob(count_in_class, total_tokens_in_class, vocab_size, alpha=1.0):
+    numerator = count_in_class + alpha
+    denominator = total_tokens_in_class + alpha * vocab_size
+    return math.log(numerator / denominator)</code></pre>
+          </div>
+        </div>
+
+        <!-- Four Large Radio Options A-D -->
+        <fieldset class="flex flex-col gap-sm">
+          <legend class="sr-only">Select one answer for Question 10</legend>
+
+          <div role="radiogroup" aria-label="Answer choices" class="flex flex-col gap-sm">
+            <!-- Option A -->
+            <label data-option-card="A" class="cursor-pointer flex items-center gap-md min-h-[44px] p-md rounded-control bg-canvas/50 border border-border transition-colors duration-state-change ease-state-change hover:bg-surface-secondary/50 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
+              <input type="radio" name="mobile-question-10-answer" value="A" class="w-5 h-5 text-accent border-border focus:ring-accent shrink-0">
+              <span class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                <strong class="font-label text-label-md font-medium">A.</strong> The posterior probability for <span class="font-code text-code-sm">spam</span> drops to zero, overriding all other words in the email.
+              </span>
+            </label>
+
+            <!-- Option B -->
+            <label data-option-card="B" class="cursor-pointer flex items-center gap-md min-h-[44px] p-md rounded-control bg-canvas/50 border border-border transition-colors duration-state-change ease-state-change hover:bg-surface-secondary/50 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
+              <input type="radio" name="mobile-question-10-answer" value="B" class="w-5 h-5 text-accent border-border focus:ring-accent shrink-0">
+              <span class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                <strong class="font-label text-label-md font-medium">B.</strong> The numerator becomes <span class="font-code text-code-sm">alpha</span> (1.0), yielding a small non-zero probability scaled by <span class="font-code text-code-sm">total_tokens_in_class + alpha * vocab_size</span>.
+              </span>
+            </label>
+
+            <!-- Option C -->
+            <label data-option-card="C" class="cursor-pointer flex items-center gap-md min-h-[44px] p-md rounded-control bg-canvas/50 border border-border transition-colors duration-state-change ease-state-change hover:bg-surface-secondary/50 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
+              <input type="radio" name="mobile-question-10-answer" value="C" class="w-5 h-5 text-accent border-border focus:ring-accent shrink-0">
+              <span class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                <strong class="font-label text-label-md font-medium">C.</strong> <span class="font-code text-code-sm">math.log</span> raises a domain error because <span class="font-code text-code-sm">count_in_class</span> is zero.
+              </span>
+            </label>
+
+            <!-- Option D -->
+            <label data-option-card="D" class="cursor-pointer flex items-center gap-md min-h-[44px] p-md rounded-control bg-canvas/50 border border-border transition-colors duration-state-change ease-state-change hover:bg-surface-secondary/50 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
+              <input type="radio" name="mobile-question-10-answer" value="D" class="w-5 h-5 text-accent border-border focus:ring-accent shrink-0">
+              <span class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                <strong class="font-label text-label-md font-medium">D.</strong> The token is assigned a probability of <span class="font-code text-code-sm">1.0</span> so it has no effect on the log-sum.
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Optional Confidence Selector -->
+        <div class="pt-md border-t border-border flex flex-col gap-sm">
+          <span class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">
+            Confidence (optional, for review):
+          </span>
+          <div role="radiogroup" aria-label="Confidence level" class="grid grid-cols-3 gap-sm">
+            <label class="cursor-pointer inline-flex items-center justify-center gap-xs min-h-[44px] px-sm py-xs rounded-control border border-border bg-canvas/50 font-label text-label-sm text-on-surface hover:bg-surface-secondary">
+              <input type="radio" name="mobile-confidence" value="low" class="w-4 h-4 text-accent border-border focus:ring-accent">
+              <span data-design-text-token="label-sm">Low</span>
+            </label>
+            <label class="cursor-pointer inline-flex items-center justify-center gap-xs min-h-[44px] px-sm py-xs rounded-control border border-border bg-canvas/50 font-label text-label-sm text-on-surface hover:bg-surface-secondary">
+              <input type="radio" name="mobile-confidence" value="medium" class="w-4 h-4 text-accent border-border focus:ring-accent">
+              <span data-design-text-token="label-sm">Medium</span>
+            </label>
+            <label class="cursor-pointer inline-flex items-center justify-center gap-xs min-h-[44px] px-sm py-xs rounded-control border border-border bg-canvas/50 font-label text-label-sm text-on-surface hover:bg-surface-secondary">
+              <input type="radio" name="mobile-confidence" value="high" class="w-4 h-4 text-accent border-border focus:ring-accent">
+              <span data-design-text-token="label-sm">High</span>
+            </label>
+          </div>
+        </div>
+
+      </article>
+
+      <!-- Unanswered Confirmation Prompt (hidden by default) -->
+      <div id="mobile-submit-confirm-box" class="bg-pending-container border border-border rounded-card p-lg flex flex-col gap-md" hidden>
+        <p id="mobile-unanswered-warning-text" class="font-label text-label-sm text-on-pending-container" data-design-text-token="label-sm">
+          6 questions are still unanswered. Submit Test attempt #2 anyway?
+        </p>
+        <div class="flex flex-col gap-sm">
+          <button id="mobile-confirm-submit-btn" type="button" class="w-full inline-flex items-center justify-center min-h-[44px] px-lg py-xs rounded-control bg-primary text-on-primary font-label text-label-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <span data-design-text-token="label-md">Confirm submit</span>
+          </button>
+          <button id="mobile-cancel-submit-btn" type="button" class="w-full inline-flex items-center justify-center min-h-[44px] px-lg py-xs rounded-control bg-surface text-on-surface border border-border font-label text-label-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <span data-design-text-token="label-md">Continue answering</span>
+          </button>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Non-Obstructing Sticky Bottom Action Bar -->
+    <div class="fixed bottom-0 inset-x-0 z-20 bg-surface-secondary border-t border-border px-lg py-sm">
+      <div class="flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-xs">
+          <button id="mobile-prev-question-btn" type="button" aria-label="Previous question" class="inline-flex items-center justify-center gap-xs min-h-[44px] px-md py-xs rounded-control bg-surface text-on-surface border border-border font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Prev</span>
+          </button>
+
+          <button id="mobile-next-question-btn" type="button" aria-label="Next question" class="inline-flex items-center justify-center gap-xs min-h-[44px] px-md py-xs rounded-control bg-surface text-on-surface border border-border font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <span data-design-text-token="label-sm">Next</span>
+            <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <button id="mobile-submit-attempt-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center min-h-[44px] px-xl py-xs rounded-control bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          <span data-design-text-token="label-md">Submit</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigator Bottom Sheet Backdrop & Panel (hidden by default) -->
+    <div id="mobile-nav-backdrop" class="fixed inset-0 z-30 bg-primary/40" hidden></div>
+    <aside id="mobile-nav-sheet" role="dialog" aria-modal="true" aria-label="Question navigator" class="fixed inset-x-0 bottom-0 z-40 bg-surface border-t border-border rounded-t-card p-lg flex flex-col gap-lg" hidden>
+      <div class="flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm">
+          <h2 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">
+            Question navigator
+          </h2>
+          <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">
+            <span id="mobile-nav-answered-count">9</span> / 15
+          </span>
+        </div>
+
+        <button id="mobile-nav-close-btn" type="button" aria-label="Close question navigator" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-control bg-canvas text-on-surface border border-border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-5 gap-sm">
+        <button type="button" class="min-h-[44px] rounded-control bg-success-container text-on-success-container font-label text-label-sm tabular-nums">1</button>
+        <button type="button" class="min-h-[44px] rounded-control bg-success-container text-on-success-container font-label text-label-sm tabular-nums">2</button>
+        <button type="button" class="min-h-[44px] rounded-control bg-success-container text-on-success-container font-label text-label-sm tabular-nums">3</button>
+        <button type="button" class="min-h-[44px] rounded-control bg-pending-container text-on-pending-container font-label text-label-sm tabular-nums" aria-label="Question 4, flagged">4</button>
+        <button type="button" class="min-h-[44px] rounded-control bg-success-container text-on-success-container font-label text-label-sm tabular-nums">5</button>
+        <button type="button" class="min-h-[44px] rounded-control bg-success-container text-on-success-container font-label text-label-sm tabular-nums">6</button>
+        <button type="button" class="min-h-[44px] rounded-control bg-success-container text-on-success-container font-label text-label-sm tabular-nums">7</button>
+        <button type="button" class="min-h-[44px] rounded-control bg-success-container text-on-success-container font-label text-label-sm tabular-nums">8</button>
+        <button type="button" class="min-h-[44px] rounded-control bg-success-container text-on-success-container font-label text-label-sm tabular-nums">9</button>
+        <button type="button" aria-current="step" class="min-h-[44px] rounded-control bg-primary text-on-primary font-label text-label-sm tabular-nums">10</button>
+        <button type="button" class="min-h-[44px] rounded-control bg-canvas text-on-surface border border-border font-label text-label-sm tabular-nums">11</button>
+        <button type="button" class="min-h-[44px] rounded-control bg-canvas text-on-surface border border-border font-label text-label-sm tabular-nums">12</button>
+        <button type="button" class="min-h-[44px] rounded-control bg-canvas text-on-surface border border-border font-label text-label-sm tabular-nums">13</button>
+        <button type="button" class="min-h-[44px] rounded-control bg-canvas text-on-surface border border-border font-label text-label-sm tabular-nums">14</button>
+        <button type="button" class="min-h-[44px] rounded-control bg-canvas text-on-surface border border-border font-label text-label-sm tabular-nums">15</button>
+      </div>
+
+      <div class="pt-md border-t border-border grid grid-cols-2 gap-sm font-label text-label-sm text-secondary-text">
+        <span class="flex items-center gap-xs">
+          <span class="w-3 h-3 rounded bg-success-container border border-on-success-container/30" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm">Answered</span>
+        </span>
+        <span class="flex items-center gap-xs">
+          <span class="w-3 h-3 rounded bg-primary" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm">Current</span>
+        </span>
+        <span class="flex items-center gap-xs">
+          <span class="w-3 h-3 rounded bg-pending-container border border-on-pending-container/30" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm">Flagged</span>
+        </span>
+        <span class="flex items-center gap-xs">
+          <span class="w-3 h-3 rounded bg-canvas border border-border" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm">Unanswered</span>
+        </span>
+      </div>
+    </aside>
+
+  </div>
+
+  <script>
+    (function () {
+      const navOpenBtn = document.getElementById('mobile-nav-open-btn');
+      const navCloseBtn = document.getElementById('mobile-nav-close-btn');
+      const navSheet = document.getElementById('mobile-nav-sheet');
+      const navBackdrop = document.getElementById('mobile-nav-backdrop');
+      const flagBtn = document.getElementById('mobile-flag-question-btn');
+      const flagLabel = document.getElementById('mobile-flag-label');
+      const optionRadios = Array.from(document.querySelectorAll('input[name="mobile-question-10-answer"]'));
+      const optionCards = Array.from(document.querySelectorAll('[data-option-card]'));
+      const saveStatusText = document.getElementById('mobile-save-status-text');
+      const headerProgress = document.getElementById('mobile-header-progress-count');
+      const navProgress = document.getElementById('mobile-nav-answered-count');
+      const submitBtn = document.getElementById('mobile-submit-attempt-btn');
+      const submitConfirmBox = document.getElementById('mobile-submit-confirm-box');
+      const cancelSubmitBtn = document.getElementById('mobile-cancel-submit-btn');
+      const confirmSubmitBtn = document.getElementById('mobile-confirm-submit-btn');
+      const unansweredWarning = document.getElementById('mobile-unanswered-warning-text');
+
+      let answeredCount = 9;
+      let q10Answered = false;
+      let submitted = false;
+
+      function setSheetOpen(open) {
+        if (navSheet) navSheet.hidden = !open;
+        if (navBackdrop) navBackdrop.hidden = !open;
+        if (navOpenBtn) navOpenBtn.setAttribute('aria-expanded', String(open));
+      }
+
+      if (navOpenBtn) navOpenBtn.addEventListener('click', function () { setSheetOpen(true); });
+      if (navCloseBtn) navCloseBtn.addEventListener('click', function () { setSheetOpen(false); });
+      if (navBackdrop) navBackdrop.addEventListener('click', function () { setSheetOpen(false); });
+
+      if (flagBtn && flagLabel) {
+        flagBtn.addEventListener('click', function () {
+          const flagged = flagBtn.getAttribute('aria-pressed') === 'true';
+          const next = !flagged;
+          flagBtn.setAttribute('aria-pressed', String(next));
+          flagLabel.textContent = next ? 'Flagged' : 'Flag';
+          flagBtn.classList.toggle('bg-pending-container', next);
+          flagBtn.classList.toggle('text-on-pending-container', next);
+          flagBtn.classList.toggle('bg-canvas', !next);
+          flagBtn.classList.toggle('text-on-surface', !next);
+        });
+      }
+
+      optionRadios.forEach(function (radio) {
+        radio.addEventListener('change', function () {
+          if (submitted) return;
+          optionCards.forEach(function (card) {
+            const isSelected = card.getAttribute('data-option-card') === radio.value;
+            card.classList.toggle('border-2', isSelected);
+            card.classList.toggle('border-accent', isSelected);
+            card.classList.toggle('bg-surface', isSelected);
+            card.classList.toggle('border', !isSelected);
+            card.classList.toggle('border-border', !isSelected);
+            card.classList.toggle('bg-canvas/50', !isSelected);
+          });
+
+          if (!q10Answered) {
+            q10Answered = true;
+            answeredCount += 1;
+            if (headerProgress) headerProgress.textContent = String(answeredCount);
+            if (navProgress) navProgress.textContent = String(answeredCount);
+          }
+
+          if (saveStatusText) {
+            saveStatusText.textContent = 'Saving...';
+            setTimeout(function () {
+              saveStatusText.textContent = 'Saved';
+            }, 350);
+          }
+        });
+      });
+
+      if (submitBtn && submitConfirmBox) {
+        submitBtn.addEventListener('click', function () {
+          if (submitted) return;
+          const remaining = 15 - answeredCount;
+          if (unansweredWarning) {
+            unansweredWarning.textContent = remaining > 0
+              ? remaining + ' questions are still unanswered. Submit Test attempt #2 anyway?'
+              : 'All 15 questions answered. Ready to submit Test attempt #2?';
+          }
+          submitConfirmBox.hidden = false;
+        });
+      }
+
+      if (cancelSubmitBtn && submitConfirmBox) {
+        cancelSubmitBtn.addEventListener('click', function () {
+          submitConfirmBox.hidden = true;
+        });
+      }
+
+      if (confirmSubmitBtn && submitConfirmBox && submitBtn) {
+        confirmSubmitBtn.addEventListener('click', function () {
+          if (submitted) return;
+          submitted = true;
+          submitConfirmBox.hidden = true;
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Submitted';
+          if (saveStatusText) saveStatusText.textContent = 'Submitted';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,553 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Longitudinal Learning Analytics — Coursework (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#F7F4EE',
+        'on-canvas': '#1F1A17',
+        'surface': '#FFFFFF',
+        'on-surface': '#1F1A17',
+        'surface-secondary': '#EDE7DC',
+        'on-surface-secondary': '#1F1A17',
+        'primary': '#1F1A17',
+        'on-primary': '#FFFFFF',
+        'secondary-text': '#626A78',
+        'muted-ink': '#4A515E',
+        'accent': '#A85A32',
+        'on-accent': '#FFFFFF',
+        'border': '#DDD5C7',
+        'success': '#2E6F40',
+        'success-container': '#E2F1E6',
+        'on-success-container': '#2E6F40',
+        'pending': '#8B4D0A',
+        'pending-container': '#FDF1DF',
+        'on-pending-container': '#8B4D0A',
+        'error': '#B91C1C',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#B91C1C',
+      },
+      borderRadius: {
+        'control': '10px',
+        'card': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Source Serif 4"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+
+  <div class="min-h-[884px] flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Mobile Top Header -->
+    <header class="border-b border-border bg-canvas px-lg py-md">
+      <div class="flex items-center justify-between gap-sm">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-xs min-h-[44px] min-w-0">
+          <a href="#overview" class="inline-flex items-center justify-center w-8 h-8 rounded-control bg-primary text-on-primary shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" aria-label="Coursework home">
+            <i data-lucide="book-marked" class="w-4 h-4" aria-hidden="true"></i>
+          </a>
+          <ol class="flex items-center gap-xs font-label text-label-sm flex-wrap">
+            <li>
+              <a href="#progress" class="text-secondary-text hover:text-on-surface" data-design-text-token="label-sm">Progress</a>
+            </li>
+            <li aria-hidden="true" class="text-secondary-text">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </li>
+            <li>
+              <span aria-current="page" class="text-on-surface font-medium" data-design-text-token="label-sm">Analytics</span>
+            </li>
+          </ol>
+        </nav>
+
+        <div class="flex items-center gap-sm shrink-0">
+          <button id="mobile-search-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search topics or courses" aria-expanded="false" aria-controls="mobile-search-panel" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-control bg-surface text-on-surface border border-border transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <i data-lucide="search" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+
+          <a href="#/settings" aria-label="Account settings: Elena Vance" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-control bg-surface border border-border text-on-surface hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-secondary text-on-surface-secondary font-label text-label-sm" aria-hidden="true">EV</span>
+          </a>
+        </div>
+      </div>
+
+      <div id="mobile-search-panel" class="pt-md" hidden>
+        <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="relative flex items-center w-full" onsubmit="return false;">
+          <i data-lucide="search" class="w-5 h-5 text-secondary-text absolute left-md pointer-events-none" aria-hidden="true"></i>
+          <input id="mobile-analytics-search" type="search" aria-label="Search topics or courses" placeholder="Search topics or courses..." class="w-full min-h-[44px] pl-3xl pr-lg py-sm rounded-control bg-surface text-on-surface border border-border font-body text-body-md placeholder:text-secondary-text focus:border-accent focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        </form>
+      </div>
+    </header>
+
+    <!-- Main Mobile Content (16px gutters) -->
+    <main class="flex-1 px-lg py-xl flex flex-col gap-xl">
+
+      <!-- Page Title & Methodology Note -->
+      <section aria-labelledby="analytics-title" class="flex flex-col gap-md">
+        <div class="flex flex-col gap-xs">
+          <div>
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-surface-secondary text-on-surface-secondary border border-border font-label text-label-sm">
+              <i data-lucide="calendar-clock" class="w-3.5 h-3.5" aria-hidden="true"></i>
+              <span>V2 Longitudinal View</span>
+            </span>
+          </div>
+          <h1 id="analytics-title" class="font-display text-display-lg-mobile text-on-canvas" data-design-text-token="display-lg-mobile">
+            Longitudinal learning analytics
+          </h1>
+          <p class="font-body text-body-md text-secondary-text">
+            Inspect delayed recall, debugging transfer, and version-comparable cohorts across your own recorded attempts. Speculative mastery scores are omitted until V1 adoption stabilizes.
+          </p>
+        </div>
+
+        <!-- State Variant Preview Switcher -->
+        <div class="grid grid-cols-3 gap-xs bg-surface-secondary border border-border rounded-control p-xs" role="group" aria-label="Analytics state preview">
+          <button type="button" data-view-state="populated" aria-pressed="true" class="view-state-btn min-h-[44px] px-sm rounded-control bg-primary text-on-primary font-label text-label-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            History
+          </button>
+          <button type="button" data-view-state="sparse" aria-pressed="false" class="view-state-btn min-h-[44px] px-sm rounded-control text-on-surface-secondary font-label text-label-sm hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            Sparse data
+          </button>
+          <button type="button" data-view-state="loading" aria-pressed="false" class="view-state-btn min-h-[44px] px-sm rounded-control text-on-surface-secondary font-label text-label-sm hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            Loading
+          </button>
+        </div>
+      </section>
+
+      <!-- Stacked Filter Bar -->
+      <section aria-label="Filter own attempt history" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+        <div class="flex flex-col gap-xs">
+          <label for="filter-topic" class="font-label text-label-sm text-secondary-text">Topic scope</label>
+          <select id="filter-topic" class="w-full min-h-[44px] px-md rounded-control bg-surface border border-border font-body text-body-md text-on-surface focus:border-accent focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+            <option value="naive-bayes">Machine Learning › Naive Bayes</option>
+            <option value="all">All Machine Learning topics</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <label for="filter-version" class="font-label text-label-sm text-secondary-text">Version comparability</label>
+          <select id="filter-version" class="w-full min-h-[44px] px-md rounded-control bg-surface border border-border font-body text-body-md text-on-surface focus:border-accent focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+            <option value="all">Show all versions (v2.0 vs v2.1)</option>
+            <option value="v2.1">Comparable only (v2.1)</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <label for="filter-window" class="font-label text-label-sm text-secondary-text">Time window</label>
+          <select id="filter-window" class="w-full min-h-[44px] px-md rounded-control bg-surface border border-border font-body text-body-md text-on-surface focus:border-accent focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+            <option value="term">Fall Term 2026 (60 days)</option>
+            <option value="30d">Last 30 days</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- DEFAULT POPULATED STATE -->
+      <div id="state-populated" class="flex flex-col gap-xl">
+
+        <!-- Stacked Measured Longitudinal Metrics -->
+        <section aria-label="Measured longitudinal indicators" class="flex flex-col gap-md">
+          <article class="bg-surface border border-border rounded-card p-lg flex flex-col gap-sm">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-label text-label-sm text-secondary-text">Delayed recall (≥7 days)</span>
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                <span>n = 18</span>
+              </span>
+            </div>
+            <p class="font-display text-display-lg-mobile text-on-surface tabular-nums">78%</p>
+            <p class="font-label text-label-sm text-secondary-text">
+              14 of 18 items answered accurately at 7+ day spacing (<span class="font-code text-code-sm text-on-surface">v2.1</span>).
+            </p>
+          </article>
+
+          <article class="bg-surface border border-border rounded-card p-lg flex flex-col gap-sm">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-label text-label-sm text-secondary-text">Debugging transfer</span>
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-surface-secondary text-on-surface-secondary font-label text-label-sm">
+                <i data-lucide="terminal" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                <span>n = 6 labs</span>
+              </span>
+            </div>
+            <p class="font-display text-display-lg-mobile text-on-surface tabular-nums">83%</p>
+            <p class="font-label text-label-sm text-secondary-text">
+              5 of 6 unseen code labs resolved without hints after reading lecture notes.
+            </p>
+          </article>
+
+          <article class="bg-surface border border-border rounded-card p-lg flex flex-col gap-sm">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-label text-label-sm text-secondary-text">Review interval growth</span>
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-surface-secondary text-on-surface-secondary font-label text-label-sm">
+                <i data-lucide="repeat" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                <span>n = 24</span>
+              </span>
+            </div>
+            <p class="font-display text-display-lg-mobile text-on-surface tabular-nums">2.4×</p>
+            <p class="font-label text-label-sm text-secondary-text">
+              Median spacing expansion across completed review queue items.
+            </p>
+          </article>
+        </section>
+
+        <!-- Stacked Concept Retention Bars -->
+        <section aria-labelledby="concept-breakdown-heading" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-lg">
+          <div class="flex flex-col gap-xs">
+            <h2 id="concept-breakdown-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+              Delayed recall &amp; transfer by concept
+            </h2>
+            <p class="font-label text-label-sm text-secondary-text">
+              Measured proportions for <span class="font-code text-code-sm text-on-surface">Naive Bayes v2.1</span> only (n = 18 items).
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-lg">
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-title text-title-sm text-on-surface">Laplace smoothing</span>
+                <span class="font-label text-label-sm text-on-surface tabular-nums">7 / 8 (88%)</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-surface-secondary overflow-hidden" role="img" aria-label="Laplace smoothing delayed recall: 7 of 8 items, 88%">
+                <div class="h-full bg-primary rounded-full" style="width: 88%;"></div>
+              </div>
+              <span class="font-label text-label-sm text-secondary-text">3 of 3 debugging transfer tasks passed on first run</span>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-title text-title-sm text-on-surface">Log-sum-exp underflow</span>
+                <span class="font-label text-label-sm text-on-surface tabular-nums">4 / 6 (67%)</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-surface-secondary overflow-hidden" role="img" aria-label="Log-sum-exp delayed recall: 4 of 6 items, 67%">
+                <div class="h-full bg-primary rounded-full" style="width: 67%;"></div>
+              </div>
+              <span class="font-label text-label-sm text-secondary-text">2 of 3 debugging transfer tasks passed; 1 hint used</span>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-title text-title-sm text-on-surface">Class priors &amp; MAP rule</span>
+                <span class="font-label text-label-sm text-on-surface tabular-nums">3 / 4 (75%)</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-surface-secondary overflow-hidden" role="img" aria-label="Class priors delayed recall: 3 of 4 items, 75%">
+                <div class="h-full bg-primary rounded-full" style="width: 75%;"></div>
+              </div>
+              <span class="font-label text-label-sm text-secondary-text">Sample size n = 4; interpret cautiously</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Longitudinal Cohort Data Table (horizontally scrollable on mobile) -->
+        <section aria-labelledby="cohorts-heading" class="bg-surface border border-border rounded-card overflow-hidden">
+          <div class="p-lg border-b border-border flex flex-col gap-xs">
+            <div class="flex items-center justify-between gap-sm">
+              <h2 id="cohorts-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+                Attempt cohorts
+              </h2>
+              <span id="cohort-count-label" class="font-label text-label-sm text-secondary-text tabular-nums">
+                4 cohorts
+              </span>
+            </div>
+            <p class="font-label text-label-sm text-secondary-text">
+              Grouped by two-week study window and content schema version.
+            </p>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[540px]">
+              <thead>
+                <tr class="bg-canvas border-b border-border font-label text-label-sm text-secondary-text">
+                  <th scope="col" class="px-lg py-sm font-medium">Window</th>
+                  <th scope="col" class="px-md py-sm font-medium">Version</th>
+                  <th scope="col" class="px-md py-sm font-medium">Sample</th>
+                  <th scope="col" class="px-md py-sm font-medium">Immediate</th>
+                  <th scope="col" class="px-md py-sm font-medium">Delayed (7d+)</th>
+                  <th scope="col" class="px-lg py-sm font-medium">Status</th>
+                </tr>
+              </thead>
+              <tbody id="cohort-tbody" class="divide-y divide-border font-label text-label-sm">
+                <tr data-version="v2.1" data-window="30d">
+                  <td class="px-lg py-md text-on-surface font-medium whitespace-nowrap">Nov 12 – Nov 26</td>
+                  <td class="px-md py-md font-code text-code-sm text-secondary-text">v2.1</td>
+                  <td class="px-md py-md tabular-nums text-on-surface">n = 8</td>
+                  <td class="px-md py-md tabular-nums text-on-surface">7 / 8 (88%)</td>
+                  <td class="px-md py-md tabular-nums text-on-surface">6 / 8 (75%)</td>
+                  <td class="px-lg py-md">
+                    <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container whitespace-nowrap">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                      <span>Comparable</span>
+                    </span>
+                  </td>
+                </tr>
+                <tr data-version="v2.1" data-window="30d">
+                  <td class="px-lg py-md text-on-surface font-medium whitespace-nowrap">Oct 28 – Nov 11</td>
+                  <td class="px-md py-md font-code text-code-sm text-secondary-text">v2.1</td>
+                  <td class="px-md py-md tabular-nums text-on-surface">n = 10</td>
+                  <td class="px-md py-md tabular-nums text-on-surface">8 / 10 (80%)</td>
+                  <td class="px-md py-md tabular-nums text-on-surface">8 / 10 (80%)</td>
+                  <td class="px-lg py-md">
+                    <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container whitespace-nowrap">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                      <span>Comparable</span>
+                    </span>
+                  </td>
+                </tr>
+                <tr data-version="v2.0" data-window="term">
+                  <td class="px-lg py-md text-on-surface font-medium whitespace-nowrap">Oct 13 – Oct 27</td>
+                  <td class="px-md py-md font-code text-code-sm text-secondary-text">v2.0</td>
+                  <td class="px-md py-md tabular-nums text-on-surface">n = 6</td>
+                  <td class="px-md py-md tabular-nums text-on-surface">4 / 6 (67%)</td>
+                  <td class="px-md py-md tabular-nums text-secondary-text">4 / 6 (67%)</td>
+                  <td class="px-lg py-md">
+                    <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-pending-container text-on-pending-container whitespace-nowrap">
+                      <i data-lucide="alert-circle" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                      <span>Prior schema</span>
+                    </span>
+                  </td>
+                </tr>
+                <tr data-version="v2.0" data-window="term">
+                  <td class="px-lg py-md text-on-surface font-medium whitespace-nowrap">Sep 28 – Oct 12</td>
+                  <td class="px-md py-md font-code text-code-sm text-secondary-text">v2.0</td>
+                  <td class="px-md py-md tabular-nums text-on-surface">n = 3</td>
+                  <td class="px-md py-md tabular-nums text-on-surface">2 / 3 (67%)</td>
+                  <td class="px-md py-md tabular-nums text-secondary-text">Small sample</td>
+                  <td class="px-lg py-md">
+                    <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-pending-container text-on-pending-container whitespace-nowrap">
+                      <i data-lucide="alert-circle" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                      <span>Small n</span>
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Sample & Version Notes -->
+        <section aria-labelledby="comparability-heading" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+          <div class="flex items-center gap-sm">
+            <i data-lucide="info" class="w-5 h-5 text-secondary-text" aria-hidden="true"></i>
+            <h2 id="comparability-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+              Sample &amp; version notes
+            </h2>
+          </div>
+          <p class="font-body text-body-md text-secondary-text">
+            Content schema <span class="font-code text-code-sm text-on-surface">v2.1</span> revised two Naive Bayes distractor stems on Oct 28. Earlier <span class="font-code text-code-sm text-on-surface">v2.0</span> attempts (<span class="tabular-nums">n = 9</span>) remain visible for personal history but are excluded from <span class="font-code text-code-sm text-on-surface">v2.1</span> retention totals.
+          </p>
+          <div class="bg-canvas border border-border rounded-control p-md flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-on-surface font-medium">Why no mastery score?</span>
+            <span class="font-label text-label-sm text-secondary-text">
+              Composite mastery estimates are deferred until V1 adoption provides calibrated item-difficulty baselines.
+            </span>
+          </div>
+          <a href="#review" class="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-lg rounded-control bg-surface border border-border font-label text-label-md text-on-surface hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <i data-lucide="rotate-ccw" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Practice due items (3)</span>
+          </a>
+        </section>
+
+      </div>
+
+      <!-- SPARSE DATA STATE (hidden by default) -->
+      <section id="state-sparse" hidden aria-labelledby="sparse-heading" class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+        <div>
+          <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-pending-container text-on-pending-container font-label text-label-sm">
+            <i data-lucide="clock" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Sparse history · 3 / 10 delayed items</span>
+          </span>
+        </div>
+        <h2 id="sparse-heading" class="font-headline text-headline-md text-on-surface">
+          Not enough longitudinal data yet
+        </h2>
+        <p class="font-body text-body-md text-secondary-text">
+          Longitudinal recall trends appear once you have at least 10 spaced-review attempts recorded 7 or more days after initial study within the same topic version. You currently have 3 eligible items.
+        </p>
+        <div class="flex flex-col gap-sm pt-xs">
+          <a href="#review" class="w-full inline-flex items-center justify-center gap-sm min-h-[44px] px-lg rounded-control bg-primary text-on-primary font-label text-label-md hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <i data-lucide="rotate-ccw" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Open review queue</span>
+          </a>
+          <a href="#progress" class="w-full inline-flex items-center justify-center min-h-[44px] px-lg rounded-control bg-surface border border-border text-on-surface font-label text-label-md hover:bg-surface-secondary">
+            View current progress
+          </a>
+        </div>
+      </section>
+
+      <!-- LOADING STATE (hidden by default) -->
+      <section id="state-loading" hidden aria-busy="true" aria-label="Loading longitudinal analytics" class="flex flex-col gap-lg">
+        <div role="status" class="rounded-control border border-border bg-surface px-md py-sm flex items-center gap-sm font-label text-label-sm text-secondary-text">
+          <i data-lucide="loader-2" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span>Loading attempt cohorts…</span>
+        </div>
+        <div class="bg-surface border border-border rounded-card p-lg h-32 flex flex-col justify-between">
+          <div class="h-4 w-32 rounded bg-surface-secondary"></div>
+          <div class="h-7 w-20 rounded bg-surface-secondary"></div>
+          <div class="h-4 w-48 rounded bg-surface-secondary"></div>
+        </div>
+        <div class="bg-surface border border-border rounded-card p-lg h-48 flex flex-col gap-md">
+          <div class="h-5 w-40 rounded bg-surface-secondary"></div>
+          <div class="h-8 w-full rounded bg-surface-secondary"></div>
+          <div class="h-8 w-full rounded bg-surface-secondary"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 inset-x-0 z-20 bg-surface-secondary border-t border-border px-sm py-xs">
+      <ul class="grid grid-cols-4 gap-xs">
+        <li>
+          <a href="#overview" class="flex flex-col items-center justify-center gap-xs min-h-[44px] py-xs rounded-control text-on-surface-secondary font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <i data-lucide="layout-dashboard" class="w-5 h-5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Overview</span>
+          </a>
+        </li>
+        <li>
+          <a href="#library" class="flex flex-col items-center justify-center gap-xs min-h-[44px] py-xs rounded-control text-on-surface-secondary font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <i data-lucide="book-open" class="w-5 h-5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Library</span>
+          </a>
+        </li>
+        <li>
+          <a href="#review" class="flex flex-col items-center justify-center gap-xs min-h-[44px] py-xs rounded-control text-on-surface-secondary font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <i data-lucide="rotate-ccw" class="w-5 h-5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Review</span>
+          </a>
+        </li>
+        <li>
+          <a href="#progress" aria-current="page" class="flex flex-col items-center justify-center gap-xs min-h-[44px] py-xs rounded-control bg-primary text-on-primary font-label text-label-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <i data-lucide="bar-chart-2" class="w-5 h-5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Progress</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      const searchToggle = document.getElementById('mobile-search-toggle');
+      const searchPanel = document.getElementById('mobile-search-panel');
+      const searchInput = document.getElementById('mobile-analytics-search');
+
+      if (searchToggle && searchPanel) {
+        searchToggle.addEventListener('click', function () {
+          const isOpen = !searchPanel.hidden;
+          searchPanel.hidden = isOpen;
+          searchToggle.setAttribute('aria-expanded', String(!isOpen));
+          if (!isOpen && searchInput) searchInput.focus();
+        });
+      }
+
+      const stateButtons = Array.from(document.querySelectorAll('.view-state-btn'));
+      const populatedEl = document.getElementById('state-populated');
+      const sparseEl = document.getElementById('state-sparse');
+      const loadingEl = document.getElementById('state-loading');
+
+      stateButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-view-state');
+          populatedEl.hidden = target !== 'populated';
+          sparseEl.hidden = target !== 'sparse';
+          loadingEl.hidden = target !== 'loading';
+
+          stateButtons.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', String(active));
+            b.className = active
+              ? 'view-state-btn min-h-[44px] px-sm rounded-control bg-primary text-on-primary font-label text-label-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+              : 'view-state-btn min-h-[44px] px-sm rounded-control text-on-surface-secondary font-label text-label-sm hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+          });
+        });
+      });
+
+      const versionSelect = document.getElementById('filter-version');
+      const windowSelect = document.getElementById('filter-window');
+      const rows = Array.from(document.querySelectorAll('#cohort-tbody > tr'));
+      const cohortCountLabel = document.getElementById('cohort-count-label');
+
+      function applyFilters() {
+        const v = versionSelect.value;
+        const w = windowSelect.value;
+        let visible = 0;
+
+        rows.forEach((row) => {
+          const rowV = row.getAttribute('data-version');
+          const rowW = row.getAttribute('data-window');
+          const matchV = v === 'all' || rowV === v;
+          const matchW = w === 'term' || rowW === w;
+          const show = matchV && matchW;
+          row.hidden = !show;
+          if (show) visible += 1;
+        });
+
+        cohortCountLabel.textContent = `${visible} ${visible === 1 ? 'cohort' : 'cohorts'}`;
+      }
+
+      versionSelect.addEventListener('change', applyFilters);
+      windowSelect.addEventListener('change', applyFilters);
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,396 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Debugging summary — Naive Bayes (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#F7F4EE',
+        'on-canvas': '#1F1A17',
+        'surface': '#FFFFFF',
+        'on-surface': '#1F1A17',
+        'surface-secondary': '#EDE7DC',
+        'on-surface-secondary': '#1F1A17',
+        'primary': '#1F1A17',
+        'on-primary': '#FFFFFF',
+        'secondary-text': '#626A78',
+        'muted-ink': '#4A515E',
+        'accent': '#A85A32',
+        'on-accent': '#FFFFFF',
+        'border': '#DDD5C7',
+        'success': '#2E6F40',
+        'success-container': '#E2F1E6',
+        'on-success-container': '#2E6F40',
+        'pending': '#8B4D0A',
+        'pending-container': '#FDF1DF',
+        'on-pending-container': '#8B4D0A',
+        'error': '#B91C1C',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#B91C1C',
+      },
+      borderRadius: {
+        'control': '10px',
+        'card': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Source Serif 4"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Focus Shell Header (64px, No Sidebar) -->
+    <header class="h-16 border-b border-border bg-canvas px-lg">
+      <div class="h-full flex items-center justify-between gap-sm">
+        <a href="#/learn/machine-learning/naive-bayes" class="inline-flex items-center gap-xs min-h-[44px] px-xs rounded-control font-label text-label-md text-on-surface hover:bg-surface-secondary transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent shrink-0">
+          <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Back to topic</span>
+        </a>
+
+        <div class="flex items-center gap-sm shrink-0">
+          <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-secondary text-on-surface-secondary font-label text-label-sm tabular-nums">
+            <i data-lucide="terminal" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">4 / 5</span>
+          </span>
+
+          <a href="#/learn/machine-learning/naive-bayes" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center min-h-[44px] px-md py-xs rounded-control bg-surface text-on-surface border border-border font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <span data-design-text-token="label-sm">Return to topic</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Mobile Content (16px gutters) -->
+    <main class="flex-1 px-lg py-xl flex flex-col gap-xl">
+
+      <!-- Summary Hero & Stacked Outcome Metrics -->
+      <section aria-labelledby="summary-heading">
+        <article class="bg-surface border border-border rounded-card p-lg flex flex-col gap-lg">
+          <div class="flex flex-col gap-sm">
+            <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">
+              Naive Bayes · Pinned to <span class="font-code text-code-sm text-on-surface">v2.1</span>
+            </span>
+
+            <h1 id="summary-heading" class="font-display text-display-lg-mobile text-on-canvas" data-design-text-token="display-lg-mobile">
+              Debugging lab summary
+            </h1>
+
+            <p class="font-body text-body-md text-secondary-text text-pretty" data-design-text-token="body-md">
+              Each challenge is classified by its highest-assistance outcome across your retained submission history.
+            </p>
+          </div>
+
+          <!-- Stacked Outcome Metrics -->
+          <div class="grid grid-cols-1 gap-sm">
+            <div class="p-md rounded-control bg-success-container/50 border border-border flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-on-success-container shrink-0" aria-hidden="true"></i>
+                <span class="font-label text-label-sm text-on-success-container" data-design-text-token="label-sm">Independently solved</span>
+              </div>
+              <span class="font-title text-title-sm text-on-canvas tabular-nums" data-design-text-token="title-sm">2</span>
+            </div>
+
+            <div class="p-md rounded-control bg-pending-container/60 border border-border flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm">
+                <i data-lucide="lightbulb" class="w-4 h-4 text-on-pending-container shrink-0" aria-hidden="true"></i>
+                <span class="font-label text-label-sm text-on-pending-container" data-design-text-token="label-sm">Hint-assisted</span>
+              </div>
+              <span class="font-title text-title-sm text-on-canvas tabular-nums" data-design-text-token="title-sm">1</span>
+            </div>
+
+            <div class="p-md rounded-control bg-pending-container/60 border border-border flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm">
+                <i data-lucide="eye" class="w-4 h-4 text-on-pending-container shrink-0" aria-hidden="true"></i>
+                <span class="font-label text-label-sm text-on-pending-container" data-design-text-token="label-sm">Solution viewed</span>
+              </div>
+              <span class="font-title text-title-sm text-on-canvas tabular-nums" data-design-text-token="title-sm">1</span>
+            </div>
+
+            <div class="p-md rounded-control bg-error-container/50 border border-border flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm">
+                <i data-lucide="minus-circle" class="w-4 h-4 text-on-error-container shrink-0" aria-hidden="true"></i>
+                <span class="font-label text-label-sm text-on-error-container" data-design-text-token="label-sm">Incomplete</span>
+              </div>
+              <span class="font-title text-title-sm text-on-canvas tabular-nums" data-design-text-token="title-sm">1</span>
+            </div>
+          </div>
+
+          <!-- Next Case Study & Resume Actions -->
+          <div class="flex flex-col gap-sm">
+            <a href="#/learn/machine-learning/naive-bayes/case-study" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-sm min-h-[44px] px-lg py-md rounded-control bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <span data-design-text-token="label-md">Next: Spam Filter Case Study</span>
+              <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+            </a>
+
+            <a href="#/learn/machine-learning/naive-bayes/debug/5" class="w-full inline-flex items-center justify-center gap-sm min-h-[44px] px-lg py-md rounded-control bg-surface text-on-surface border border-border font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <i data-lucide="play" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Resume Challenge 5</span>
+            </a>
+          </div>
+        </article>
+      </section>
+
+      <!-- Challenge Breakdown with Tabbed Code Comparison -->
+      <section aria-labelledby="challenges-heading" class="flex flex-col gap-md">
+        <div class="flex flex-col gap-xs">
+          <h2 id="challenges-heading" class="font-headline text-headline-md text-on-canvas" data-design-text-token="headline-md">
+            Challenge breakdown
+          </h2>
+          <span class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">
+            Prior submissions retained · All code escaped
+          </span>
+        </div>
+
+        <div class="flex flex-col gap-md">
+
+          <!-- Challenge 1 (Expanded with Tabbed Original / My fix / Reference) -->
+          <article class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+            <div class="flex flex-col gap-sm pb-md border-b border-border">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-code text-code-sm text-secondary-text tabular-nums" data-design-text-token="code-sm">01</span>
+                <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-pending-container text-on-pending-container font-label text-label-sm">
+                  <i data-lucide="lightbulb" class="w-4 h-4" aria-hidden="true"></i>
+                  <span data-design-text-token="label-sm">Hint-assisted</span>
+                </span>
+              </div>
+
+              <h3 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">
+                Unseen Token Log-Likelihood Crash
+              </h3>
+
+              <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">
+                2 attempts · 6 / 6 tests passed
+              </span>
+            </div>
+
+            <!-- Tabbed Code Comparison (Replaces 3-Column Desktop Layout) -->
+            <div class="flex flex-col gap-sm">
+              <div role="tablist" aria-label="Challenge 1 code comparison" class="grid grid-cols-3 gap-xs p-xs rounded-control bg-surface-secondary border border-border">
+                <button type="button" role="tab" data-c1-tab="original" aria-selected="false" class="inline-flex items-center justify-center min-h-[44px] px-xs rounded-control font-label text-label-sm text-on-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                  <span data-design-text-token="label-sm">Original</span>
+                </button>
+                <button type="button" role="tab" data-c1-tab="myfix" aria-selected="true" class="inline-flex items-center justify-center min-h-[44px] px-xs rounded-control bg-primary text-on-primary font-label text-label-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                  <span data-design-text-token="label-sm">My fix</span>
+                </button>
+                <button type="button" role="tab" data-c1-tab="reference" aria-selected="false" class="inline-flex items-center justify-center min-h-[44px] px-xs rounded-control font-label text-label-sm text-on-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                  <span data-design-text-token="label-sm">Reference</span>
+                </button>
+              </div>
+
+              <div id="c1-panel-original" role="tabpanel" class="rounded-control border border-border overflow-hidden" hidden>
+                <pre class="p-md bg-primary text-on-primary font-code text-code-sm overflow-x-auto">for token in tokens:
+    count = counts.get(token, 0)
+    prob = count / total_words
+    total_log_prob += math.log(prob)</pre>
+              </div>
+
+              <div id="c1-panel-myfix" role="tabpanel" class="rounded-control border border-border overflow-hidden">
+                <pre class="p-md bg-primary text-on-primary font-code text-code-sm overflow-x-auto">for token in tokens:
+    c = counts.get(token, 0)
+    p = (c + alpha) / (total_words + alpha * vocab_size)
+    total_log_prob += math.log(p)</pre>
+              </div>
+
+              <div id="c1-panel-reference" role="tabpanel" class="rounded-control border border-border overflow-hidden" hidden>
+                <pre class="p-md bg-primary text-on-primary font-code text-code-sm overflow-x-auto">denom = total_words + alpha * vocab_size
+for token in tokens:
+    count = counts.get(token, 0)
+    total_log_prob += math.log((count + alpha) / denom)</pre>
+              </div>
+            </div>
+
+            <div class="p-md rounded-control bg-canvas border border-border flex flex-col gap-xs">
+              <span class="font-label text-label-sm text-on-surface font-medium" data-design-text-token="label-sm">Explanation</span>
+              <p class="font-body text-body-md text-secondary-text text-pretty" data-design-text-token="body-md">
+                Adding <span class="font-code text-code-sm text-on-surface">alpha</span> to the numerator and <span class="font-code text-code-sm text-on-surface">alpha * vocab_size</span> to the denominator prevents <span class="font-code text-code-sm text-on-surface">math.log(0)</span>.
+              </p>
+            </div>
+
+            <a href="#/learn/machine-learning/naive-bayes/debug/1?retry=1" class="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-md py-xs rounded-control bg-surface text-on-surface border border-border font-label text-label-sm hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <i data-lucide="rotate-ccw" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-sm">Retry without erasing history</span>
+            </a>
+          </article>
+
+          <!-- Challenge 2 -->
+          <article class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-code text-code-sm text-secondary-text tabular-nums" data-design-text-token="code-sm">02</span>
+              <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                <i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-design-text-token="label-sm">Independently solved</span>
+              </span>
+            </div>
+            <h3 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">
+              Class Prior Base-Rate Log
+            </h3>
+            <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">
+              1 attempt · 5 / 5 tests passed
+            </span>
+            <a href="#/learn/machine-learning/naive-bayes/debug/2?retry=1" class="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-md py-xs rounded-control bg-surface text-on-surface border border-border font-label text-label-sm hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <i data-lucide="rotate-ccw" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-sm">Retry</span>
+            </a>
+          </article>
+
+          <!-- Challenge 3 -->
+          <article class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-code text-code-sm text-secondary-text tabular-nums" data-design-text-token="code-sm">03</span>
+              <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                <i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-design-text-token="label-sm">Independently solved</span>
+              </span>
+            </div>
+            <h3 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">
+              Log-Sum-Exp Posterior Normalization
+            </h3>
+            <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">
+              2 attempts · 6 / 6 tests passed
+            </span>
+            <a href="#/learn/machine-learning/naive-bayes/debug/3?retry=1" class="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-md py-xs rounded-control bg-surface text-on-surface border border-border font-label text-label-sm hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <i data-lucide="rotate-ccw" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-sm">Retry</span>
+            </a>
+          </article>
+
+          <!-- Challenge 4 -->
+          <article class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-code text-code-sm text-secondary-text tabular-nums" data-design-text-token="code-sm">04</span>
+              <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-pending-container text-on-pending-container font-label text-label-sm">
+                <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-design-text-token="label-sm">Solution viewed</span>
+              </span>
+            </div>
+            <h3 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">
+              Laplace Alpha Regularization Sweep
+            </h3>
+            <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">
+              1 attempt · 4 / 4 tests (assisted)
+            </span>
+            <a href="#/learn/machine-learning/naive-bayes/debug/4?retry=1" class="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-md py-xs rounded-control bg-surface text-on-surface border border-border font-label text-label-sm hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <i data-lucide="rotate-ccw" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-sm">Retry</span>
+            </a>
+          </article>
+
+          <!-- Challenge 5 -->
+          <article class="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-code text-code-sm text-secondary-text tabular-nums" data-design-text-token="code-sm">05</span>
+              <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-error-container text-on-error-container font-label text-label-sm">
+                <i data-lucide="minus-circle" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-design-text-token="label-sm">Incomplete</span>
+              </span>
+            </div>
+            <h3 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">
+              Multinomial Argmax Tie-Breaking
+            </h3>
+            <span class="font-label text-label-sm text-secondary-text tabular-nums" data-design-text-token="label-sm">
+              0 attempts · Not submitted
+            </span>
+            <a href="#/learn/machine-learning/naive-bayes/debug/5" class="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-md py-xs rounded-control bg-primary text-on-primary font-label text-label-sm hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <i data-lucide="play" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-sm">Start challenge</span>
+            </a>
+          </article>
+
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const c1Tabs = Array.from(document.querySelectorAll('[data-c1-tab]'));
+      const c1Panels = {
+        original: document.getElementById('c1-panel-original'),
+        myfix: document.getElementById('c1-panel-myfix'),
+        reference: document.getElementById('c1-panel-reference')
+      };
+
+      c1Tabs.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const target = btn.getAttribute('data-c1-tab');
+          c1Tabs.forEach(function (b) {
+            const active = b === btn;
+            b.setAttribute('aria-selected', String(active));
+            b.classList.toggle('bg-primary', active);
+            b.classList.toggle('text-on-primary', active);
+            b.classList.toggle('text-on-surface-secondary', !active);
+          });
+          Object.keys(c1Panels).forEach(function (key) {
+            if (c1Panels[key]) c1Panels[key].hidden = key !== target;
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
