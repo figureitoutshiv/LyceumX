@@ -234,48 +234,74 @@ ul {
   overflow-wrap: anywhere;
 }
 .button {
-  min-height: 44px;
+  height: 40px;
+  min-height: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   border: 1px solid transparent;
   border-radius: 10px;
-  padding: 9px 16px;
+  padding: 0 16px;
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;
   transition:
     background var(--state-change),
-    color var(--state-change);
+    border-color var(--state-change),
+    color var(--state-change),
+    opacity var(--state-change);
   text-align: center;
-  white-space: normal;
+  white-space: nowrap;
+}
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .button-primary {
   background: var(--primary);
   color: var(--on-primary);
   border-color: var(--primary);
 }
-.button-primary:hover {
+.button-primary:hover:not(:disabled) {
   background: var(--primary-hover);
+  border-color: var(--primary-hover);
 }
 .button-secondary {
-  background: var(--surface);
+  background: color-mix(in srgb, var(--on-surface) 5%, transparent);
   border-color: var(--border);
-  color: var(--primary);
+  color: var(--on-surface);
 }
-.button-secondary:hover,
-.button-ghost:hover {
-  background: var(--surface-secondary);
+.button-secondary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--on-surface) 10%, transparent);
 }
 .button-ghost {
   color: var(--muted-ink);
   background: transparent;
+  border-color: transparent;
+}
+.button-ghost:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--on-surface) 6%, transparent);
+  color: var(--on-surface);
 }
 .button-danger {
   background: var(--error-container);
-  border-color: var(--error);
+  border-color: color-mix(in srgb, var(--error) 35%, transparent);
   color: var(--error);
+}
+.button-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--error-container) 80%, var(--error) 20%);
+}
+.button-dense {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+  line-height: 18px;
 }
 .full {
   width: 100%;
@@ -1284,6 +1310,11 @@ dialog > p {
   align-items: center;
 }
 .review-actions .button {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+  line-height: 18px;
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -1363,22 +1394,51 @@ dialog > p {
 }
 .studio-topic {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px 14px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--surface);
+  min-width: 0;
 }
 .studio-topic-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+.studio-topic-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .studio-topic-head .badge {
-  margin-left: auto;
+  flex-shrink: 0;
+  margin-left: 0;
+}
+.studio-topic-actions {
+  flex: 0 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  overflow-x: auto;
+  gap: 8px;
+  scrollbar-width: thin;
+}
+.studio-topic-actions .button {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 18px;
+  flex-shrink: 0;
 }
 .studio-empty {
   margin: 0;
@@ -1389,7 +1449,17 @@ dialog > p {
     padding: 12px;
   }
   .studio-topic {
+    flex-direction: column;
+    align-items: stretch;
     padding: 12px;
+  }
+  .studio-topic-head {
+    flex-wrap: wrap;
+  }
+  .studio-topic-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    overflow-x: visible;
   }
 }
 @media (max-width: 1100px) {

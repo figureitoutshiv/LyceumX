@@ -60,21 +60,21 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --canvas: #151515;
-  --on-canvas: #f6efe5;
-  --surface: #201f1e;
+  --canvas: #141312;
+  --on-canvas: #f5efea;
+  --surface: #1c1a18;
   --on-surface: var(--on-canvas);
-  --surface-secondary: #2b2927;
+  --surface-secondary: #24211f;
   --on-surface-secondary: var(--on-canvas);
-  --primary: #f3bf91;
+  --primary: #f2bf96;
   --primary-hover: #ffd2ac;
-  --on-primary: #281a10;
-  --secondary-text: #b5afa8;
-  --muted-ink: #cec7bf;
-  --accent: #edaa78;
+  --on-primary: #1b1714;
+  --secondary-text: rgba(245, 239, 234, 0.5);
+  --muted-ink: rgba(245, 239, 234, 0.65);
+  --accent: #f2bf96;
   --on-accent: var(--on-primary);
-  --border: #403c38;
-  --row-hover: #2a2724;
+  --border: rgba(255, 255, 255, 0.12);
+  --row-hover: #24211f;
   --selection: #392b22;
   --hero: linear-gradient(115deg, #392a21, #25211f 80%);
   --success: #96dbae;

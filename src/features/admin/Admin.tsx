@@ -436,7 +436,6 @@ export function Structure() {
                 Edit course
               </Button>
               <Button
-                variant="secondary"
                 disabled={busy}
                 onClick={() =>
                   void commit(

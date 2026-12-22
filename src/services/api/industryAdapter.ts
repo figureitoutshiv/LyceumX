@@ -283,10 +283,15 @@ export const industryApi = {
       client.rpc("admin_get_publish_readiness", { p_topic_id: topicId }),
       client.rpc("admin_release_alignment", { p_topic_id: topicId }),
     ]);
-    return {
-      ...unwrap<PublishReadiness>(report),
-      alignment: unwrap<ReleaseAlignment>(alignment),
-    };
+    const base = unwrap<PublishReadiness>(report);
+    if (alignment.error) {
+      // Older deployments may not have the alignment function yet. Readiness
+      // and previews still work; the combined review is simply omitted.
+      if (!/could not find the function|function .* does not exist|schema cache/i.test(alignment.error.message))
+        throw new Error(alignment.error.message);
+      return base;
+    }
+    return { ...base, alignment: unwrap<ReleaseAlignment>(alignment) };
   },
   async acknowledge(topicId: string, note: string) {
     return unwrap<ReleaseAcknowledgement>(

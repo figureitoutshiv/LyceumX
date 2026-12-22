@@ -633,6 +633,16 @@ function PublishPanel({
             onNote={setAckNote}
             onAcknowledge={() => void acknowledge()}
           />
+          {!alignment && (
+            <Card>
+              <h2>Combined release review</h2>
+              <p className="muted">
+                This deployment does not provide the combined release review
+                yet. Apply the latest Supabase migrations to enable it.
+                Readiness checks and activity previews above still work.
+              </p>
+            </Card>
+          )}
           <Card>
             <h2>Release selection</h2>
             <p className="muted">

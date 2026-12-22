@@ -116,7 +116,7 @@ export function LiveCatalogManager() {
     const request = (action: Pending["action"]) => { setError(""); setPending({ kind, id: entry.id, title, action }); };
     return <>
       {entry.status !== "archived" && <Button variant="secondary" onClick={() => open(editorFor(kind, parent, entry))}>Edit {kind}</Button>}
-      {entry.status === "draft" && kind !== "topic" && <Button variant="secondary" onClick={() => request("publish")}>Publish</Button>}
+      {entry.status === "draft" && kind !== "topic" && <Button onClick={() => request("publish")}>Publish</Button>}
       {entry.status === "archived" ? <Button variant="secondary" onClick={() => request("restore")}>Restore</Button> :
         <Button variant="ghost" onClick={() => request("archive")}>Archive</Button>}
       {entry.status === "draft" && canDelete && <Button variant="danger" onClick={() => request("delete")}>Delete</Button>}
@@ -175,10 +175,10 @@ export function LiveCatalogManager() {
                 {visibleTopics.map(t =>
                   <div className="studio-topic" key={t.id}>
                     <div className="studio-topic-head">
-                      <strong>{t.position}. {t.metadata?.title ?? t.slug}</strong>
+                      <strong className="studio-topic-title">{t.position}. {t.metadata?.title ?? t.slug}</strong>
                       <StatusBadge status={t.status} />
                     </div>
-                    <div className="studio-actions">
+                    <div className="studio-actions studio-topic-actions">
                       {controls("topic", t, m.id, t.can_delete)}
                       {t.status !== "archived" && <>
                         <LinkButton variant="ghost" to={`/admin/topics/${t.id}/edit?step=mcq`}>MCQs</LinkButton>

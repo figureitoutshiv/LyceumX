@@ -315,7 +315,6 @@ export function ReviewQueue() {
             </Button>
             {feedback && isCorrect(question, answer) && (
               <Button
-                variant="secondary"
                 disabled={busy}
                 onClick={async () => {
                   if (await change(selected, false)) setSelected(null);
