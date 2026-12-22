@@ -9,16 +9,34 @@ import {
   LogIn,
   ArrowLeft,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Sun,
   Moon,
   X,
 } from "lucide-react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMock } from "../app/MockStateContext";
 import { Card, LinkButton } from "../components/ui";
 import { demoUsers } from "../mocks/fixtures";
 import { isSupabaseConfigured } from "../lib/supabase/client";
+
+const SIDEBAR_KEY = "cw_sidebar_collapsed";
+function readCollapsed() {
+  try {
+    return localStorage.getItem(SIDEBAR_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+function persistCollapsed(value: boolean) {
+  try {
+    localStorage.setItem(SIDEBAR_KEY, String(value));
+  } catch {
+    // Storage may be blocked; the state still works for this visit.
+  }
+}
 
 export function Brand() {
   return (
@@ -26,7 +44,8 @@ export function Brand() {
       <span className="brand-icon">
         <BookMarked size={20} />
       </span>{" "}
-      Coursework<span className="brand-sub">LyceumX</span>
+      <span className="brand-name">Coursework</span>
+      <span className="brand-sub">LyceumX</span>
     </Link>
   );
 }
@@ -127,11 +146,25 @@ export function PublicShell() {
 function Workspace({ admin = false }: { admin?: boolean }) {
   const { state, update } = useMock();
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(readCollapsed);
   const location = useLocation();
   const nav = admin ? adminNav : studentNav;
   const section =
     nav.find((n) => location.pathname.startsWith(n.to))?.title ??
     (admin ? "Topics" : "Library");
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "b") {
+        event.preventDefault();
+        setCollapsed((current) => {
+          persistCollapsed(!current);
+          return !current;
+        });
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const due = state.user
     ? state.review.filter(
         (item) =>
@@ -142,21 +175,24 @@ function Workspace({ admin = false }: { admin?: boolean }) {
     <NavLink
       key={to}
       to={to}
+      title={title}
+      aria-label={title}
       onClick={() => setOpen(false)}
       className={({ isActive }) =>
         `nav-item ${isActive || (title === section && !admin) ? "active" : ""}`
       }
     >
       <Icon size={20} />
-      <span>{title}</span>
+      <span className="nav-label">{title}</span>
       {title === "Review" && due > 0 && (
         <span className="nav-count">{due}</span>
       )}
     </NavLink>
   ));
+  const toggleLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
   return (
-    <div className="workspace">
-      <aside className={`sidebar ${open ? "sidebar-open" : ""}`}>
+    <div className={`workspace ${collapsed ? "sidebar-collapsed" : ""}`}>
+      <aside id="app-sidebar" className={`sidebar ${open ? "sidebar-open" : ""}`}>
         <Brand />
         <div className="stack">
           <div className="eyebrow">
@@ -165,7 +201,7 @@ function Workspace({ admin = false }: { admin?: boolean }) {
           <nav aria-label="Primary navigation">{entries}</nav>
         </div>
         <div className="sidebar-foot">
-          <div>
+          <div className="sidebar-foot-text">
             <strong>{admin ? "Faculty Workspace" : "Fall Term 2026"}</strong>
             <small>{admin ? "Fall Term 2026" : "Machine Learning Track"}</small>
           </div>
@@ -173,6 +209,8 @@ function Workspace({ admin = false }: { admin?: boolean }) {
             <Link
               className="nav-item"
               to={admin ? "/dashboard" : "/admin/topics"}
+              title={admin ? "Student demo" : "Faculty demo"}
+              aria-label={admin ? "Student demo" : "Faculty demo"}
               onClick={() => {
                 setOpen(false);
                 update((s) => ({
@@ -182,17 +220,19 @@ function Workspace({ admin = false }: { admin?: boolean }) {
               }}
             >
               {admin ? <BookOpen size={18} /> : <Settings size={18} />}{" "}
-              {admin ? "Student demo" : "Faculty demo"}
+              <span className="nav-label">{admin ? "Student demo" : "Faculty demo"}</span>
             </Link>
           )}
           {isSupabaseConfigured && state.user?.role === "admin" && (
             <Link
               to={admin ? "/library" : "/admin/topics"}
               className="nav-item"
+              title={admin ? "Learning library" : "Content Studio"}
+              aria-label={admin ? "Learning library" : "Content Studio"}
               onClick={() => setOpen(false)}
             >
               {admin ? <BookOpen size={18} /> : <Settings size={18} />}
-              {admin ? "Learning library" : "Content Studio"}
+              <span className="nav-label">{admin ? "Learning library" : "Content Studio"}</span>
             </Link>
           )}
         </div>
@@ -213,6 +253,22 @@ function Workspace({ admin = false }: { admin?: boolean }) {
             aria-expanded={open}
           >
             {open ? <X /> : <Menu />}
+          </button>
+          <button
+            type="button"
+            className="sidebar-toggle"
+            onClick={() => {
+              setCollapsed((current) => {
+                persistCollapsed(!current);
+                return !current;
+              });
+            }}
+            aria-label={toggleLabel}
+            aria-expanded={!collapsed}
+            aria-controls="app-sidebar"
+            title={`${toggleLabel} (Ctrl/⌘ B)`}
+          >
+            {collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
           </button>
           <span>
             {admin ? "Content Studio" : section}{" "}
