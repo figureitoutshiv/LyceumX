@@ -1,5 +1,4 @@
 import {
-  BookMarked,
   BookOpen,
   LayoutDashboard,
   RotateCcw,
@@ -21,6 +20,8 @@ import { useMock } from "../app/MockStateContext";
 import { Card, LinkButton } from "../components/ui";
 import { demoUsers } from "../mocks/fixtures";
 import { isSupabaseConfigured } from "../lib/supabase/client";
+import lightIcon from "../components/ui/Icon for light mode.png";
+import darkIcon from "../components/ui/Icon for dark Mode.png";
 
 const SIDEBAR_KEY = "cw_sidebar_collapsed";
 function readCollapsed() {
@@ -41,9 +42,10 @@ function persistCollapsed(value: boolean) {
 export function Brand() {
   return (
     <Link to="/" className="brand">
-      <span className="brand-icon">
-        <BookMarked size={20} />
-      </span>{" "}
+      <span className="brand-icon brand-icon-image">
+        <img className="brand-icon-light" src={lightIcon} alt="" />
+        <img className="brand-icon-dark" src={darkIcon} alt="" />
+      </span>
       <span className="brand-name">Coursework</span>
       <span className="brand-sub">LyceumX</span>
     </Link>
@@ -60,9 +62,25 @@ const adminNav = [
   { to: "/admin/structure", title: "Courses & modules", icon: Layers },
   { to: "/admin/analytics", title: "Analytics", icon: BarChart3 },
 ];
+function applyFavicon(dark: boolean) {
+  const href = dark ? darkIcon : lightIcon;
+  for (const rel of ["icon", "apple-touch-icon"]) {
+    let link = document.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`);
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = rel;
+      document.head.append(link);
+    }
+    link.type = "image/png";
+    link.href = href;
+  }
+}
 function ThemeToggle() {
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
   const label = dark ? "Switch to light mode" : "Switch to dark mode";
+  useEffect(() => {
+    applyFavicon(dark);
+  }, [dark]);
 
   function toggle() {
     const theme = dark ? "light" : "dark";

@@ -478,6 +478,27 @@ progress::-moz-progress-bar {
   width: 34px;
   height: 34px;
 }
+.brand-icon-image {
+  background: transparent;
+  overflow: hidden;
+  padding: 0;
+}
+.brand-icon-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.brand-icon-dark {
+  display: none;
+}
+:root[data-theme="dark"] .brand-icon-light {
+  display: none;
+}
+:root[data-theme="dark"] .brand-icon-dark {
+  display: block;
+}
 .brand {
   display: inline-flex;
   align-items: center;
