@@ -20,7 +20,7 @@ import { useMock } from "../app/MockStateContext";
 import { Card, LinkButton } from "../components/ui";
 import { demoUsers } from "../mocks/fixtures";
 import { isSupabaseConfigured } from "../lib/supabase/client";
-import lightIcon from "../components/ui/Icon for light mode.png";
+import lightIcon from "../components/ui/Charcoal Aristotle Bust Emblem.png";
 import darkIcon from "../components/ui/Icon for dark Mode.png";
 
 const SIDEBAR_KEY = "cw_sidebar_collapsed";
@@ -46,8 +46,8 @@ export function Brand() {
         <img className="brand-icon-light" src={lightIcon} alt="" />
         <img className="brand-icon-dark" src={darkIcon} alt="" />
       </span>
-      <span className="brand-name">Coursework</span>
-      <span className="brand-sub">LyceumX</span>
+      <span className="brand-name">LyceumX</span>
+      <span className="brand-sub">Coursework</span>
     </Link>
   );
 }
