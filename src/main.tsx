@@ -3,8 +3,11 @@ import { createRoot } from "react-dom/client";
 import { AppRouter } from "./app/Router";
 import { ErrorBoundary } from "./app/ErrorBoundary";
 import { MockStateProvider } from "./app/MockStateContext";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
 import "./styles/tokens.css";
 import "./styles/app.css";
+import "./styles/workspace.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

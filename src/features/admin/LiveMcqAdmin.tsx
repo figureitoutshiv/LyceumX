@@ -58,14 +58,15 @@ export function LiveQuizTopics() {
       <Card className="list-card">
         {result.data.length ? (
           result.data.map((topic) => (
-            <div className="list-row" key={topic.id}>
-              <span>
-                <strong>{topic.title}</strong>
-                <br />
-                <small>{topic.slug}</small>
-              </span>
-              <StatusBadge status={topic.status} />
-              <div className="row wrap">
+            <div className="list-row topic-management-row" key={topic.id}>
+              <div className="topic-management-info">
+                <div className="row wrap">
+                  <h3>{topic.title}</h3>
+                  <StatusBadge status={topic.status} />
+                </div>
+                <small className="mono">{topic.slug}</small>
+              </div>
+              <div className="row wrap topic-management-actions">
                 <LinkButton to={`/admin/structure?editTopic=${topic.id}`} variant="secondary">
                   Edit topic details
                 </LinkButton>

@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import { preferredTimezone } from "../../lib/preferences";
 import { useParams } from "react-router-dom";
 import {
   BookOpen,
@@ -256,7 +257,7 @@ function ReleaseReview({
           <p className="notice notice-success">
             Subject change acknowledged
             {alignment.acknowledged_at
-              ? ` ${new Date(alignment.acknowledged_at).toLocaleString()}`
+              ? ` ${new Date(alignment.acknowledged_at).toLocaleString(undefined, { timeZone: preferredTimezone() })}`
               : ""}
             .
           </p>

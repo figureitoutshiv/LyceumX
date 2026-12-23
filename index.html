@@ -3,18 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#F7F4EE" />
+    <link rel="icon" type="image/svg+xml" href="/src/assets/lyceumx-icon.svg" />
+    <meta name="theme-color" content="#ffffff" />
     <script>
       let theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       try {
-        const saved = localStorage.getItem("lyceumx.theme");
+        const saved = JSON.parse(localStorage.getItem("lyceumx.preferences") || "{}").theme || localStorage.getItem("lyceumx.theme");
         if (saved === "light" || saved === "dark") theme = saved;
       } catch {
         // Storage may be blocked in private browsing.
       }
       document.documentElement.dataset.theme = theme;
       if (theme === "dark") {
-        document.querySelector('meta[name="theme-color"]').content = "#141312";
+        document.querySelector('meta[name="theme-color"]').content = "#171717";
       }
     </script>
     <meta

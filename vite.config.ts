@@ -32,6 +32,7 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         output: {
           manualChunks: {
+            "react-vendor": ["react", "react-dom", "react-router-dom"],
             markdown: ["react-markdown", "remark-gfm", "rehype-sanitize"],
             ...(env.VITE_SUPABASE_URL?.trim() && publicKey
               ? { supabase: ["@supabase/supabase-js"] }

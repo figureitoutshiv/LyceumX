@@ -5,23 +5,22 @@ import {
   BarChart3,
   Settings,
   Layers,
-  LogIn,
   ArrowLeft,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
-  Sun,
-  Moon,
+  MessageSquare,
   X,
 } from "lucide-react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMock } from "../app/MockStateContext";
 import { Card, LinkButton } from "../components/ui";
 import { demoUsers } from "../mocks/fixtures";
 import { isSupabaseConfigured } from "../lib/supabase/client";
-import lightIcon from "../components/ui/Charcoal Aristotle Bust Emblem.png";
-import darkIcon from "../components/ui/Icon for dark Mode.png";
+import { usePreferences } from "../lib/preferences";
+import { HeaderTools } from "../components/WorkspaceTools";
+import brandLogo from "../assets/lyceumx-logo.svg";
 
 const SIDEBAR_KEY = "cw_sidebar_collapsed";
 function readCollapsed() {
@@ -43,8 +42,7 @@ export function Brand() {
   return (
     <Link to="/" className="brand">
       <span className="brand-icon brand-icon-image">
-        <img className="brand-icon-light" src={lightIcon} alt="" />
-        <img className="brand-icon-dark" src={darkIcon} alt="" />
+        <img src={brandLogo} alt="" />
       </span>
       <span className="brand-name">LyceumX</span>
       <span className="brand-sub">Coursework</span>
@@ -61,73 +59,10 @@ const adminNav = [
   { to: "/admin/topics", title: "Topics", icon: BookOpen },
   { to: "/admin/structure", title: "Courses & modules", icon: Layers },
   { to: "/admin/analytics", title: "Analytics", icon: BarChart3 },
+  { to: "/admin/feedback", title: "Feedback", icon: MessageSquare },
 ];
-function applyFavicon(dark: boolean) {
-  const href = dark ? darkIcon : lightIcon;
-  for (const rel of ["icon", "apple-touch-icon"]) {
-    let link = document.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`);
-    if (!link) {
-      link = document.createElement("link");
-      link.rel = rel;
-      document.head.append(link);
-    }
-    link.type = "image/png";
-    link.href = href;
-  }
-}
-function ThemeToggle() {
-  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
-  const label = dark ? "Switch to light mode" : "Switch to dark mode";
-  useEffect(() => {
-    applyFavicon(dark);
-  }, [dark]);
-
-  function toggle() {
-    const theme = dark ? "light" : "dark";
-    const root = document.documentElement;
-    root.dataset.theme = theme;
-    setDark(!dark);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute(
-      "content", getComputedStyle(root).getPropertyValue("--canvas").trim(),
-    );
-    try {
-      localStorage.setItem("lyceumx.theme", theme);
-    } catch {
-      // Keep the selection for this visit when storage is unavailable.
-    }
-  }
-
-  return (
-    <button type="button" className="theme-toggle" onClick={toggle} aria-label={label} title={label}>
-      {dark ? <Sun size={19} /> : <Moon size={19} />}
-    </button>
-  );
-}
-
-function Account() {
-  const { state, liveAuth } = useMock();
-  if (isSupabaseConfigured && liveAuth.loading)
-    return <small role="status">Checking session…</small>;
-  return state.user ? (
-    <Link
-      to="/settings"
-      className="account"
-      aria-label={`Account settings for ${state.user.name}`}
-    >
-      <span className="avatar">
-        {state.user.name
-          .split(" ")
-          .map((s) => s[0])
-          .slice(0, 2)
-          .join("")}
-      </span>
-      <span>{state.user.name}</span>
-    </Link>
-  ) : (
-    <LinkButton to="/auth/sign-in" variant="secondary">
-      <LogIn size={16} /> Sign in
-    </LinkButton>
-  );
+function Tools() {
+  return <HeaderTools />;
 }
 export function PublicShell() {
   return (
@@ -136,14 +71,7 @@ export function PublicShell() {
         <Brand />
         <nav className="row">
           <Link to="/library">Library</Link>
-          <ThemeToggle />
-          {isSupabaseConfigured ? (
-            <Account />
-          ) : (
-            <LinkButton to="/auth/sign-in" variant="secondary">
-              Sign in
-            </LinkButton>
-          )}
+          <Tools />
         </nav>
       </header>
       <main className="public-main" id="main">
@@ -165,14 +93,19 @@ function Workspace({ admin = false }: { admin?: boolean }) {
   const { state, update } = useMock();
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(readCollapsed);
+  const sidebarRef = useRef<HTMLElement>(null);
+  const menuRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
+  const { shortcuts } = usePreferences();
   const nav = admin ? adminNav : studentNav;
   const section =
     nav.find((n) => location.pathname.startsWith(n.to))?.title ??
     (admin ? "Topics" : "Library");
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "b") {
+      if (event.key === "Escape") setOpen(false);
+      if (shortcuts && (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "b") {
         event.preventDefault();
         setCollapsed((current) => {
           persistCollapsed(!current);
@@ -182,7 +115,40 @@ function Workspace({ admin = false }: { admin?: boolean }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [shortcuts]);
+  useEffect(() => {
+    if (!open) return;
+    const menu = menuRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const elements = Array.from(
+        sidebarRef.current?.querySelectorAll<HTMLElement>("a[href], button:not(:disabled)") ?? [],
+      ).filter((element) => element.getClientRects().length > 0);
+      const first = elements[0];
+      const last = elements[elements.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    };
+    const onResize = () => {
+      if (window.matchMedia("(min-width: 901px)").matches) setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("resize", onResize);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", onResize);
+      menu?.focus();
+    };
+  }, [open]);
   const due = state.user
     ? state.review.filter(
         (item) =>
@@ -217,7 +183,10 @@ function Workspace({ admin = false }: { admin?: boolean }) {
   const toggleLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
   return (
     <div className={`workspace ${collapsed ? "sidebar-collapsed" : ""}`}>
-      <aside id="app-sidebar" className={`sidebar ${open ? "sidebar-open" : ""}`}>
+      <aside ref={sidebarRef} id="app-sidebar" className={`sidebar ${open ? "sidebar-open" : ""}`}>
+        <button ref={closeRef} type="button" className="drawer-close icon-button" aria-label="Close navigation" onClick={() => setOpen(false)}>
+          <X size={18} />
+        </button>
         <Brand />
         <div className="stack">
           <div className="eyebrow">
@@ -227,8 +196,8 @@ function Workspace({ admin = false }: { admin?: boolean }) {
         </div>
         <div className="sidebar-foot">
           <div className="sidebar-foot-text">
-            <strong>{admin ? "Faculty Workspace" : "Fall Term 2026"}</strong>
-            <small>{admin ? "Fall Term 2026" : "Machine Learning Track"}</small>
+            <strong>{admin ? "Faculty workspace" : "Learning workspace"}</strong>
+            <small>{admin ? "Content management" : "Student area"}</small>
           </div>
           {state.user && !isSupabaseConfigured && (
             <Link
@@ -272,10 +241,12 @@ function Workspace({ admin = false }: { admin?: boolean }) {
       <div className="workspace-body">
         <header className="topbar">
           <button
+            ref={menuRef}
             className="mobile-menu icon-button"
             onClick={() => setOpen(!open)}
             aria-label="Toggle navigation"
             aria-expanded={open}
+            aria-controls="app-sidebar"
           >
             {open ? <X /> : <Menu />}
           </button>
@@ -295,17 +266,14 @@ function Workspace({ admin = false }: { admin?: boolean }) {
           >
             {collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
           </button>
-          <span>
-            {admin ? "Content Studio" : section}
-            {trail && (
-              <>
-                {" "}
-                <span className="breadcrumb-separator">/</span> {trail}
-              </>
-            )}
-          </span>
-          <ThemeToggle />
-          <Account />
+          <div className="workspace-crumbs" aria-label="Current location">
+            <Link to={admin ? "/admin/topics" : "/library"}>
+              {admin ? "Content Studio" : "Learning"}
+            </Link>
+            <span className="breadcrumb-separator" aria-hidden="true">/</span>
+            <span aria-current="page">{trail || section}</span>
+          </div>
+          <Tools />
         </header>
         <main id="main" className="workspace-main">
           <Outlet />
@@ -377,8 +345,7 @@ export function FocusShell() {
               : "MCQ assessment"}
         </strong>
         <div className="row">
-          <ThemeToggle />
-          <Account />
+          <Tools />
         </div>
       </header>
       <main className="focus-main" id="main">
@@ -393,7 +360,7 @@ export function AuthShell() {
       <header className="public-header">
         <Brand />
         <div className="row">
-          <ThemeToggle />
+          <Tools />
           <Link to="/library">Back to library</Link>
         </div>
       </header>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { AsyncState, Button, Card, FormField, LinkButton, PageTitle, formatDate } from "../../components/ui";
+import { ArrowRight, Compass } from "lucide-react";
+import { AsyncState, Button, Card, FormField, LinkButton, PageTitle, ProgressStrip, formatDate } from "../../components/ui";
 import { progressAdapter, type ReviewRow, type TopicSummary } from "../../services/api/progressAdapter";
 
 function useReport<T>(load: () => Promise<T>) {
@@ -29,9 +30,10 @@ function RangeField({ value, onChange }: { value: string; onChange: (value: stri
 }
 function TopicList({ topics }: { topics: TopicSummary[] }) {
   return <Card className="list-card">{topics.length ? topics.map(t =>
-    <div className="list-row" key={t.topic_id}><div><Link className="text-link" to={topicPath(t)}>{t.title}</Link>
-      <p className="muted">{t.course_title} · {t.quiz_count} quiz · {t.debug_count} debugging · {t.industry_count} case studies</p>
-    </div></div>) : <p className="muted">No published topics yet.</p>}</Card>;
+    <Link className="topic-row" to={topicPath(t)} key={t.topic_id}><div><h3>{t.title}</h3>
+      <small>{t.course_title}</small>
+      <div className="row wrap tags"><span>{t.quiz_count} quizzes</span><span>{t.debug_count} debugging</span><span>{t.industry_count} case studies</span></div>
+    </div><ArrowRight size={18} className="trailing" /></Link>) : <p className="muted padded">No published topics yet.</p>}</Card>;
 }
 export function LiveDashboard() {
   const report = useReport(progressAdapter.dashboard);
@@ -42,11 +44,12 @@ export function LiveDashboard() {
     <div className="dashboard-main">
       <PageTitle title={`Welcome, ${d.display_name}`} detail="Your learning workspace." />
       <Card className="hero-card dashboard-hero">
+        <div className="row eyebrow"><Compass size={16} /> Recommended learning</div>
         <h2>{action ? "Next useful action" : "Browse the library"}</h2>
         {action && <p><strong>{action.reason}</strong>{action.topic_title ? ` · ${action.topic_title}` : ""}</p>}
         {!action && <p>Explore the library when topics become available.</p>}
         <LinkButton to={action?.path ?? "/library"} variant={action ? "primary" : "secondary"}>
-          {action ? "Go to the activity" : "Browse library"}
+          {action ? "Go to the activity" : "Browse library"} <ArrowRight size={16} />
         </LinkButton>
       </Card>
       <section className="section"><h2>Latest topics</h2><TopicList topics={d.latest_topics} /></section>
@@ -59,7 +62,8 @@ export function LiveDashboard() {
       </Card>
       <Card>
         <h2>Progress summary</h2>
-        <p>{d.summary.topics_started} topics started · {d.summary.topics_completed} of {d.summary.topics_available} completed</p>
+        <ProgressStrip label="Topics completed" value={d.summary.topics_completed} total={d.summary.topics_available} />
+        <small>{d.summary.topics_started} topics started</small>
         <Link className="text-link" to="/progress">View progress</Link>
       </Card>
     </aside>
@@ -231,15 +235,15 @@ export function LiveProgressPage() {
       <section className="section">
         <h2>Activity completion</h2>
         <p className="muted">A submitted quiz, a read case or a finished lab counts as completion. It does not by itself show that a concept is understood.</p>
-        <div className="grid three">{[
+        <div className="grid metrics-grid">{[
           ["Topics started", d.topics_started], ["Topics completed", d.topics_completed],
           ["Quiz attempts submitted", d.quiz_attempts], ["Case studies read", d.case_studies_read],
-        ].map(([label, n]) => <Card key={label}><h3>{label}</h3><strong className="stat">{n}</strong></Card>)}</div>
+        ].map(([label, n]) => <Card className="metric-card" key={label}><h3>{label}</h3><strong className="stat">{n}</strong></Card>)}</div>
       </section>
       <section className="section">
         <h2>Evidence of understanding</h2>
         <p className="muted">Counts from graded work, not mastery percentages. Fewer than five graded answers is too little evidence to draw a conclusion.</p>
-        <div className="grid three">
+        <div className="grid metrics-grid">
           <Card><h3>Quiz answers correct</h3><strong className="stat">{quiz.correct}/{quiz.questions_answered}</strong>
             <small>Across {quiz.attempts} submitted attempts</small></Card>
           <Card><h3>Independent debug solves</h3><strong className="stat">{d.independent_debug_solves}</strong>
@@ -251,7 +255,9 @@ export function LiveProgressPage() {
         </div>
       </section>
       <section className="section"><h2>Current course completion</h2><Card>{d.courses.length ? d.courses.map(c =>
-        <p key={c.id}>{c.title} · {c.completed} of {c.topics} topics completed · {c.started} started</p>) : <p>No published courses.</p>}</Card></section>
+        <div className="stack" key={c.id}><h3>{c.title}</h3>
+          <ProgressStrip label="Topics completed" value={c.completed} total={c.topics} />
+          <small>{c.started} topics started</small></div>) : <p>No published courses.</p>}</Card></section>
       <section className="section"><h2>Concept accuracy</h2><Card>{d.concepts.length ? d.concepts.map(c =>
         <p key={c.concept}>{c.concept} · {c.correct}/{c.n} correct{c.n < 5 ? " · too little evidence" : ""}</p>)
         : <div className="stack"><p>No graded answers in this range (n = 0).</p>
@@ -264,8 +270,16 @@ export function LiveProgressPage() {
     </>}
   </>;
 }
-function rate(value: number, n: number, insufficient: boolean) {
-  return insufficient || !n ? `Insufficient data (${value}/${n})` : `${Math.round(value * 100 / n)}% (${value}/${n})`;
+function RateCard({ title, value, n, insufficient }: {
+  title: string; value: number; n: number; insufficient: boolean;
+}) {
+  return <Card className="metric-card">
+    <h3>{title}</h3>
+    <strong className={insufficient || !n ? "metric-empty" : "stat"}>
+      {insufficient || !n ? "Insufficient data" : `${Math.round(value * 100 / n)}%`}
+    </strong>
+    <small>{value} / {n} observations</small>
+  </Card>;
 }
 export function LiveAnalytics() {
   const [course, setCourse] = useState("");
@@ -292,15 +306,15 @@ export function LiveAnalytics() {
     </Card>
     <ReportState {...report} retry={report.refresh} />
     {d && <>
-      <div className="grid three"><Card><h3>Submitted quiz attempts</h3><strong>{d.quiz_attempts}</strong></Card>
-        <Card><h3>Quiz accuracy</h3><p>{rate(d.quiz.correct, d.quiz.n, d.quiz.insufficient_data)}</p></Card>
-        <Card><h3>Independent debug pass rate</h3><p>{rate(d.debug.independent, d.debug.n, d.debug.insufficient_data)}</p></Card>
-        <Card><h3>Hint usage rate</h3><p>{rate(d.debug.hints, d.debug.n, d.debug.insufficient_data)}</p></Card></div>
+      <div className="grid metrics-grid"><Card className="metric-card"><h3>Submitted quiz attempts</h3><strong className="stat">{d.quiz_attempts}</strong></Card>
+        <RateCard title="Quiz accuracy" value={d.quiz.correct} n={d.quiz.n} insufficient={d.quiz.insufficient_data} />
+        <RateCard title="Independent debug pass rate" value={d.debug.independent} n={d.debug.n} insufficient={d.debug.insufficient_data} />
+        <RateCard title="Hint usage rate" value={d.debug.hints} n={d.debug.n} insufficient={d.debug.insufficient_data} /></div>
       <section className="section"><h2>Most missed concepts</h2><Card>{d.concepts.length ? d.concepts.map(c =>
-        <p key={c.concept}>{c.concept} · {c.insufficient_data ? "Insufficient data" : `${c.missed} missed`} (n = {c.n})</p>) : <p>Insufficient data</p>}</Card></section>
+        <div className="report-row" key={c.concept}><strong>{c.concept}</strong><small>{c.insufficient_data ? "Insufficient data" : `${c.missed} missed`} · n = {c.n}</small></div>) : <p>Insufficient data</p>}</Card></section>
       <section className="section"><h2>Debugging challenge outcomes</h2><Card>{d.challenges.length ? d.challenges.map(c =>
-        <p key={c.challenge_id}>{c.title} · {c.insufficient_data ? "Insufficient data" :
-          `${c.independent} independent, ${c.assisted} assisted, ${c.other} other`} (n = {c.n})</p>) : <p>Insufficient data</p>}</Card></section>
+        <div className="report-row" key={c.challenge_id}><strong>{c.title}</strong><small>{c.insufficient_data ? "Insufficient data" :
+          `${c.independent} independent, ${c.assisted} assisted, ${c.other} other`} · n = {c.n}</small></div>) : <p>Insufficient data</p>}</Card></section>
     </>}
   </>;
 }
