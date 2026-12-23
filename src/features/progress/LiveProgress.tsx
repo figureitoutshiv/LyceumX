@@ -38,20 +38,32 @@ export function LiveDashboard() {
   const d = report.data;
   if (!d) return <ReportState {...report} retry={report.refresh} />;
   const action = d.next_action;
-  return <>
-    <PageTitle title={`Welcome, ${d.display_name}`} detail="Your learning workspace." />
-    <Card className="hero-card"><h2>{action ? "Next useful action" : "Browse the library"}</h2>
-      {action && <p><strong>{action.reason}</strong>{action.topic_title ? ` · ${action.topic_title}` : ""}</p>}
-      {!action && <p>Explore the library when topics become available.</p>}
-      <LinkButton to={action?.path ?? "/library"} variant="secondary">{action ? "Go to the activity" : "Browse library"}</LinkButton>
-    </Card>
-    <section className="section"><h2>Latest topics</h2><TopicList topics={d.latest_topics} /></section>
-    <section className="section"><Card><h2>Review queue</h2><p>{d.due_count} items due now</p>
-      <LinkButton to="/review" variant="secondary">Open review queue</LinkButton></Card></section>
-    <section className="section"><Card><h2>Progress summary</h2>
-      <p>{d.summary.topics_started} topics started · {d.summary.topics_completed} of {d.summary.topics_available} completed</p>
-      <Link className="text-link" to="/progress">View progress</Link></Card></section>
-  </>;
+  return <div className="dashboard-layout">
+    <div className="dashboard-main">
+      <PageTitle title={`Welcome, ${d.display_name}`} detail="Your learning workspace." />
+      <Card className="hero-card dashboard-hero">
+        <h2>{action ? "Next useful action" : "Browse the library"}</h2>
+        {action && <p><strong>{action.reason}</strong>{action.topic_title ? ` · ${action.topic_title}` : ""}</p>}
+        {!action && <p>Explore the library when topics become available.</p>}
+        <LinkButton to={action?.path ?? "/library"} variant={action ? "primary" : "secondary"}>
+          {action ? "Go to the activity" : "Browse library"}
+        </LinkButton>
+      </Card>
+      <section className="section"><h2>Latest topics</h2><TopicList topics={d.latest_topics} /></section>
+    </div>
+    <aside className="dashboard-side">
+      <Card className="dashboard-review">
+        <h2>Review queue</h2>
+        <p>{d.due_count} items due now</p>
+        <LinkButton to="/review">Open review queue</LinkButton>
+      </Card>
+      <Card>
+        <h2>Progress summary</h2>
+        <p>{d.summary.topics_started} topics started · {d.summary.topics_completed} of {d.summary.topics_available} completed</p>
+        <Link className="text-link" to="/progress">View progress</Link>
+      </Card>
+    </aside>
+  </div>;
 }
 export function LiveReviewQueue() {
   const [course, setCourse] = useState("");

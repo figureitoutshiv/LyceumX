@@ -189,6 +189,13 @@ function Workspace({ admin = false }: { admin?: boolean }) {
           item.due.slice(0, 10) <= new Date().toISOString().slice(0, 10),
       ).length
     : 0;
+  const trail = admin
+    ? section
+    : location.pathname.includes("/topics/")
+      ? "Topic workspace"
+      : location.pathname.includes("/courses/")
+        ? "Course syllabus"
+        : "";
   const entries = nav.map(({ to, title, icon: Icon }) => (
     <NavLink
       key={to}
@@ -289,15 +296,13 @@ function Workspace({ admin = false }: { admin?: boolean }) {
             {collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
           </button>
           <span>
-            {admin ? "Content Studio" : section}{" "}
-            <span className="breadcrumb-separator">/</span>{" "}
-            {admin
-              ? section
-              : location.pathname.includes("/topics/")
-                ? "Topic workspace"
-                : location.pathname.includes("/courses/")
-                  ? "Course syllabus"
-                  : ""}
+            {admin ? "Content Studio" : section}
+            {trail && (
+              <>
+                {" "}
+                <span className="breadcrumb-separator">/</span> {trail}
+              </>
+            )}
           </span>
           <ThemeToggle />
           <Account />
