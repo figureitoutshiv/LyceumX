@@ -170,7 +170,7 @@ export function TopicManager() {
           </select>
         </FormField>
       </Card>
-      <Card className="table-card">
+      <Card className="table-card topic-table">
         <table>
           <thead>
             <tr>
@@ -193,7 +193,7 @@ export function TopicManager() {
               const draft = state.drafts[t.id];
               return (
                 <tr key={t.id}>
-                  <td>
+                  <td data-label="Topic">
                     <strong>{t.title}</strong>
                     <br />
                     <small>
@@ -203,13 +203,13 @@ export function TopicManager() {
                       · Draft {draft?.topic.version}
                     </small>
                   </td>
-                  <td>
+                  <td data-label="Module">
                     {courses
                       .find((c) => c.id === t.courseId)
                       ?.modules.find((m) => m.id === t.moduleId)?.title ?? "—"}
                   </td>
-                  <td>{formatDate(t.updated)}</td>
-                  <td>
+                  <td data-label="Updated">{formatDate(t.updated)}</td>
+                  <td data-label="State">
                     <StatusBadge
                       status={
                         t.status === "published" &&
@@ -219,10 +219,10 @@ export function TopicManager() {
                       }
                     />
                   </td>
-                  <td>{draft?.questions.length ?? 0}</td>
-                  <td>{draft?.challenges.length ?? 0}</td>
-                  <td>{draft?.caseStudy.title ? "Ready" : "Missing"}</td>
-                  <td>
+                  <td data-label="MCQ">{draft?.questions.length ?? 0}</td>
+                  <td data-label="Debug">{draft?.challenges.length ?? 0}</td>
+                  <td data-label="Case">{draft?.caseStudy.title ? "Ready" : "Missing"}</td>
+                  <td data-label="Actions">
                     <div className="row wrap">
                       <Link
                         className="text-link"

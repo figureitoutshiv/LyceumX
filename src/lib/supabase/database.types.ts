@@ -259,6 +259,11 @@ type PublishEvent = Id &
 export type Database = {
   public: {
     Tables: {
+      workspace_feedback: Table<Id & Created & {
+        user_id: string;
+        category: "general" | "bug" | "idea" | "faculty_access";
+        message: string;
+      }, "user_id" | "category" | "message">;
       profiles: Table<
         Profile,
         "id" | "display_name",

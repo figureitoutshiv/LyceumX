@@ -35,6 +35,14 @@ try {
     ('${peer}','peer@example.test','{}'),('${admin}','admin@example.test','{}');
     update public.profiles set role='admin' where id='${admin}';`);
   await login(student);
+  await db.exec(`insert into public.workspace_feedback(user_id,category,message)
+    values ('${student}','general','A useful feedback message');`);
+  assert.equal((await query("select * from public.workspace_feedback")).length, 0);
+  await assert.rejects(() => db.exec(`insert into public.workspace_feedback(user_id,category,message)
+    values ('${peer}','general','Impersonated feedback message')`), /row-level security/);
+  await login(admin);
+  assert.equal((await query("select * from public.workspace_feedback")).length, 1);
+  await login(student);
   const dashboard = await value("select public.get_student_dashboard() as value");
   assert.equal(dashboard.display_name, "Student");
   assert.equal(dashboard.summary.topics_started, 0);

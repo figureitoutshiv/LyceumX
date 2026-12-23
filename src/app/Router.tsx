@@ -42,6 +42,9 @@ import { LivePublish } from "../features/admin/LivePublish";
 import { IndustryReader } from "../features/industry/Industry";
 import { AccountSettings, Recovery, SignIn } from "../features/auth/Auth";
 import {
+  ChangelogPage, FeedbackInbox, FeedbackPage, HelpPage, PreferencesPage, WorkspaceAccessPage,
+} from "../features/workspace/WorkspacePages";
+import {
   Analytics,
   CaseEditor,
   CsvImporter,
@@ -59,10 +62,15 @@ const LiveCatalogManager = lazy(() =>
 );
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    const frame = requestAnimationFrame(() => {
+      const target = hash ? document.getElementById(hash.slice(1)) : null;
+      if (target) target.scrollIntoView({ block: "start" });
+      else window.scrollTo(0, 0);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pathname, hash]);
   return null;
 }
 function Unavailable({ code = 404 }: { code?: number }) {
@@ -139,6 +147,11 @@ export function AppRouter() {
       <Routes>
         <Route element={<PublicShell />}>
           <Route index element={<Landing />} />
+          <Route path="preferences" element={<PreferencesPage />} />
+          <Route path="changelog" element={<ChangelogPage />} />
+          <Route path="help" element={<HelpPage />} />
+          <Route path="feedback" element={<FeedbackPage />} />
+          <Route path="workspace-access" element={<WorkspaceAccessPage />} />
           <Route path="*" element={<Unavailable />} />
         </Route>
         <Route element={<StudentShell />}>
@@ -291,6 +304,7 @@ export function AppRouter() {
           <Route path="structure" element={isSupabaseConfigured ? <Suspense fallback={<AsyncState kind="loading" title="Loading catalog manager" />}><LiveCatalogManager /></Suspense> : <Structure />} />
           <Route path="topics/:topicId/details" element={isSupabaseConfigured ? <LiveTopicDetailsRedirect /> : <TopicDetails />} />
           <Route path="analytics" element={isSupabaseConfigured ? <LiveAnalytics /> : <Analytics />} />
+          <Route path="feedback" element={<FeedbackInbox />} />
         </Route>
       </Routes>
     </BrowserRouter>

@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import type { Topic } from "../../types";
 import clsx from "clsx";
+import { preferredTimezone } from "../../lib/preferences";
 
 export function Button({
   children,
@@ -320,6 +321,7 @@ export function ActivityCard({
 }
 export function formatDate(date: string) {
   return new Date(date).toLocaleDateString("en-US", {
+    timeZone: /^\d{4}-\d{2}-\d{2}$/.test(date) ? "UTC" : preferredTimezone(),
     month: "short",
     day: "numeric",
     year: "numeric",

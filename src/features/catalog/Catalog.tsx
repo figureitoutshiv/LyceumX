@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Distribution } from "./Distribution";
 import { LessonPanel } from "./Lesson";
 import {
   BookOpen,
@@ -24,6 +23,7 @@ import {
   PageTitle,
   ProgressStrip,
   TopicCard,
+  formatDate,
 } from "../../components/ui";
 import type { Topic } from "../../types";
 import { visibleAttempts } from "../../services/api";
@@ -48,7 +48,6 @@ export function Landing() {
   return (
     <>
       <section className="landing-hero">
-        <Distribution />
         <div className="eyebrow">LYCEUMX · ACADEMIC WORKSPACE</div>
         <h1>
           Learn it. Debug it.
@@ -152,7 +151,7 @@ export function Landing() {
               <Card>
                 <small>
                   Latest published ·{" "}
-                  {new Date(latest.updated).toLocaleDateString()}
+                  {formatDate(latest.updated)}
                 </small>
                 <h2>{latest.title}</h2>
                 <p>{latest.summary}</p>
@@ -542,7 +541,7 @@ export function TopicWorkspace() {
         <Card>
           <small>
             Prerequisites: {topic.prerequisites} · Release {topic.version} ·
-            Updated {new Date(topic.updated).toLocaleDateString()}
+            Updated {formatDate(topic.updated)}
           </small>
         </Card>
       )}
