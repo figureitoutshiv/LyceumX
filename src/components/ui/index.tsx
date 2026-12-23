@@ -21,6 +21,7 @@ import {
 import type { Topic } from "../../types";
 import clsx from "clsx";
 import { preferredTimezone } from "../../lib/preferences";
+import { LoadingVisual } from "../LoadingVisual";
 
 export function Button({
   children,
@@ -211,6 +212,19 @@ export function AsyncState({
   detail?: string;
   retry?: () => void;
 }) {
+  if (kind === "loading") {
+    return (
+      <Card className="loading-card">
+        <LoadingVisual label={title} />
+        {detail && <p>{detail}</p>}
+        {retry && (
+          <Button variant="secondary" onClick={retry}>
+            Try again
+          </Button>
+        )}
+      </Card>
+    );
+  }
   const Icon =
     kind === "error" ? AlertCircle : kind === "empty" ? Inbox : null;
   return (

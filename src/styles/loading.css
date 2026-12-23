@@ -1,0 +1,22 @@
+.card.loading-card {
+  align-items: center;
+  justify-content: center;
+  min-height: 144px;
+  padding: 16px;
+}
+
+.loading-visual {
+  width: 112px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #1b1b1b;
+}
+
+.loading-visual video,
+.loading-visual img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
