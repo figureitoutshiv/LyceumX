@@ -138,6 +138,7 @@ function Setup({ topic, signedIn }: { topic: Topic; signedIn: boolean }) {
   const [timed, setTimed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [sessionUnavailable, setSessionUnavailable] = useState(false);
   const start = async () => {
     setBusy(true);
     setError("");
@@ -148,7 +149,9 @@ function Setup({ topic, signedIn }: { topic: Topic; signedIn: boolean }) {
           : await quizApi.start(topic.id, mode, timed);
       navigate(`${path}/${attempt.id}`);
     } catch (error) {
-      setError(message(error));
+      const text = message(error);
+      setError(text);
+      setSessionUnavailable(/Short practice sessions are not available/i.test(text));
     } finally {
       setBusy(false);
     }
@@ -296,9 +299,21 @@ function Setup({ topic, signedIn }: { topic: Topic; signedIn: boolean }) {
           </p>
         )}
         {error && (
-          <p role="alert" className="notice notice-error">
-            {error}
-          </p>
+          <div role="alert" className="notice notice-error">
+            <p>{error}</p>
+            {sessionUnavailable && session !== "full" && (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setSession("full");
+                  setError("");
+                  setSessionUnavailable(false);
+                }}
+              >
+                Use full assessment
+              </Button>
+            )}
+          </div>
         )}
         <div className="row end">
           <Button

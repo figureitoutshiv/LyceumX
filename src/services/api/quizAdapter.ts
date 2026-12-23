@@ -136,13 +136,22 @@ export const quizApi = {
     return attempt;
   },
   async startSession(topicId: string, length: number, attemptId?: string) {
-    return unwrap<LiveAttempt>(
-      await requireSupabase().rpc("start_practice_session", {
-        p_topic_id: topicId,
-        p_length: length,
-        ...(attemptId ? { p_attempt_id: attemptId } : {}),
-      }),
-    );
+    try {
+      return unwrap<LiveAttempt>(
+        await requireSupabase().rpc("start_practice_session", {
+          p_topic_id: topicId,
+          p_length: length,
+          ...(attemptId ? { p_attempt_id: attemptId } : {}),
+        }),
+      );
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      if (/could not find the function|function .* does not exist|schema cache/i.test(message))
+        throw new Error(
+          "Short practice sessions are not available on this deployment yet. Apply the latest database migrations, or choose Full assessment to continue.",
+        );
+      throw error;
+    }
   },
   async save(attemptId: string, answer: Answer) {
     unwrap<{ saved: boolean }>(
