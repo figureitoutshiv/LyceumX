@@ -297,6 +297,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.authorized():
             return
+        if self.path == "/health":
+            ready = docker_ready()
+            self.send_json(200 if ready else 503, {"ready": ready})
+            return
         try:
             prefix, job_id = self.path.rsplit("/", 1)
             if prefix != "/jobs":

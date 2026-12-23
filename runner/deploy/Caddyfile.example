@@ -1,0 +1,6 @@
+# Replace this hostname with the dedicated runner's DNS name.
+runner.example.com {
+    @runner path /health /jobs /jobs/*
+    reverse_proxy @runner 127.0.0.1:8787
+    respond 404
+}

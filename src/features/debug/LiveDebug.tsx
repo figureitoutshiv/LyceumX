@@ -578,8 +578,9 @@ function ChallengeWorkspace({
             <div className="notice notice-error" role="alert">
               <strong>Runner unavailable (U13)</strong>
               <p>
-                Python execution is temporarily unavailable. Your draft is
-                saved; retry Run or Submit when the runner is connected.
+                The Python runner is offline or has not been configured.
+                Your code remains in the editor. Ask a workspace administrator
+                to connect the runner, then retry Run or Submit.
               </p>
             </div>
           )}

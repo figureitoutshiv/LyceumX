@@ -25,6 +25,35 @@ def fixture():
 
 
 class RunnerTests(unittest.TestCase):
+    def test_authenticated_health_checks_worker_image(self):
+        jobs = Jobs()
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        server.shared_secret = secrets.token_urlsafe(32)
+        server.jobs = jobs
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        url = f"http://127.0.0.1:{server.server_port}/health"
+        headers = {"Authorization": f"Bearer {server.shared_secret}"}
+        try:
+            with self.assertRaises(urllib.error.HTTPError) as error:
+                urllib.request.urlopen(url, timeout=3)
+            self.assertEqual(error.exception.code, 401)
+            error.exception.close()
+            with patch("runner_service.docker_ready", return_value=True):
+                with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=3) as response:
+                    self.assertEqual(json.load(response), {"ready": True})
+            with patch("runner_service.docker_ready", return_value=False):
+                with self.assertRaises(urllib.error.HTTPError) as error:
+                    urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=3)
+                self.assertEqual(error.exception.code, 503)
+                self.assertEqual(json.load(error.exception), {"ready": False})
+                error.exception.close()
+        finally:
+            server.shutdown()
+            server.server_close()
+            jobs.executor.shutdown(wait=True)
+            thread.join(timeout=3)
+
     def test_numeric_tolerance_and_type_safety(self):
         self.assertTrue(compare({"x": [1.001]}, {"x": [1.0]}, 0.01))
         self.assertFalse(compare(1.1, 1.0, 0.01))
