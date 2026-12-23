@@ -24,6 +24,57 @@ Deploy the service on a dedicated runner host with a Docker Engine, a prebuilt j
 
 Set `RUNNER_API_URL` (the HTTPS base URL) and `RUNNER_SHARED_SECRET` as Supabase Edge Function secrets. The deployed `debug-runner` function uses the learner JWT to verify identity and a service credential to claim and complete the learner's submission. The runner never needs a Supabase key. If the runner is unconfigured, unreachable, missing its job image, or has no Docker engine, the lab reports `runner_unavailable` (U13). It does not simulate execution.
 
+### Linux deployment example
+
+Use a dedicated Linux host with Docker, Python 3, Caddy, and a DNS name
+pointing to the host. Docker socket access is root-equivalent on a conventional
+Docker installation. Isolate the host and restrict its network access.
+The example service assumes a conventional Docker daemon and a
+`lyceum-runner` system user in the `docker` group.
+
+1. Check out the project at `/opt/lyceumx`, create the service user, and build
+   the worker image on that host.
+
+   ```bash
+   sudo useradd --system --no-create-home --shell /usr/sbin/nologin lyceum-runner
+   sudo usermod -aG docker lyceum-runner
+   sudo docker build -t lyceumx-python-job:stdlib-v1 /opt/lyceumx/runner
+   ```
+
+2. Replace `runner.example.com` in the Caddy example with your DNS name.
+   Create `/etc/lyceumx-runner.env` with mode 0600, containing
+   `RUNNER_API_URL=https://your-runner-domain` and
+   `RUNNER_SHARED_SECRET=` followed by a cryptographically random secret
+   of at least 32 characters. Generate it with `openssl rand -hex 32` in a
+   secure terminal. Keep the file outside Git.
+3. Install `deploy/lyceumx-runner.service` in
+   `/etc/systemd/system/` and enable it. Install the Caddy configuration
+   for the same hostname and reload Caddy.
+
+   ```bash
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now lyceumx-runner
+   sudo systemctl status lyceumx-runner
+   ```
+
+4. Set both values in the Supabase project's **Edge Functions → Secrets**.
+   The shared secret must match the host file exactly. Alternatively, from
+   an authenticated Supabase CLI, use a protected env file containing those
+   two values with `supabase secrets set --env-file PATH --project-ref REF`.
+5. Check the endpoint with the same two environment variables set locally:
+
+   ```bash
+   python3 runner/check_runner.py
+   ```
+
+   The check requires HTTPS except for local development and does not print
+   credentials. Sign in to LyceumX and run a debugging challenge to verify
+   the full path. Never expose the Docker socket or put the secret in Vite
+   variables.
+
+The authenticated `GET /health` endpoint checks Docker and the worker image.
+It does not execute learner code.
+
 ## HTTP contract
 
 All requests require `Authorization: Bearer <shared secret>` and use JSON. `POST /jobs` accepts a UUID `job_id`, `language`, `dependency_profile`, `code`, `entrypoint`, and `test_cases` with `id`, `args` (positional array or keyword object), `expected`, `visibility`, and optional `atol`. Retrying the same job ID and payload resumes the existing job. `GET /jobs/:job_id` returns its state. Jobs progress through `queued`, `running`, and `completed`; completed responses contain `result` with `status` (`completed`, `timeout`, `error`, or `runner_unavailable`), `visible_results` (ID, pass/fail, status and actual output), and `hidden_summary` (counts only). The queue limits concurrent work and retains completed results for ten minutes. The Edge Function records terminal results in PostgreSQL.

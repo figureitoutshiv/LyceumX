@@ -23,9 +23,44 @@
       content="Learn, debug, and apply machine learning in an academic workspace."
     />
     <title>LyceumX — Coursework</title>
+    <style>
+      .boot-loader {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: #1b1b1b;
+      }
+      .boot-loader video {
+        display: block;
+        width: clamp(120px, 22vw, 180px);
+        aspect-ratio: 1;
+        object-fit: cover;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot-loader" role="status" aria-label="Loading LyceumX">
+        <video
+          id="boot-video"
+          src="/src/assets/lyceumx-loading.mp4"
+          poster="/src/assets/lyceumx-loading.webp"
+          muted
+          loop
+          playsinline
+          preload="none"
+          aria-hidden="true"
+        ></video>
+      </div>
+    </div>
+    <script>
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const video = document.getElementById("boot-video");
+        video.muted = true;
+        video.play().catch(() => {});
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

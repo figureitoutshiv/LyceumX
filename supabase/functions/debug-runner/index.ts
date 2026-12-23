@@ -126,7 +126,10 @@ Deno.serve(async (request) => {
   };
 
   const endpoint = runnerEndpoint();
-  if (!endpoint) return complete(unavailable);
+  if (!endpoint) {
+    console.error("Python runner configuration is missing or invalid.");
+    return complete(unavailable);
+  }
   const headers = {
     Authorization: `Bearer ${endpoint.secret}`,
     "Content-Type": "application/json",
@@ -159,6 +162,7 @@ Deno.serve(async (request) => {
       job = await readRunnerResponse(response);
     }
   } catch {
+    console.error("Python runner request failed or returned an invalid response.");
     return complete(unavailable);
   }
   if (job.state !== "completed") return reply(200, { state: "running" });

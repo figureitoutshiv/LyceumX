@@ -8,6 +8,7 @@ import "@fontsource-variable/jetbrains-mono";
 import "./styles/tokens.css";
 import "./styles/app.css";
 import "./styles/workspace.css";
+import "./styles/loading.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
