@@ -1,4 +1,4 @@
-import type { Answer, MockState, Question, QuizAttempt } from "../../types";
+import type { Answer, MockState, Question, QuizAttempt, QuizMode, Topic } from "../../types";
 
 export function answerOptions(answer?: Answer | null): number[] {
   return answer == null ? [] : Array.isArray(answer) ? answer : [answer];
@@ -38,6 +38,27 @@ export function visibleAttempts(state: MockState) {
   return state.attempts.filter(
     (attempt) => Boolean(attempt.guest) === !state.user,
   );
+}
+
+export function createMockQuizAttempt(
+  state: MockState, topic: Topic, size: number, mode: QuizMode, timed: boolean,
+): QuizAttempt {
+  const questions = (state.live[topic.id]?.questions ?? []).slice(0, state.user ? size : 3);
+  return {
+    id: crypto.randomUUID(),
+    topicId: topic.id,
+    mode,
+    questionIds: questions.map(question => question.id),
+    questions,
+    releaseVersion: topic.version,
+    guest: !state.user,
+    answers: {},
+    confidence: {},
+    flags: [],
+    index: 0,
+    started: new Date().toISOString(),
+    timed,
+  };
 }
 
 export function attemptQuestions(state: MockState, attempt: QuizAttempt) {

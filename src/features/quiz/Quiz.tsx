@@ -26,6 +26,7 @@ import {
   answerOptions,
   attemptQuestions,
   chooseAnswer,
+  createMockQuizAttempt,
   displayAnswer,
   isCorrect,
   visibleAttempts,
@@ -46,25 +47,9 @@ export function QuizSetup() {
   const sessionSize =
     length === "quick" ? 5 : length === "topic" ? 10 : bank.length;
   const start = async () => {
-    const id = crypto.randomUUID();
-    const sample = state.user ? bank.slice(0, sessionSize) : bank.slice(0, 3);
-    const attempt: QuizAttempt = {
-      id,
-      topicId: topic.id,
-      mode,
-      questionIds: sample.map((q) => q.id),
-      questions: sample,
-      releaseVersion: topic.version,
-      guest: !state.user,
-      answers: {},
-      confidence: {},
-      flags: [],
-      index: 0,
-      started: new Date().toISOString(),
-      timed,
-    };
+    const attempt = createMockQuizAttempt(state, topic, sessionSize, mode, timed);
     if (await commit((s) => ({ ...s, attempts: [attempt, ...s.attempts] })))
-      navigate(`/topics/${topic.id}/quiz/run/${id}`);
+      navigate(`/topics/${topic.id}/quiz/run/${attempt.id}`);
   };
   return (
     <>
@@ -283,7 +268,7 @@ export function QuizRunner() {
     update((s) => ({
       ...s,
       attempts: s.attempts.map((a) =>
-        a.id === attempt.id ? { ...a, ...patch } : a,
+        a.id === attempt.id ? { ...a, ...patch, updatedAt: new Date().toISOString() } : a,
       ),
     }));
   const submit = async () => {
@@ -601,9 +586,10 @@ export function QuizResults() {
         ))}
         {!all && !missed.length && <AsyncState title="All questions correct" />}
       </section>
-      <LinkButton to={`/topics/${topic.id}`} variant="secondary">
-        Back to topic
-      </LinkButton>
+      <div className="row wrap">
+        <LinkButton to={`/topics/${topic.id}`} variant="secondary">Back to topic</LinkButton>
+        {!attempt.guest && <LinkButton to="/dashboard" variant="secondary">Back to Overview</LinkButton>}
+      </div>
     </>
   );
 }

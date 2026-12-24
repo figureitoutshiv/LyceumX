@@ -3,6 +3,7 @@ import {
   useId,
   useRef,
   type ButtonHTMLAttributes,
+  type ComponentPropsWithoutRef,
   type ReactNode,
 } from "react";
 import { Link } from "react-router-dom";
@@ -58,11 +59,9 @@ export function LinkButton({
 export function Card({
   children,
   className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  return <section className={clsx("card", className)}>{children}</section>;
+  ...props
+}: ComponentPropsWithoutRef<"section">) {
+  return <section className={clsx("card", className)} {...props}>{children}</section>;
 }
 export function StatusBadge({
   status,

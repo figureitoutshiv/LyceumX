@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, BookOpen, ClipboardList, Code2 } from "lucide-react";
+import { useCallback, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { BookOpen, ClipboardList, Code2 } from "lucide-react";
 import { useMock } from "../../app/MockStateContext";
 import {
   AsyncState,
@@ -10,7 +10,6 @@ import {
   LinkButton,
   PageTitle,
   ProgressStrip,
-  StatusBadge,
   TopicCard,
   formatDate,
 } from "../../components/ui";
@@ -19,11 +18,16 @@ import {
   answerOptions,
   attemptQuestions,
   chooseAnswer,
+  createMockQuizAttempt,
   isCorrect,
   visibleAttempts,
 } from "../../services/api";
 
-const today = () => new Date().toISOString().slice(0, 10);
+import { preferredTimezone, usePreferences } from "../../lib/preferences";
+import { Overview, useOverviewRefresh } from "./Overview";
+import { mockNextTask, mockStudyCalendar } from "./mockOverview";
+import type { StudyTask } from "../../services/api/progressAdapter";
+
 function metrics(state: MockState, course = "") {
   const topics = state.topics.filter(
     (t) => t.status === "published" && (!course || t.courseId === course),
@@ -84,122 +88,50 @@ function Metrics({ state, course }: { state: MockState; course?: string }) {
   );
 }
 export function Dashboard() {
-  const { state } = useMock();
-  const active = visibleAttempts(state).find((a) => !a.completed);
-  const topic = state.topics.find((t) => t.id === active?.topicId);
-  const due = state.review.filter((i) => i.due <= today());
-  return (
-    <>
-      <PageTitle
-        title={`Good ${new Date().getHours() < 12 ? "morning" : "afternoon"}, ${state.user?.name.split(" ")[0] ?? "learner"}`}
-        detail={
-          active
-            ? `Resume your saved ${topic?.title ?? "course"} quiz attempt or review ${due.length} missed questions.`
-            : "Choose a topic or check your recent learning progress."
-        }
-      />
-      {active && topic ? (
-        <Card className="hero-card">
-          <small>
-            {state.courses.find((c) => c.id === topic.courseId)?.title} ›{" "}
-            {topic.title}
-          </small>
-          <h1>
-            {topic.title}:{" "}
-            {attemptQuestions(state, active).find(
-              (q) => q.id === active.questionIds[active.index],
-            )?.concept ?? "MCQ assessment"}
-          </h1>
-          <p>
-            Next up: Question {active.index + 1} of {active.questionIds.length}
-          </p>
-          <ProgressStrip
-            value={Object.keys(active.answers).length}
-            total={active.questionIds.length}
-            label="Questions completed"
-          />
-          <p className="muted">Why this? You have an unfinished attempt.</p>
-          <LinkButton
-            to={`/topics/${topic.id}/quiz/run/${active.id}`}
-            variant="secondary"
-          >
-            Resume attempt <ArrowRight size={17} />
-          </LinkButton>
-        </Card>
-      ) : (
-        <Card className="hero-card">
-          <h2>Continue your learning</h2>
-          <p>
-            Explore a topic and choose the learning activity that fits your
-            goals.
-          </p>
-          <p className="muted">
-            Why this?{" "}
-            {due.length
-              ? `${due.length} review items are due now.`
-              : "No unfinished work or due reviews."}
-          </p>
-          <LinkButton to="/library" variant="secondary">
-            Browse library
-          </LinkButton>
-        </Card>
-      )}
-      <div className="grid dashboard-grid">
-        <section className="section">
-          <div className="row between">
-            <h2>Latest topics</h2>
-            <Link to="/library" className="text-link">
-              Browse library
-            </Link>
-          </div>
-          <Card className="list-card">
-            {state.topics
-              .filter((t) => t.status === "published")
-              .sort((a, b) => b.updated.localeCompare(a.updated))
-              .slice(0, 3)
-              .map((t) => (
-                <TopicCard
-                  key={t.id}
-                  topic={t}
-                  context={
-                    state.courses.find((c) => c.id === t.courseId)?.title ?? ""
-                  }
-                  status={active?.topicId === t.id ? "In progress" : undefined}
-                />
-              ))}
-          </Card>
-        </section>
-        <section className="section">
-          <h2>Recommended review</h2>
-          <Card>
-            <div className="row between">
-              <h3>Recent mistakes</h3>
-              <StatusBadge status={`${due.length} due`} tone="pending" />
-            </div>
-            {due.slice(0, 3).map((i) => (
-              <p key={i.id} className="review-preview">
-                {i.title}
-                <br />
-                <small>{i.concept}</small>
-              </p>
-            ))}
-            <LinkButton to="/review" variant="secondary">
-              Review {due.length} mistakes <ArrowRight size={16} />
-            </LinkButton>
-          </Card>
-        </section>
-      </div>
-      <section className="section">
-        <div className="row between">
-          <h2>Progress summary</h2>
-          <Link to="/progress" className="text-link">
-            View progress
-          </Link>
-        </div>
-        <Metrics state={state} />
-      </section>
-    </>
-  );
+  const { state, commit } = useMock();
+  const navigate = useNavigate();
+  usePreferences();
+  const [, setRevision] = useState(0);
+  const refresh = useCallback(() => setRevision(value => value + 1), []);
+  const calendar = mockStudyCalendar(state, new Date(), preferredTimezone());
+  useOverviewRefresh(calendar.next_midnight, refresh);
+
+  const topics = state.topics.filter(topic => topic.status === "published"
+    && state.courses.some(course => course.id === topic.courseId && course.status === "published"));
+  const topicIds = new Set(topics.map(topic => topic.id));
+  const due = state.review.filter(item => topicIds.has(item.topicId) && item.due <= calendar.study_date);
+  const started = new Set([...visibleAttempts(state).map(attempt => attempt.topicId), ...state.read, ...Object.keys(state.debug)]);
+  const summary = {
+    topics_available: topics.length,
+    topics_started: topics.filter(topic => started.has(topic.id)).length,
+    topics_completed: metrics({ ...state, topics }).finished,
+  };
+
+  async function startTask(task: StudyTask) {
+    if (task.path) {
+      navigate(task.path);
+      return;
+    }
+    const topic = topics.find(item => item.id === task.topic_id);
+    if (!topic) throw new Error("This topic is unavailable.");
+    const active = visibleAttempts(state).find(attempt => attempt.topicId === topic.id && !attempt.completed
+      && (!attempt.releaseVersion || attempt.releaseVersion === topic.version));
+    const attempt = active ?? createMockQuizAttempt(state, topic, 5, "practice", false);
+    if (!attempt.questionIds.length) throw new Error("This quiz has no available questions.");
+    if (!active && !await commit(current => ({ ...current, attempts: [attempt, ...current.attempts] }))) {
+      throw new Error("Couldn’t start Quick Practice. Try again.");
+    }
+    navigate(`/topics/${topic.id}/quiz/run/${attempt.id}`);
+  }
+
+  return <Overview calendar={calendar} name={state.user?.name ?? ""} task={mockNextTask(state, topics, calendar.study_date)}
+    due={due.length} summary={summary} startTask={startTask}
+    topics={<Card className="list-card">
+      {topics.length ? [...topics].sort((a, b) => b.updated.localeCompare(a.updated) || a.id.localeCompare(b.id))
+        .slice(0, 3).map(topic => <TopicCard key={topic.id} topic={topic}
+          context={state.courses.find(course => course.id === topic.courseId)?.title ?? ""} />)
+        : <p className="muted padded">No published topics yet.</p>}
+    </Card>} />;
 }
 export function ReviewQueue() {
   const { state, commit, busy } = useMock();
@@ -207,9 +139,13 @@ export function ReviewQueue() {
   const [course, setCourse] = useState("");
   const [concept, setConcept] = useState("");
   const [activity, setActivity] = useState("");
-  const [selected, setSelected] = useState<ReviewItem | null>(null);
+  const [params] = useSearchParams();
+  const [selected, setSelected] = useState<ReviewItem | null>(() =>
+    state.review.find(item => item.id === params.get("item") && item.activity === "quiz") ?? null,
+  );
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [feedback, setFeedback] = useState(false);
+  const studyDate = mockStudyCalendar(state, new Date(), preferredTimezone()).study_date;
   const list = state.review.filter(
     (i) =>
       (!course ||
@@ -217,8 +153,8 @@ export function ReviewQueue() {
       (!concept || i.concept === concept) &&
       (!activity || i.activity === activity),
   );
-  const due = list.filter((i) => i.due <= today());
-  const upcoming = list.filter((i) => i.due > today());
+  const due = list.filter((i) => i.due <= studyDate);
+  const upcoming = list.filter((i) => i.due > studyDate);
   const change = async (item: ReviewItem, snooze: boolean) => {
     const date = new Date();
     date.setDate(date.getDate() + 3);
@@ -308,8 +244,13 @@ export function ReviewQueue() {
           )}
           <div className="row wrap">
             <Button
-              disabled={!answerOptions(answer).length}
-              onClick={() => setFeedback(true)}
+              disabled={!answerOptions(answer).length || feedback || busy}
+              onClick={async () => {
+                const attemptedAt = new Date().toISOString();
+                if (await commit(current => ({ ...current, reviewRetries: [...current.reviewRetries ?? [], attemptedAt] }))) {
+                  setFeedback(true);
+                }
+              }}
             >
               Check answer
             </Button>
@@ -323,6 +264,7 @@ export function ReviewQueue() {
                 Mark reviewed
               </Button>
             )}
+            {feedback && <LinkButton to="/dashboard" variant="secondary">Back to Overview</LinkButton>}
             <Button variant="ghost" onClick={() => setSelected(null)}>
               Close
             </Button>

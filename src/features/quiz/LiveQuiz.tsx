@@ -921,6 +921,7 @@ function Results({ topic, attemptId }: { topic: Topic; attemptId: string }) {
           />
         ))}
       </Card>
+      <div><LinkButton to="/dashboard" variant="secondary">Back to Overview</LinkButton></div>
       <section className="section">
         <div className="row between wrap">
           <h2>Question review</h2>

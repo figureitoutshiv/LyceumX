@@ -646,6 +646,9 @@ function ChallengeWorkspace({
                 outputs stay private.
               </p>
             )}
+            {submission?.run_kind === "submit" && submission.state === "completed" && (
+              <div><LinkButton to="/dashboard" variant="secondary">Back to Overview</LinkButton></div>
+            )}
           </div>
         </Card>
       </div>

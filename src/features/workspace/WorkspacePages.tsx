@@ -20,7 +20,7 @@ export function PreferencesPage() {
     <PageTitle title="Preferences" detail="Personalize LyceumX on this device." />
     <Card><h2>Theme</h2><p>Follow your device appearance or choose a theme.</p><ThemeChoices /></Card>
     <Card><h2 id="timezone">Timezone</h2>
-      <FormField label="Display timezone" hint="Used when displaying dates and times in LyceumX.">
+      <FormField label="Time zone" hint="Sets when your study day resets and how LyceumX displays dates and times on this device.">
         <select value={prefs.timezone} onChange={e => updatePreferences({ timezone: e.target.value })}>
           <option value="auto">Auto ({detectedTimezone()})</option>
           {zones.map(zone => <option key={zone} value={zone}>{zone}</option>)}

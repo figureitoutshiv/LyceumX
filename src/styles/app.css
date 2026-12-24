@@ -1847,3 +1847,92 @@ dialog > p {
 .landing-hero .eyebrow {
   color: var(--accent);
 }
+
+.overview-streak h2,
+.overview-due h2,
+.overview-topics h2 {
+  margin: 0;
+}
+
+.overview-streak-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--on-success-container);
+  background: var(--success-container);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-weight: 700;
+}
+
+.overview-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.overview-week li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+}
+
+.overview-day-mark {
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: var(--muted-ink);
+}
+
+.overview-day-mark > span {
+  inline-size: 4px;
+  block-size: 4px;
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.overview-week [data-studied="true"] .overview-day-mark {
+  background: var(--success-container);
+  color: var(--on-success-container);
+}
+
+.overview-week [aria-current="date"] {
+  font-weight: 700;
+}
+
+.overview-week [aria-current="date"] .overview-day-mark {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.overview-streak p,
+.overview-task p {
+  margin: 0;
+}
+
+.overview-task h3 {
+  margin: 0;
+  font-size: var(--text-xl, 1.25rem);
+}
+
+.overview-task .button {
+  width: fit-content;
+  min-height: 44px;
+}
+
+.overview-topics .topic-row {
+  padding-block: 10px;
+}
+
+@media (max-width: 479px) {
+  .overview-task .button {
+    width: 100%;
+  }
+}

@@ -80,6 +80,7 @@ export interface QuizAttempt {
   confidence: Record<string, string>;
   index: number;
   started: string;
+  updatedAt?: string;
   completed?: string;
   score?: number;
   timed: boolean;
@@ -151,6 +152,8 @@ export interface MockState {
   attempts: QuizAttempt[];
   debug: Record<string, Record<string, DebugWork>>;
   read: string[];
+  firstCaseReads?: Record<string, string>;
+  reviewRetries?: string[];
   reflections: Record<string, string>;
   review: ReviewItem[];
   settings: { delay: number; fail: boolean };

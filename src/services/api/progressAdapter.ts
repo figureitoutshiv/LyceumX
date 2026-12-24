@@ -19,6 +19,23 @@ export type DashboardData = {
   due_count: number; latest_topics: TopicSummary[];
   summary: { topics_started: number; topics_completed: number; topics_available: number };
 };
+export type StudyTask = {
+  kind: "resume_quiz" | "resume_debug" | "resume_case" | "review" | "practice" | "debug" | "case";
+  topic_id: string;
+  title: string;
+  reason: string;
+  path: string | null;
+};
+export type StudyCalendar = {
+  study_date: string;
+  next_midnight: string;
+  studied_today: boolean;
+  streak_days: number;
+  study_week: { date: string; studied: boolean }[];
+};
+export type OverviewData = StudyCalendar & Pick<DashboardData, "display_name" | "due_count" | "latest_topics" | "summary"> & {
+  task: StudyTask | null;
+};
 type CourseOption = { id: string; title: string };
 export type ReviewRow = {
   id: string; source_type: "quiz" | "debug"; reason: string; due_at: string;
@@ -81,7 +98,8 @@ async function response<T>(request: PromiseLike<{ data: Json | null; error: { me
   return decode<T>(data);
 }
 export const progressAdapter = {
-  dashboard: () => response<DashboardData>(requireSupabase().rpc("get_student_dashboard")),
+  overview: (timezone: string) =>
+    response<OverviewData>(requireSupabase().rpc("get_student_overview", { p_timezone: timezone })),
   progress: (course: string, from: string | null, to: string | null = null) =>
     response<ProgressData>(requireSupabase().rpc("get_student_progress", { p_course_id: course || null, p_from: from, p_to: to })),
   review: (course: string, concept: string, activity: "" | "quiz" | "debug") =>

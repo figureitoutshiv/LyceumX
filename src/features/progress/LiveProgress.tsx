@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight, Compass } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { LiveOverview } from "./Overview";
 import { AsyncState, Button, Card, FormField, LinkButton, PageTitle, ProgressStrip, formatDate } from "../../components/ui";
 import { progressAdapter, type ReviewRow, type TopicSummary } from "../../services/api/progressAdapter";
 
@@ -36,38 +37,7 @@ function TopicList({ topics }: { topics: TopicSummary[] }) {
     </div><ArrowRight size={18} className="trailing" /></Link>) : <p className="muted padded">No published topics yet.</p>}</Card>;
 }
 export function LiveDashboard() {
-  const report = useReport(progressAdapter.dashboard);
-  const d = report.data;
-  if (!d) return <ReportState {...report} retry={report.refresh} />;
-  const action = d.next_action;
-  return <div className="dashboard-layout">
-    <div className="dashboard-main">
-      <PageTitle title={`Welcome, ${d.display_name}`} detail="Your learning workspace." />
-      <Card className="hero-card dashboard-hero">
-        <div className="row eyebrow"><Compass size={16} /> Recommended learning</div>
-        <h2>{action ? "Next useful action" : "Browse the library"}</h2>
-        {action && <p><strong>{action.reason}</strong>{action.topic_title ? ` · ${action.topic_title}` : ""}</p>}
-        {!action && <p>Explore the library when topics become available.</p>}
-        <LinkButton to={action?.path ?? "/library"} variant={action ? "primary" : "secondary"}>
-          {action ? "Go to the activity" : "Browse library"} <ArrowRight size={16} />
-        </LinkButton>
-      </Card>
-      <section className="section"><h2>Latest topics</h2><TopicList topics={d.latest_topics} /></section>
-    </div>
-    <aside className="dashboard-side">
-      <Card className="dashboard-review">
-        <h2>Review queue</h2>
-        <p>{d.due_count} items due now</p>
-        <LinkButton to="/review">Open review queue</LinkButton>
-      </Card>
-      <Card>
-        <h2>Progress summary</h2>
-        <ProgressStrip label="Topics completed" value={d.summary.topics_completed} total={d.summary.topics_available} />
-        <small>{d.summary.topics_started} topics started</small>
-        <Link className="text-link" to="/progress">View progress</Link>
-      </Card>
-    </aside>
-  </div>;
+  return <LiveOverview renderTopics={topics => <TopicList topics={topics} />} />;
 }
 export function LiveReviewQueue() {
   const [course, setCourse] = useState("");
@@ -187,7 +157,10 @@ export function LiveReviewItemPage() {
         <p>{retried.explanation}</p>
         {retried.misconception && <p>{retried.misconception}</p>}
         <p><small>Next review {formatDate(retried.review.due_at)} · stage {retried.review.review_stage}</small></p>
-        <Button variant="secondary" onClick={() => { setRetried(null); setSelected(null); }}>Retry again</Button>
+        <div className="row wrap">
+          <Button variant="secondary" onClick={() => { setRetried(null); setSelected(null); }}>Retry again</Button>
+          <LinkButton to="/dashboard" variant="secondary">Back to Overview</LinkButton>
+        </div>
       </div>}
     </Card>}
     {challenge && <Card>

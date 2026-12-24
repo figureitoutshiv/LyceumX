@@ -1,3 +1,4 @@
+import { caseReadKey } from "../progress/mockOverview";
 import { useCallback, useState } from "react";
 import { useParams } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
@@ -58,16 +59,22 @@ function MockReader({ topic, study }: { topic: Topic; study: CaseStudy }) {
     state.user ? (state.reflections[topic.id] ?? "") : "",
   );
   const read = !!state.user && state.read.includes(topic.id);
-  const mark = () =>
-    commit(
+  const mark = () => {
+    const key = caseReadKey(topic);
+    const readAt = new Date().toISOString();
+    return commit(
       (s) => ({
         ...s,
+        firstCaseReads: read || s.firstCaseReads?.[key]
+          ? s.firstCaseReads
+          : { ...s.firstCaseReads, [key]: readAt },
         read: read
           ? s.read.filter((id) => id !== topic.id)
           : [...new Set([...s.read, topic.id])],
       }),
       read ? "Case study marked unread." : "Case study marked as read.",
     );
+  };
   return (
     <CaseArticle
       study={mockArticleContent(study, topic.caseMinutes)}
@@ -75,10 +82,13 @@ function MockReader({ topic, study }: { topic: Topic; study: CaseStudy }) {
       read={state.user ? read : null}
       action={
         state.user ? (
-          <Button disabled={busy} onClick={() => void mark()}>
-            <Check size={16} />
-            {read ? "Mark as unread" : "Mark as read"}
-          </Button>
+          <>
+            <Button disabled={busy} onClick={() => void mark()}>
+              <Check size={16} />
+              {read ? "Mark as unread" : "Mark as read"}
+            </Button>
+            {read && <LinkButton to="/dashboard" variant="secondary">Back to Overview</LinkButton>}
+          </>
         ) : (
           <LinkButton
             variant="secondary"
@@ -237,10 +247,13 @@ function LiveArticle({
         read={signedIn ? read : null}
         action={
           signedIn ? (
-            <Button disabled={busy} onClick={() => void toggle()}>
-              <Check size={16} />
-              {busy ? "Saving…" : read ? "Mark as unread" : "Mark as read"}
-            </Button>
+            <>
+              <Button disabled={busy} onClick={() => void toggle()}>
+                <Check size={16} />
+                {busy ? "Saving…" : read ? "Mark as unread" : "Mark as read"}
+              </Button>
+              {read && <LinkButton to="/dashboard" variant="secondary">Back to Overview</LinkButton>}
+            </>
           ) : (
             <LinkButton
               variant="secondary"
