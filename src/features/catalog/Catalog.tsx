@@ -169,8 +169,6 @@ export function Landing() {
 export function Library() {
   const { result, retry } = useCatalog();
   const [search, setSearch] = useState("");
-  const [course, setCourse] = useState("");
-  const [activity, setActivity] = useState("");
   if (result.status === "loading")
     return <AsyncState kind="loading" title="Loading the learning library" />;
   if (result.status === "error")
@@ -187,29 +185,18 @@ export function Library() {
     .filter(
       (t) =>
         t.status === "published" &&
-        (!course || t.courseId === course) &&
-        (!activity ||
-          (activity === "quiz"
-            ? t.quizCount
-            : activity === "debug"
-              ? t.debugCount
-              : t.caseMinutes) > 0) &&
         `${t.title} ${t.summary}`.toLowerCase().includes(search.toLowerCase()),
     )
     .sort((a, b) => b.updated.localeCompare(a.updated));
-  const clear = () => {
-    setSearch("");
-    setCourse("");
-    setActivity("");
-  };
+  const clear = () => setSearch("");
   const published = result.data.courses.filter((c) => c.status === "published");
   return (
     <>
       <PageTitle
         title="Learning library"
-        detail="Browse published courses and topics, or filter by available quiz, Python debugging, and case study activities."
+        detail="Browse published courses and topics across the learning library."
       />
-      <Card className="filters">
+      <Card className="library-search">
         <FormField label="Search topics">
           <div className="search">
             <Search size={18} />
@@ -220,30 +207,6 @@ export function Library() {
             />
           </div>
         </FormField>
-        <FormField label="Filter by course">
-          <select value={course} onChange={(e) => setCourse(e.target.value)}>
-            <option value="">All courses</option>
-            {published.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.title}
-              </option>
-            ))}
-          </select>
-        </FormField>
-        <FormField label="Filter by activity availability">
-          <select
-            value={activity}
-            onChange={(e) => setActivity(e.target.value)}
-          >
-            <option value="">All activities</option>
-            <option value="quiz">MCQ test available</option>
-            <option value="debug">Python debugging available</option>
-            <option value="industry">Case study available</option>
-          </select>
-        </FormField>
-        <Button variant="ghost" onClick={clear}>
-          Clear filters
-        </Button>
       </Card>
       <small>
         Showing {list.length} published topics across{" "}
@@ -251,11 +214,10 @@ export function Library() {
       </small>
       <section className="section">
         <h2>Courses</h2>
-        <div className="grid three">
+        <div className="grid three course-grid">
           {published
-            .filter((c) => !course || c.id === course)
             .map((c) => (
-              <Card key={c.id}>
+              <Card key={c.id} className="course-card">
                 <small>
                   {c.modules.length} modules ·{" "}
                   {
@@ -292,7 +254,7 @@ export function Library() {
         ) : (
           <AsyncState
             title="No matching published topics"
-            detail="Try clearing your search query or filters."
+            detail="Try a different search query."
             retry={clear}
           />
         )}
