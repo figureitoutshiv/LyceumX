@@ -1,0 +1,19 @@
+.activity-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.activity-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+.activity-table { overflow-x: auto; }
+.activity-detail { scroll-margin-top: 64px; }
+.activity-table table { min-width: 800px; width: 100%; }
+.activity-table td { vertical-align: top; }
+.activity-table td small { display: block; margin-top: 4px; overflow-wrap: anywhere; }
+.activity-detail pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 400px; overflow: auto; }
+.activity-detail ol { padding-left: 24px; list-style: decimal; }
+.activity-detail li { margin-block: 6px; }
