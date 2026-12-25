@@ -6,11 +6,23 @@
 }
 
 .loading-visual {
+  display: grid;
+  place-items: center;
   width: 112px;
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: 12px;
   background: #1b1b1b;
+}
+
+.loading-visual[data-theme="light"] {
+  background: #fff;
+}
+
+.loading-visual[data-theme="light"] video,
+.loading-visual[data-theme="light"] img {
+  width: 55%;
+  height: 55%;
 }
 
 .loading-visual video,

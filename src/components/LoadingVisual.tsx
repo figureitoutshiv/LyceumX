@@ -41,7 +41,12 @@ export function LoadingVisual({ label }: { label: string }) {
   const poster = theme === "light" ? lightLoadingPoster : loadingPoster;
 
   return (
-    <div className="loading-visual" role="status" aria-label={label}>
+    <div
+      className="loading-visual"
+      data-theme={theme}
+      role="status"
+      aria-label={label}
+    >
       {reducedMotion || videoUnavailable ? (
         <img src={poster} alt="" aria-hidden="true" />
       ) : (
