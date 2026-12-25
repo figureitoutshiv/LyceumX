@@ -41,6 +41,7 @@ import { LiveIndustryAdmin } from "../features/admin/LiveIndustryAdmin";
 import { LivePublish } from "../features/admin/LivePublish";
 import { IndustryReader } from "../features/industry/Industry";
 import { AccountSettings, Recovery, SignIn } from "../features/auth/Auth";
+import { EmailVerified } from "../features/auth/EmailVerified";
 import {
   ChangelogPage, FeedbackInbox, FeedbackPage, HelpPage, PreferencesPage, WorkspaceAccessPage,
 } from "../features/workspace/WorkspacePages";
@@ -253,6 +254,7 @@ export function AppRouter() {
         <Route path="auth" element={<AuthShell />}>
           <Route index element={<SignIn />} />
           <Route path="sign-in" element={<SignIn />} />
+          <Route path="verified" element={<EmailVerified />} />
           <Route path="recovery" element={<Recovery />} />
           <Route path="reset" element={<Recovery />} />
         </Route>

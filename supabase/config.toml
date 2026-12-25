@@ -23,7 +23,7 @@ port = 54323
 [auth]
 enabled = true
 site_url = "http://localhost:5173"
-additional_redirect_urls = ["http://localhost:5173/auth/reset", "http://localhost:5173/auth/sign-in", "http://127.0.0.1:5173/auth/reset", "http://127.0.0.1:5173/auth/sign-in"]
+additional_redirect_urls = ["http://localhost:5173/auth/reset", "http://localhost:5173/auth/sign-in", "http://localhost:5173/auth/verified", "http://127.0.0.1:5173/auth/reset", "http://127.0.0.1:5173/auth/sign-in", "http://127.0.0.1:5173/auth/verified"]
 enable_signup = true
 minimum_password_length = 8
 
