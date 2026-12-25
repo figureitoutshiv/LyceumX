@@ -60,6 +60,9 @@ import { isSupabaseConfigured } from "../lib/supabase/client";
 const LiveCatalogManager = lazy(() =>
   import("../features/admin/LiveCatalogManager").then(module => ({ default: module.LiveCatalogManager })),
 );
+const StudentActivity = lazy(() =>
+  import("../features/admin/StudentActivity").then(module => ({ default: module.StudentActivity })),
+);
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -305,6 +308,7 @@ export function AppRouter() {
           <Route path="topics/:topicId/details" element={isSupabaseConfigured ? <LiveTopicDetailsRedirect /> : <TopicDetails />} />
           <Route path="analytics" element={isSupabaseConfigured ? <LiveAnalytics /> : <Analytics />} />
           <Route path="feedback" element={<FeedbackInbox />} />
+          <Route path="activity" element={<Suspense fallback={<AsyncState kind="loading" title="Loading student activity" />}><StudentActivity /></Suspense>} />
         </Route>
       </Routes>
     </BrowserRouter>

@@ -10,6 +10,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   MessageSquare,
+  Activity,
   X,
 } from "lucide-react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
@@ -59,6 +60,7 @@ const adminNav = [
   { to: "/admin/topics", title: "Topics", icon: BookOpen },
   { to: "/admin/structure", title: "Courses & modules", icon: Layers },
   { to: "/admin/analytics", title: "Analytics", icon: BarChart3 },
+  { to: "/admin/activity", title: "Activity", icon: Activity },
   { to: "/admin/feedback", title: "Feedback", icon: MessageSquare },
 ];
 function Tools() {

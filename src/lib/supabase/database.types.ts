@@ -535,6 +535,11 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      admin_get_student_activity: {
+        Args: { p_search?: string; p_course_id?: string | null; p_type?: string; p_status?: string; p_from?: string | null; p_to?: string | null; p_page?: number };
+        Returns: Json;
+      };
+      admin_get_student_activity_detail: { Args: { p_type: string; p_id: string }; Returns: Json };
       admin_get_catalog_structure: { Args: Record<never, never>; Returns: Json };
       admin_manage_catalog: {
         Args: { p_kind: string; p_action: string; p_id?: string | null; p_parent_id?: string | null; p_data?: Json };

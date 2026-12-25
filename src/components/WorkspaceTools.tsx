@@ -110,6 +110,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
     ["Help", "/help"], ["Changelog", "/changelog"],
     ...(state.user?.role === "admin" ? [
       ["Content Studio", "/admin/topics"], ["Courses & modules", "/admin/structure"], ["Analytics", "/admin/analytics"],
+      ["Activity", "/admin/activity"],
     ] : []),
   ].filter(([label]) => !needle || label.toLowerCase().includes(needle));
   const topics = needle && result.status === "ready" ? result.data.topics.filter(t =>
