@@ -29,21 +29,35 @@
         inset: 0;
         display: grid;
         place-items: center;
-        background: #1b1b1b;
+        background: var(--canvas, #ffffff);
       }
       .boot-loader video {
-        display: block;
+        display: none;
         width: clamp(120px, 22vw, 180px);
         aspect-ratio: 1;
         object-fit: cover;
+      }
+      .boot-loader[data-theme="light"] #boot-video-light,
+      .boot-loader[data-theme="dark"] #boot-video-dark {
+        display: block;
       }
     </style>
   </head>
   <body>
     <div id="root">
-      <div class="boot-loader" role="status" aria-label="Loading LyceumX">
+      <div id="boot-loader" class="boot-loader" role="status" aria-label="Loading LyceumX">
         <video
-          id="boot-video"
+          id="boot-video-light"
+          src="/src/assets/lyceumx-loading-light.mp4"
+          poster="/src/assets/lyceumx-loading-light.webp"
+          muted
+          loop
+          playsinline
+          preload="none"
+          aria-hidden="true"
+        ></video>
+        <video
+          id="boot-video-dark"
           src="/src/assets/lyceumx-loading.mp4"
           poster="/src/assets/lyceumx-loading.webp"
           muted
@@ -55,8 +69,11 @@
       </div>
     </div>
     <script>
+      const loader = document.getElementById("boot-loader");
+      const theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+      loader.dataset.theme = theme;
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        const video = document.getElementById("boot-video");
+        const video = document.getElementById("boot-video-" + theme);
         video.muted = true;
         video.play().catch(() => {});
       }

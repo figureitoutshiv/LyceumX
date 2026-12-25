@@ -1190,18 +1190,60 @@ th, td {
 
 /* Compact monochrome workspace sidebar */
 .workspace .sidebar {
+  --sidebar-line: rgb(0 0 0 / 8%);
+  --sidebar-hover: rgb(0 0 0 / 4%);
+  --sidebar-active: rgb(0 0 0 / 6%);
+  --sidebar-ink: #171717;
+  --sidebar-muted: #525252;
+  --sidebar-quiet: #737373;
+  width: 220px;
+  padding: 0;
+  gap: 0;
+  justify-content: space-between;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--sidebar-line);
+}
+:root[data-theme="dark"] .workspace .sidebar {
   --sidebar-line: rgb(255 255 255 / 6%);
   --sidebar-hover: rgb(255 255 255 / 4%);
   --sidebar-active: rgb(255 255 255 / 7%);
   --sidebar-ink: #f4f4f5;
   --sidebar-muted: #a1a1aa;
   --sidebar-quiet: #71717a;
-  width: 220px;
-  padding: 0;
-  gap: 0;
-  justify-content: space-between;
   background: #0f0f0f;
-  border-right: 1px solid var(--sidebar-line);
+}
+
+.library-search {
+  margin-top: 16px;
+  padding: 14px 16px;
+}
+.library-search > .field {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+}
+.course-grid {
+  align-items: stretch;
+}
+.course-card {
+  height: 236px;
+}
+.course-card > small,
+.course-card > h3 {
+  flex: 0 0 auto;
+}
+.course-card > p {
+  display: -webkit-box;
+  min-height: calc(4 * 1.45em);
+  margin: 0;
+  overflow: hidden;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+.course-card > .text-link {
+  flex: 0 0 auto;
+  margin-top: auto;
 }
 .workspace .sidebar .brand {
   min-height: 48px;
@@ -1288,7 +1330,7 @@ th, td {
 .workspace .sidebar-foot strong {
   font-size: 12px;
   font-weight: 500;
-  color: #e4e4e7;
+  color: var(--sidebar-ink);
 }
 .workspace .sidebar-foot small {
   font-size: 11px;
