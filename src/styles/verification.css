@@ -1,0 +1,43 @@
+.auth-card.verification-card {
+  width: min(100%, 440px);
+  padding: 32px;
+  gap: 24px;
+  text-align: center;
+}
+.verification-wordmark {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  align-self: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--on-surface);
+}
+.verification-wordmark img { width: 28px; height: 28px; }
+.verification-symbol {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 8px auto 0;
+  border-radius: 50%;
+  color: var(--secondary-text);
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+}
+.verification-symbol.is-verified {
+  color: var(--success);
+  background: var(--success-container);
+  border-color: color-mix(in srgb, var(--success) 22%, var(--border));
+}
+.verification-copy h1 { font-size: 26px; margin-bottom: 10px; }
+.verification-copy p { margin: 0; line-height: 1.65; color: var(--secondary-text); }
+.verification-library { font-size: 13px; color: var(--secondary-text); }
+.verification-library:hover { color: var(--accent); }
+.verification-resend { text-align: left; font-size: 13px; color: var(--secondary-text); }
+.verification-resend summary { cursor: pointer; text-align: center; }
+.verification-resend form { margin-top: 16px; }
+@media (max-width: 480px) {
+  .auth-card.verification-card { padding: 24px; }
+}

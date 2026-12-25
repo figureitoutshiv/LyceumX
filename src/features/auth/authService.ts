@@ -7,13 +7,21 @@ function redirectTo(path: string) {
 }
 
 export const authService = {
+  async resendConfirmation(email: string) {
+    const { error } = await requireSupabase().auth.resend({
+      type: "signup",
+      email: email.trim(),
+      options: { emailRedirectTo: redirectTo("/auth/verified") },
+    });
+    if (error) throw error;
+  },
   async signUp(email: string, password: string, displayName: string) {
     const { data, error } = await requireSupabase().auth.signUp({
       email: email.trim(),
       password,
       options: {
         data: { display_name: displayName.trim() },
-        emailRedirectTo: redirectTo("/auth/sign-in"),
+        emailRedirectTo: redirectTo("/auth/verified"),
       },
     });
     if (error) throw error;

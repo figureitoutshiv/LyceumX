@@ -10,6 +10,7 @@ import "./styles/app.css";
 import "./styles/workspace.css";
 import "./styles/loading.css";
 import "./styles/activity.css";
+import "./styles/verification.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
