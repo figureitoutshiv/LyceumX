@@ -16,7 +16,7 @@
 }
 
 .loading-visual[data-theme="light"] {
-  background: #fff;
+  background: var(--surface);
 }
 
 .loading-visual[data-theme="light"] video,
