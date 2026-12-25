@@ -18,7 +18,6 @@ import {
   AsyncState,
   Button,
   Card,
-  FormField,
   LinkButton,
   PageTitle,
   ProgressStrip,
@@ -195,19 +194,19 @@ export function Library() {
       <PageTitle
         title="Learning library"
         detail="Browse published courses and topics across the learning library."
-      />
-      <Card className="library-search">
-        <FormField label="Search topics">
+      >
+        <div className="library-search">
           <div className="search">
             <Search size={18} />
             <input
+              aria-label="Search topics"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search topics…"
             />
           </div>
-        </FormField>
-      </Card>
+        </div>
+      </PageTitle>
       <small>
         Showing {list.length} published topics across{" "}
         {new Set(list.map((t) => t.courseId)).size} courses
