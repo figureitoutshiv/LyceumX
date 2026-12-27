@@ -315,12 +315,12 @@ ul {
   color: var(--on-surface);
 }
 .button-danger {
-  background: var(--error);
-  border-color: color-mix(in srgb, var(--error) 75%, black);
+  background: #b94a48;
+  border-color: #ca6b68;
   color: white;
 }
 .button-danger:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--error) 88%, white 12%);
+  background: #a9403e;
 }
 .button-dense {
   height: 32px;
