@@ -675,11 +675,9 @@ function RunnerBody({
           <Button
             variant="danger"
             disabled={blocked || retrying}
-            onClick={() => {
-              void quizApi.prepareNewAttempt(topic.id, false).then(() => navigate(path)).catch((failure) => setError(message(failure)));
-            }}
+            onClick={() => navigate(path)}
           >
-            Confirm delete
+            Save & exit
           </Button>
         </div>
       </div>
