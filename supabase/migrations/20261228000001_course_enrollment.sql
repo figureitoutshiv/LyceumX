@@ -62,6 +62,18 @@ begin
   insert into public.course_enrollments(user_id,course_id) values(learner,course) on conflict do nothing;
   return jsonb_build_object('enrolled',true,'course_slug',p_course_slug);
 end $$;
+create function public.unenroll_from_course(p_course_slug text) returns jsonb
+language plpgsql security definer set search_path=public as $$
+declare learner uuid:=auth.uid(); course uuid;
+begin
+  if learner is null or not exists(select 1 from public.profiles where id=learner and role='student') then
+    raise exception 'Student account required' using errcode='42501';
+  end if;
+  select id into course from public.courses where slug=p_course_slug and status='published';
+  if course is null then raise exception 'Published course unavailable'; end if;
+  delete from public.course_enrollments where user_id=learner and course_id=course;
+  return jsonb_build_object('enrolled',false,'course_slug',p_course_slug);
+end $$;
 
 create or replace function public.start_quiz_attempt(p_topic_id uuid,p_mode public.quiz_mode default 'practice',p_attempt_id uuid default null,p_timed boolean default false) returns jsonb
 language plpgsql security invoker set search_path=public as $$
@@ -83,7 +95,7 @@ begin
 end $$;
 revoke all on function private.step9_topics() from public,anon,authenticated,service_role;
 grant execute on function private.step9_topics() to authenticated;
-revoke all on function public.get_my_enrollments(),public.enroll_in_course(text) from public,anon,service_role;
-grant execute on function public.get_my_enrollments(),public.enroll_in_course(text) to authenticated;
+revoke all on function public.get_my_enrollments(),public.enroll_in_course(text),public.unenroll_from_course(text) from public,anon,service_role;
+grant execute on function public.get_my_enrollments(),public.enroll_in_course(text),public.unenroll_from_course(text) to authenticated;
 commit;
 notify pgrst,'reload schema';

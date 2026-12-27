@@ -21,4 +21,12 @@ export const enrollmentAdapter = {
     const { error } = await requireSupabase().rpc("enroll_in_course", { p_course_slug: courseSlug });
     if (error) throw new Error(error.message);
   },
+  async unenroll(courseSlug: string): Promise<void> {
+    if (!isSupabaseConfigured) {
+      localStorage.setItem(mockKey, JSON.stringify(readMock().filter(item => item !== courseSlug)));
+      return;
+    }
+    const { error } = await requireSupabase().rpc("unenroll_from_course", { p_course_slug: courseSlug });
+    if (error) throw new Error(error.message);
+  },
 };

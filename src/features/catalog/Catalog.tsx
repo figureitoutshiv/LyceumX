@@ -20,6 +20,7 @@ import {
   Button,
   Card,
   Dialog,
+  FormField,
   LinkButton,
   PageTitle,
   ProgressStrip,
@@ -272,6 +273,8 @@ export function CourseOverview() {
   const [enrolled, setEnrolled] = useState(false);
   const [enrollmentsReady, setEnrollmentsReady] = useState(false);
   const [confirmEnroll, setConfirmEnroll] = useState(false);
+  const [confirmUnenroll, setConfirmUnenroll] = useState(false);
+  const [typedCourseName, setTypedCourseName] = useState("");
   const [enrolling, setEnrolling] = useState(false);
   const [enrollmentError, setEnrollmentError] = useState("");
   const userId = state.user?.email;
@@ -321,6 +324,18 @@ export function CourseOverview() {
     catch (error) { setEnrollmentError(error instanceof Error ? error.message : "Could not enroll in this course."); }
     finally { setEnrolling(false); }
   };
+  const unenroll = async () => {
+    setEnrolling(true);
+    setEnrollmentError("");
+    try {
+      await enrollmentAdapter.unenroll(course.id);
+      setEnrolled(false);
+      setConfirmUnenroll(false);
+      setTypedCourseName("");
+    } catch (error) {
+      setEnrollmentError(error instanceof Error ? error.message : "Could not unenroll from this course.");
+    } finally { setEnrolling(false); }
+  };
   return (
     <>
       <Link to="/library" className="text-link">
@@ -331,7 +346,8 @@ export function CourseOverview() {
         <div><strong>{enrolled ? "You’re enrolled" : "Start learning in this course"}</strong>
           <p className="muted">{enrolled ? "Your activities are unlocked and this course appears in your progress." : "Enroll to unlock quizzes, debugging challenges, and course progress tracking."}</p></div>
         {enrollmentsReady && (enrolled
-          ? <span className="course-enrolled-label"><CheckCircle2 size={16} /> Enrolled</span>
+          ? <div className="course-enrollment-actions"><span className="course-enrolled-label"><CheckCircle2 size={16} /> Enrolled</span>
+              <Button variant="danger" onClick={() => setConfirmUnenroll(true)}>Unenroll</Button></div>
           : <Button onClick={() => setConfirmEnroll(true)}>Enroll in course</Button>)}
         {enrollmentError && <p className="notice notice-error" role="alert">{enrollmentError}</p>}
       </Card>}
@@ -418,6 +434,17 @@ export function CourseOverview() {
         {enrollmentError && <p role="alert" className="notice notice-error">{enrollmentError}</p>}
         <div className="row wrap"><Button variant="secondary" disabled={enrolling} onClick={() => setConfirmEnroll(false)}>Cancel</Button>
           <Button disabled={enrolling} onClick={() => void enroll()}>{enrolling ? "Enrolling…" : "Confirm enrollment"}</Button></div>
+      </Dialog>}
+      {confirmUnenroll && <Dialog title={`Unenroll from ${course.title}?`} onClose={() => { if (!enrolling) { setConfirmUnenroll(false); setTypedCourseName(""); } }}>
+        <p>You’ll lose access to this course’s quizzes and challenges, and it will no longer appear in Progress. Your saved learning history will remain if you enroll again.</p>
+        <FormField label={`Type “${course.title}” to confirm`}>
+          <input autoComplete="off" value={typedCourseName} onChange={event => setTypedCourseName(event.target.value)} />
+        </FormField>
+        {enrollmentError && <p role="alert" className="notice notice-error">{enrollmentError}</p>}
+        <div className="row wrap"><Button variant="secondary" disabled={enrolling} onClick={() => { setConfirmUnenroll(false); setTypedCourseName(""); }}>Cancel</Button>
+          <Button variant="danger" disabled={enrolling || typedCourseName.trim() !== course.title} onClick={() => void unenroll()}>
+            {enrolling ? "Unenrolling…" : "Confirm unenrollment"}
+          </Button></div>
       </Dialog>}
     </>
   );
