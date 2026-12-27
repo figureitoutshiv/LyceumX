@@ -33,8 +33,14 @@ function TopicList({ topics }: { topics: TopicSummary[] }) {
   return <Card className="list-card">{topics.length ? topics.map(t =>
     <Link className="topic-row" to={topicPath(t)} key={t.topic_id}><div><h3>{t.title}</h3>
       <small>{t.course_title}</small>
-      <div className="row wrap tags"><span>{t.quiz_count} quizzes</span><span>{t.debug_count} debugging</span><span>{t.industry_count} case studies</span></div>
+      <div className="row wrap tags"><span>{countLabel(t.quiz_count, "quiz")}</span>
+        <span>{countLabel(t.debug_count, "debugging challenge")}</span>
+        <span>{countLabel(t.industry_count, "case study")}</span></div>
     </div><ArrowRight size={18} className="trailing" /></Link>) : <p className="muted padded">No published topics yet.</p>}</Card>;
+}
+function countLabel(count: number, singular: string) {
+  const plural = singular === "case study" ? "case studies" : `${singular}s`;
+  return `${count} ${count === 1 ? singular : plural}`;
 }
 export function LiveDashboard() {
   return <LiveOverview renderTopics={topics => <TopicList topics={topics} />} />;
@@ -50,7 +56,11 @@ export function LiveReviewQueue() {
   const [error, setError] = useState("");
   async function act(item: ReviewRow, action: "mark_reviewed" | "snooze" | "dismiss") {
     setBusy(true); setError("");
-    try { await progressAdapter.act(item.id, action); report.refresh(); options.refresh(); }
+    try {
+      await progressAdapter.act(item.id, action);
+      window.dispatchEvent(new Event("lyceumx:review-queue-updated"));
+      report.refresh(); options.refresh();
+    }
     catch (e) { setError(e instanceof Error ? e.message : "Unable to update review."); }
     finally { setBusy(false); }
   }
@@ -108,6 +118,7 @@ export function LiveReviewItemPage() {
     setBusy(true); setError(""); setNotice("");
     try {
       await progressAdapter.act(item.id, action);
+      window.dispatchEvent(new Event("lyceumx:review-queue-updated"));
       setNotice(action === "mark_reviewed" ? "Marked reviewed; the next review is scheduled."
         : action === "snooze" ? "Snoozed for 3 days." : "Dismissed from the queue.");
       report.refresh();
@@ -117,7 +128,11 @@ export function LiveReviewItemPage() {
   const retry = async () => {
     if (selected === null) return;
     setBusy(true); setError("");
-    try { setRetried(await progressAdapter.reviewRetry(item.id, selected)); report.refresh(); }
+    try {
+      setRetried(await progressAdapter.reviewRetry(item.id, selected));
+      window.dispatchEvent(new Event("lyceumx:review-queue-updated"));
+      report.refresh();
+    }
     catch (e) { setError(e instanceof Error ? e.message : "Unable to check this answer."); }
     finally { setBusy(false); }
   };

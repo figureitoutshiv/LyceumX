@@ -1864,6 +1864,17 @@ dialog > p {
   padding: 4px 10px;
   font-weight: 700;
 }
+.overview-streak-count.is-idle {
+  color: var(--muted-ink);
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+}
+.overview-today-label {
+  min-height: 1em;
+  color: var(--on-surface);
+  font-size: 10px;
+  font-weight: 600;
+}
 
 .overview-week {
   display: grid;
@@ -1934,5 +1945,31 @@ dialog > p {
 @media (max-width: 479px) {
   .overview-task .button {
     width: 100%;
+  }
+}
+.dashboard-layout {
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr);
+  gap: 16px;
+}
+.dashboard-main,
+.dashboard-side {
+  gap: 16px;
+}
+@media (max-width: 900px) {
+  .dashboard-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dashboard-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .dashboard-side > .overview-topics {
+    grid-row: span 2;
+  }
+}
+@media (max-width: 600px) {
+  .dashboard-side {
+    display: flex;
   }
 }

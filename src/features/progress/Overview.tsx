@@ -73,14 +73,18 @@ export function Overview({ calendar, name, task, due, summary, topics, startTask
   }
 
   const days = calendar.streak_days;
+  const firstName = name.trim().replace(/^(student|learner)\s+/i, "").split(/\s+/)[0] ?? "";
+  const greeting = summary.topics_started > 0 ? "Welcome back" : "Welcome";
   return <>
-    <PageTitle title={name ? `Welcome, ${name}` : "Overview"} />
+    <PageTitle title={firstName ? `${greeting}, ${firstName}` : "Overview"} />
     <div className="dashboard-layout">
       <div className="dashboard-main">
         <Card className="overview-streak" aria-labelledby="overview-streak-title">
           <div className="row between wrap">
             <h2 id="overview-streak-title">Your Streak</h2>
-            <span className="overview-streak-count"><Flame size={19} aria-hidden="true" /> {days} {days === 1 ? "day" : "days"}</span>
+            <span className={`overview-streak-count${days > 0 ? " is-active" : " is-idle"}`}>
+              <Flame size={19} aria-hidden="true" /> {days}-day streak
+            </span>
           </div>
           <ul className="overview-week" aria-label="Study activity over the last seven days">
             {calendar.study_week.map(day => {
@@ -92,6 +96,7 @@ export function Overview({ calendar, name, task, due, summary, topics, startTask
                   aria-label={`${dayLabel.format(date)}${today ? ", today" : ""}, ${day.studied ? "studied" : "no study recorded"}`}>
                   {day.studied ? <Check size={14} aria-hidden="true" /> : <span aria-hidden="true" />}
                 </span>
+                {today && <small className="overview-today-label">Today</small>}
               </li>;
             })}
           </ul>
