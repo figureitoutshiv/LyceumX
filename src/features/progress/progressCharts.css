@@ -1,4 +1,75 @@
 .progress-chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.progress-dashboard { display: grid; gap: 20px; min-width: 0; }
+.progress-dashboard-header { display: flex; align-items: end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.progress-dashboard-header .page-title { margin: 0; }
+.progress-dashboard-header .page-title h1 { font-size: 24px; }
+.progress-dashboard-header .page-title p { font-size: 13px; }
+.progress-dashboard-filters { display: flex; gap: 10px; flex-wrap: wrap; }
+.progress-dashboard-filters select { min-width: 145px; max-width: 260px; height: 34px; font-size: 12px; }
+.progress-dashboard-filters label { font-size: 11px; color: var(--muted-ink); }
+.progress-dashboard .card { padding: 18px; border-radius: 10px; background: linear-gradient(145deg, color-mix(in srgb, var(--surface-secondary) 35%, var(--surface)), var(--surface)); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--border) 30%, transparent); }
+.progress-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.progress-dashboard .progress-kpi { gap: 10px; border-bottom: 2px solid color-mix(in srgb, var(--accent) 40%, var(--border)); }
+.progress-kpi-label { display: flex; align-items: center; gap: 9px; color: var(--accent); }
+.progress-kpi-label h3 { font-size: 10px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted-ink); }
+.progress-kpi-value { font-size: 32px; line-height: 1.15; font-weight: 600; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.progress-kpi small { font-size: 11px; }
+.progress-dashboard-main { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+.progress-dashboard .progress-chart-grid { gap: 14px; }
+.progress-dashboard .progress-chart-card > div:first-child h3, .progress-panel-heading h3 { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.progress-dashboard .progress-chart-card > div > p { font-size: 12px; }
+.progress-dashboard .progress-donut-layout { flex: 1; gap: 20px; padding: 8px 0; }
+.progress-dashboard .progress-donut { width: 148px; flex-basis: 148px; }
+.progress-dashboard .progress-score-chart { height: 178px; }
+.progress-dashboard .progress-score-detail { padding: 10px 12px; border: 0; }
+.progress-dashboard .progress-score-detail strong { font-size: 12px; }
+.progress-dashboard .progress-score-detail small { font-size: 11px; }
+.progress-panel-heading, .progress-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.progress-panel-tag { font-size: 10px; color: var(--muted-ink); }
+.progress-panel-note { margin: 0; border-top: 1px solid var(--border); padding-top: 12px; font-size: 12px; color: var(--muted-ink); line-height: 1.5; }
+.progress-dashboard .progress-focus-panel, .progress-dashboard .progress-activity-panel { gap: 10px; }
+.progress-focus-panel > p { margin: 0; font-size: 12px; }
+.progress-focus-list, .progress-activity-list { display: grid; }
+.progress-focus-row, .progress-activity-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); min-width: 0; }
+.progress-focus-row:last-child, .progress-activity-row:last-child { border-bottom: 0; }
+.progress-focus-row > div, .progress-activity-row > div { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.progress-focus-row strong, .progress-activity-row a { font-size: 13px; overflow-wrap: anywhere; }
+.progress-focus-row small, .progress-activity-row small { font-size: 11px; }
+.progress-focus-number { color: var(--muted-ink); font-size: 11px; font-family: var(--font-code); }
+.progress-focus-score { font-size: 12px; color: var(--pending); font-variant-numeric: tabular-nums; }
+.progress-panel-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; border-top: 1px solid var(--border); padding-top: 12px; font-size: 12px; }
+.progress-activity-icon { width: 30px; height: 30px; display: grid; place-items: center; background: var(--surface-secondary); color: var(--muted-ink); border-radius: 6px; flex-shrink: 0; }
+.progress-activity-outcome { font-size: 11px; color: var(--muted-ink); max-width: 110px; text-align: right; text-transform: capitalize; }
+.progress-history-disclosure { border-top: 1px solid var(--border); padding-top: 10px; margin-top: auto; }
+.progress-history-disclosure > summary { cursor: pointer; color: var(--muted-ink); font-size: 12px; padding: 3px 0; }
+.progress-history-disclosure > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.progress-course-breakdown { display: grid; gap: 18px; padding-top: 16px; }
+.progress-dashboard-section { display: grid; gap: 14px; }
+.progress-section-heading h2 { font-size: 15px; margin: 4px 0 0; }
+.progress-section-heading > small { font-size: 11px; }
+.progress-dashboard .learning-signals > .metrics-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.progress-dashboard .learning-signals .metric-card h3 { font-size: 12px; }
+.progress-dashboard .learning-signals .stat { font-size: 28px; }
+.progress-dashboard .learning-signals .metric-card small { font-size: 11px; line-height: 1.6; }
+.progress-dashboard .learning-signals .metric-empty { font-size: 16px; }
+@media (max-width: 1100px) {
+  .progress-dashboard-header { align-items: start; }
+  .progress-dashboard-main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .progress-dashboard .progress-donut-layout { gap: 12px; }
+  .progress-dashboard .progress-donut { width: 120px; flex-basis: 120px; }
+}
+@media (max-width: 800px) {
+  .progress-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .progress-dashboard-main, .progress-dashboard .learning-signals > .metrics-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .progress-dashboard-filters { width: 100%; }
+  .progress-dashboard-filters > * { flex: 1; min-width: 0; }
+  .progress-dashboard-filters select { min-width: 0; width: 100%; }
+  .progress-dashboard .card { padding: 14px; }
+  .progress-kpi-label { align-items: start; }
+  .progress-kpi-label svg { flex-shrink: 0; }
+}
 .progress-concepts-disclosure > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; border-radius: var(--radius-control); }
 .progress-concepts-disclosure > summary::-webkit-details-marker { display: none; }
 .progress-concepts-disclosure > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }

@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { Card, FormField, formatDate } from "../../components/ui";
 import "./progressCharts.css";
 
 type Slice = { label: string; value: number; color: string };
-export function ProgressDonut({ title, detail, slices, unit }: {
-  title: string; detail: string; slices: Slice[]; unit: string;
+export function ProgressDonut({ title, detail, slices, unit, children }: {
+  title: string; detail: string; slices: Slice[]; unit: string; children?: ReactNode;
 }) {
   const total = slices.reduce((sum, slice) => sum + slice.value, 0);
   const circumference = 2 * Math.PI * 58;
@@ -32,6 +32,7 @@ export function ProgressDonut({ title, detail, slices, unit }: {
       </ul>
     </div>
     {!total && <small>No data yet. Your chart will fill as you learn.</small>}
+    {children}
   </Card>;
 }
 

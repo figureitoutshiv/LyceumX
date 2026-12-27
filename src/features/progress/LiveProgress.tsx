@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { LiveOverview } from "./Overview";
 import { AccuracyBars, ProgressDonut, QuizScoreChart } from "./ProgressCharts";
+import { PracticeFocus, ProgressActivity, ProgressMetrics } from "./ProgressDashboardPanels";
 import { AsyncState, Button, Card, FormField, LinkButton, PageTitle, ProgressStrip, formatDate } from "../../components/ui";
 import { progressAdapter, type LearningInsights, type ReviewRow, type TopicSummary } from "../../services/api/progressAdapter";
 
@@ -213,71 +214,68 @@ export function LiveProgressPage() {
   const report = useReport(useCallback(() => progressAdapter.progress(course, since(range)), [course, range]));
   const learning = useReport(useCallback(() => progressAdapter.learningInsights(course, since(range)), [course, range]));
   const d = report.data;
-  // Tolerate an older backend that does not return the newest evidence fields yet.
   const quiz = d?.quiz ?? { attempts: 0, correct: 0, questions_answered: 0 };
-  return <>
-    <PageTitle title="Your progress" detail="Activity completion and the evidence behind it." />
-    <Card className="filters"><FormField label="Course"><select value={course} onChange={e => setCourse(e.target.value)}>
-      <option value="">All courses</option>{d?.course_options.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
-    </select></FormField><RangeField value={range} onChange={setRange} /></Card>
+  return <div className="progress-dashboard">
+    <div className="progress-dashboard-header">
+      <PageTitle title="Your progress" detail="A clearer picture of what you’ve practiced and what to learn next." />
+      <div className="progress-dashboard-filters">
+        <FormField label="Course"><select value={course} onChange={e => setCourse(e.target.value)}>
+          <option value="">All courses</option>{d?.course_options.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
+        </select></FormField>
+        <RangeField value={range} onChange={setRange} />
+      </div>
+    </div>
     <ReportState {...report} retry={report.refresh} />
     {d && <>
-      <section className="section">
-        <h2>Activity completion</h2>
-        <p className="muted">A submitted quiz, a read case or a finished lab counts as completion. It does not by itself show that a concept is understood.</p>
-        <div className="grid metrics-grid">{[
-          ["Topics started", d.topics_started], ["Topics completed", d.topics_completed],
-          ["Quiz attempts submitted", d.quiz_attempts], ["Case studies read", d.case_studies_read],
-        ].map(([label, n]) => <Card className="metric-card" key={label}><h3>{label}</h3><strong className="stat">{n}</strong></Card>)}</div>
-      </section>
-      <section className="section">
-        <h2>Evidence of understanding</h2>
-        <p className="muted">Counts from graded work, not mastery percentages. Fewer than five graded answers is too little evidence to draw a conclusion.</p>
-        <div className="progress-chart-grid">
-          <ProgressDonut title="Quiz answer outcomes" detail={`Across ${quiz.attempts} submitted attempts in this date range.`} unit="answers"
-            slices={[
-              { label: "Correct", value: quiz.correct, color: "var(--accent)" },
-              { label: "Incorrect / unanswered", value: Math.max(0, quiz.questions_answered - quiz.correct), color: "var(--pending)" },
-            ]} />
-          <ProgressDonut title="Debugging solves" detail={`${d.solutions_reviewed ?? 0} solutions reviewed separately, excluded from this chart. Independent solves use no hints.`} unit="solves"
-            slices={[
-              { label: "Independent solves", value: d.independent_debug_solves, color: "var(--accent)" },
-              { label: "Solved with hints", value: d.assisted_debug_solves, color: "var(--pending)" },
-            ]} />
-        </div>
+      <ProgressMetrics data={d} />
+      <div className="progress-dashboard-main">
         <QuizScoreChart attempts={d.history.filter(h => h.type === "quiz" && h.correct !== null && h.total !== null)
           .map(h => ({ id: h.id, title: h.title, at: h.at, correct: h.correct!, total: h.total! }))} />
-      </section>
-      <section className="section">
-        <h2>Learning signals</h2>
-        <p className="muted">These describe the answers and retries in this date range. They are learning evidence, not a mastery score.</p>
-        {learning.loading && <AsyncState kind="loading" title="Loading learning signals" />}
-        {learning.error && <AsyncState kind="error" title="Learning signals unavailable" detail={learning.error} retry={learning.refresh} />}
-        {learning.data && <LearningSignals data={learning.data} />}
-      </section>
-      <section className="section"><h2>Current course completion</h2>
-        <p className="muted">Current status of published topics in the selected course, across all time.</p>
-        <div className="progress-chart-grid">
-        <ProgressDonut title="Topic completion" detail="Completed topics and topics still to finish." unit="topics" slices={[
+        <ProgressDonut title="Course completion" detail="Current published topics · all time" unit="topics" slices={[
           { label: "Completed", value: d.courses.reduce((sum, c) => sum + c.completed, 0), color: "var(--accent)" },
           { label: "In progress", value: d.courses.reduce((sum, c) => sum + Math.max(0, c.started - c.completed), 0), color: "var(--pending)" },
           { label: "Not started", value: d.courses.reduce((sum, c) => sum + Math.max(0, c.topics - c.started), 0), color: "var(--secondary-text)" },
-        ]} />
-        <Card>{d.courses.length ? d.courses.map(c =>
-        <div className="stack" key={c.id}><h3>{c.title}</h3>
-          <ProgressStrip label="Topics completed" value={c.completed} total={c.topics} />
-          <small>{c.started} topics started</small></div>) : <p>No published courses.</p>}</Card></div></section>
-      <section className="section"><Card>
-        <AccuracyBars rows={d.concepts} sortable collapsible />
-        {!d.concepts.length && <LinkButton to="/library" variant="secondary">Start a short practice session</LinkButton>}
-      </Card></section>
-      <section className="section"><h2>Recent activity</h2><Card className="list-card">{d.history.length ? d.history.map(h =>
-        <div key={h.id} className="list-row"><Link className="text-link" to={`/learn/${h.course_slug}/${h.topic_slug}/${h.type}`}>{h.title}</Link>
-          <p>{h.type} · {h.correct !== null ? `${h.correct}/${h.total}` : h.outcome?.replaceAll("_", " ")} · {formatDate(h.at)}</p>
-        </div>) : <div className="stack"><p>No activity in this range.</p>
-          <LinkButton to="/library" variant="secondary">Browse topics</LinkButton></div>}</Card></section>
+        ]}>
+          <details className="progress-history-disclosure">
+            <summary>View course breakdown ({d.courses.length})</summary>
+            <div className="progress-course-breakdown">{d.courses.length ? d.courses.map(c =>
+              <div className="stack" key={c.id}><strong>{c.title}</strong>
+                <ProgressStrip label="Topics completed" value={c.completed} total={c.topics} />
+                <small>{c.started} topics started</small>
+              </div>) : <p>No published courses.</p>}</div>
+          </details>
+          <p className="progress-panel-note">Completion records finished activities. Understanding grows through practice and review.</p>
+        </ProgressDonut>
+        <PracticeFocus concepts={d.concepts} />
+        <ProgressActivity history={d.history} />
+      </div>
+      <section className="progress-dashboard-section" aria-label="Learning outcomes">
+        <div className="progress-section-heading"><h2>Learning outcomes</h2><small>Within your selected date range</small></div>
+        <div className="progress-chart-grid">
+          <ProgressDonut title="Quiz answer outcomes" detail={"Across " + quiz.attempts + " submitted attempts"} unit="answers" slices={[
+            { label: "Correct", value: quiz.correct, color: "var(--accent)" },
+            { label: "Incorrect / unanswered", value: Math.max(0, quiz.questions_answered - quiz.correct), color: "var(--pending)" },
+          ]} />
+          <ProgressDonut title="Debugging solves" detail="Independent solves use no hints" unit="solves" slices={[
+            { label: "Independent solves", value: d.independent_debug_solves, color: "var(--accent)" },
+            { label: "Solved with hints", value: d.assisted_debug_solves, color: "var(--pending)" },
+          ]}>
+            <p className="progress-panel-note">{d.solutions_reviewed ?? 0} solutions reviewed separately, excluded from this chart.</p>
+          </ProgressDonut>
+        </div>
+      </section>
+      <section className="progress-dashboard-section" aria-label="Learning insights">
+        <div className="progress-section-heading"><h2>Learning insights</h2><small>Evidence from answers and retries</small></div>
+        {learning.loading && <AsyncState kind="loading" title="Loading learning signals" />}
+        {learning.error && <AsyncState kind="error" title="Learning signals unavailable" detail={learning.error} retry={learning.refresh} />}
+        {learning.data && <LearningSignals data={learning.data} />}
+        <Card>
+          <AccuracyBars rows={d.concepts} sortable collapsible />
+          {!d.concepts.length && <LinkButton to="/library" variant="secondary">Start a short practice session</LinkButton>}
+        </Card>
+      </section>
     </>}
-  </>;
+  </div>;
 }
 function wilson95(correct: number, n: number): [number, number] | null {
   if (!n) return null;
