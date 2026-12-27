@@ -1977,6 +1977,17 @@ dialog > p {
 .retry-prompt {
   margin-top: 10px;
 }
+.quiz-runner-grid {
+  align-items: start;
+}
+.quiz-runner-sidebar {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.quiz-runner-sidebar .question-coach {
+  overflow-wrap: anywhere;
+}
 .retry-prompt p {
   max-width: 68ch;
 }
@@ -2002,9 +2013,4 @@ dialog > p {
 }
 .learning-signals .confidence-evidence .report-row {
   padding: 8px 0;
-}
-@media (max-width: 767px) {
-  .question-coach {
-    order: 3;
-  }
 }

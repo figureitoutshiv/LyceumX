@@ -654,7 +654,7 @@ function RunnerBody({
         total={attempt.questions.length}
         label="Questions answered"
       />
-      <div className="grid focus-grid">
+      <div className="grid focus-grid quiz-runner-grid">
         <Card>
           <div className="row between wrap">
             <small>
@@ -732,61 +732,6 @@ function RunnerBody({
               {working ? "Checking…" : "Check answer"}
             </Button>
           )}
-          {feedback && !retrying && (
-            <div className={`notice ${feedback.correct ? "notice-success" : "notice-error"}`}>
-              <strong>{feedback.correct
-                ? retryFeedback[questionId] ? "Correct on retry" : "Correct"
-                : retryFeedback[questionId] ? "Not quite yet" : "Not quite"}</strong>
-              {answerRevealed ? <>
-                <p><strong>Answer:</strong> {displaySelection(question, feedback.correct_option)}</p>
-                <p>{feedback.explanation}</p>
-                {feedback.misconception && <p><strong>Why this is easy to miss:</strong> {feedback.misconception}</p>}
-                {feedback.revisit_concept && <p><small>Concept to revisit: {feedback.revisit_concept}</small></p>}
-              </> : <p>{feedback.correct
-                ? "Good work. Open the explanation when you’re ready to review the reasoning."
-                : "Take another look at the rule being tested, or reveal the answer when you’re ready."}</p>}
-            </div>
-          )}
-          {feedback && !retrying && !answerRevealed && (
-            <div className="row wrap practice-feedback-actions">
-              {!feedback.correct && <Button variant="secondary" onClick={() => {
-                setRetrySelections(previous => ({
-                  ...previous,
-                  [questionId]: retryLastSelections[questionId] ?? answer.selected_option,
-                }));
-                setRetryConfidence(previous => ({ ...previous, [questionId]: answer.confidence }));
-                setRetryMode(previous => ({ ...previous, [questionId]: true }));
-              }}>{retryFeedback[questionId] ? "Try another answer" : "Retry question"}</Button>}
-              <Button variant={feedback.correct ? "secondary" : "ghost"}
-                onClick={() => setRevealed(previous => ({ ...previous, [questionId]: true }))}>
-                See Answer
-              </Button>
-            </div>
-          )}
-          {retrying && (
-            <div className="notice retry-prompt">
-              <strong>Try a different answer</strong>
-              <p>Your first answer is saved. This retry is recorded separately, so your first-try result stays honest.</p>
-              <div className="row wrap">
-                <Button variant="secondary" disabled={blocked
-                  || !options(retrySelections[questionId] ?? answer.selected_option).length
-                  || sameSelection(retrySelections[questionId] ?? answer.selected_option,
-                    retryLastSelections[questionId] ?? answer.selected_option)}
-                  onClick={() => void checkRetry()}>{working ? "Checking retry…" : "Check retry"}</Button>
-                <Button variant="ghost" disabled={blocked} onClick={() => setRetryMode(previous => ({ ...previous, [questionId]: false }))}>Cancel</Button>
-              </div>
-            </div>
-          )}
-          {feedback && answerRevealed && !feedback.correct && (
-            <div className="row wrap">
-              <LinkButton to={`/topics/${topic.id}`} variant="secondary">Review the lesson</LinkButton>
-              {attempt.guest ? (
-                <Link className="text-link" to={`/auth/sign-in?next=${encodeURIComponent(path)}`}>
-                  Sign in to save your progress
-                </Link>
-              ) : <LinkButton to="/review" variant="secondary">Open review queue</LinkButton>}
-            </div>
-          )}
           {attempt.guest && (
             <p className="muted">
               This guest sample is temporary and is not saved to your account.{" "}
@@ -812,56 +757,109 @@ function RunnerBody({
             </Button>
           </div>
         </Card>
-        <Card>
-          <h3>Question navigator</h3>
-          <div className="question-grid">
-            {attempt.questions.map((q, i) => {
-              const a = attempt.answers.find((x) => x.question_id === q.id);
-              return (
-                <button
-                  key={q.id}
-                  aria-label={`Question ${i + 1}${a?.flagged ? ", flagged" : ""}`}
-                  className={`question-index ${index === i ? "current" : ""} ${a?.selected_option != null ? "answered" : ""}`}
-                  disabled={blocked || retrying}
-                  onClick={() => setIndex(i)}
-                >
-                  {i + 1}
-                  {a?.flagged && <Flag size={10} />}
-                </button>
-              );
-            })}
-          </div>
-          <div className="stack muted">
-            <span>● Answered ({answered})</span>
-            <span>○ Unanswered ({attempt.questions.length - answered})</span>
-            <span>
-              ⚑ Flagged ({attempt.answers.filter((a) => a.flagged).length})
-            </span>
-          </div>
-          <Button
-            className="full space-top"
-            disabled={blocked || retrying}
-            onClick={() => setConfirm(true)}
-          >
-            {attempt.guest ? "Finish sample" : "Submit attempt"}
-          </Button>
-        </Card>
-        <Card className="question-coach">
-          <h3>Reason it out</h3>
-          <p><strong>Concept:</strong> {question.concept_tag}</p>
-          {feedback && !answerRevealed ? <p>
-            Before retrying, name the rule in your own words and test each choice against it. You can reveal the answer whenever you’re ready.
-          </p> : answerRevealed ? <p>
-            Compare the explanation with your reasoning. Try to state one rule you can reuse on a new question.
-          </p> : <ol>
-            <li>Identify the rule this question tests.</li>
-            <li>Check each option against that rule.</li>
-            <li>Choose your answer, then record your confidence.</li>
-          </ol>}
-          {retryFeedback[questionId] && <small>{attempt.guest
-            ? `Retry ${retryFeedback[questionId].retry_no} kept for this guest session.`
-            : `Retry ${retryFeedback[questionId].retry_no} saved for your learning summary.`}</small>}
-        </Card>
+        <aside className="quiz-runner-sidebar" aria-label="Question navigation and feedback">
+          <Card>
+            <h3>Question navigator</h3>
+            <div className="question-grid">
+              {attempt.questions.map((q, i) => {
+                const a = attempt.answers.find((x) => x.question_id === q.id);
+                return (
+                  <button
+                    key={q.id}
+                    aria-label={`Question ${i + 1}${a?.flagged ? ", flagged" : ""}`}
+                    className={`question-index ${index === i ? "current" : ""} ${a?.selected_option != null ? "answered" : ""}`}
+                    disabled={blocked || retrying}
+                    onClick={() => setIndex(i)}
+                  >
+                    {i + 1}
+                    {a?.flagged && <Flag size={10} />}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="stack muted">
+              <span>● Answered ({answered})</span>
+              <span>○ Unanswered ({attempt.questions.length - answered})</span>
+              <span>
+                ⚑ Flagged ({attempt.answers.filter((a) => a.flagged).length})
+              </span>
+            </div>
+            <Button
+              className="full space-top"
+              disabled={blocked || retrying}
+              onClick={() => setConfirm(true)}
+            >
+              {attempt.guest ? "Finish sample" : "Submit attempt"}
+            </Button>
+          </Card>
+          <Card className="question-coach">
+            <h3>{feedback ? "Answer & explanation" : "Reason it out"}</h3>
+            <p><strong>Concept:</strong> {question.concept_tag}</p>
+            {feedback && !retrying && (
+              <div className={`notice ${feedback.correct ? "notice-success" : "notice-error"}`}>
+                <strong>{feedback.correct
+                  ? retryFeedback[questionId] ? "Correct on retry" : "Correct"
+                  : retryFeedback[questionId] ? "Not quite yet" : "Not quite"}</strong>
+                {answerRevealed ? <>
+                  <p><strong>Answer:</strong> {displaySelection(question, feedback.correct_option)}</p>
+                  <p>{feedback.explanation}</p>
+                  {feedback.misconception && <p><strong>Why this is easy to miss:</strong> {feedback.misconception}</p>}
+                  {feedback.revisit_concept && <p><small>Concept to revisit: {feedback.revisit_concept}</small></p>}
+                </> : <p>{feedback.correct
+                  ? "Good work. Open the explanation when you’re ready to review the reasoning."
+                  : "Take another look at the rule being tested, or reveal the answer when you’re ready."}</p>}
+              </div>
+            )}
+            {feedback && !retrying && !answerRevealed && (
+              <div className="row wrap practice-feedback-actions">
+                {!feedback.correct && <Button variant="secondary" onClick={() => {
+                  setRetrySelections(previous => ({
+                    ...previous,
+                    [questionId]: retryLastSelections[questionId] ?? answer.selected_option,
+                  }));
+                  setRetryConfidence(previous => ({ ...previous, [questionId]: answer.confidence }));
+                  setRetryMode(previous => ({ ...previous, [questionId]: true }));
+                }}>{retryFeedback[questionId] ? "Try another answer" : "Retry question"}</Button>}
+                <Button variant={feedback.correct ? "secondary" : "ghost"}
+                  onClick={() => setRevealed(previous => ({ ...previous, [questionId]: true }))}>
+                  See Answer
+                </Button>
+              </div>
+            )}
+            {retrying && (
+              <div className="notice retry-prompt">
+                <strong>Try a different answer</strong>
+                <p>Your first answer is saved. This retry is recorded separately, so your first-try result stays honest.</p>
+                <div className="row wrap">
+                  <Button variant="secondary" disabled={blocked
+                    || !options(retrySelections[questionId] ?? answer.selected_option).length
+                    || sameSelection(retrySelections[questionId] ?? answer.selected_option,
+                      retryLastSelections[questionId] ?? answer.selected_option)}
+                    onClick={() => void checkRetry()}>{working ? "Checking retry…" : "Check retry"}</Button>
+                  <Button variant="ghost" disabled={blocked} onClick={() => setRetryMode(previous => ({ ...previous, [questionId]: false }))}>Cancel</Button>
+                </div>
+              </div>
+            )}
+            {feedback && answerRevealed && !feedback.correct && (
+              <div className="row wrap">
+                <LinkButton to={`/topics/${topic.id}`} variant="secondary">Review the lesson</LinkButton>
+                {attempt.guest ? (
+                  <Link className="text-link" to={`/auth/sign-in?next=${encodeURIComponent(path)}`}>
+                    Sign in to save your progress
+                  </Link>
+                ) : <LinkButton to="/review" variant="secondary">Open review queue</LinkButton>}
+              </div>
+            )}
+            {!feedback && <ol>
+              <li>Identify the rule this question tests.</li>
+              <li>Check each option against that rule.</li>
+              <li>Choose your answer, then record your confidence.</li>
+            </ol>}
+            {retryFeedback[questionId] && <small>{attempt.guest
+              ? `Retry ${retryFeedback[questionId].retry_no} kept for this guest session.`
+              : `Retry ${retryFeedback[questionId].retry_no} saved for your learning summary.`}</small>}
+          </Card>
+        </aside>
       </div>
       {confirm && (
         <Confirm
