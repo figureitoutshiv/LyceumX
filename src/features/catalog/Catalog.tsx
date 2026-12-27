@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LessonPanel } from "./Lesson";
 import {
   BookOpen,
@@ -10,6 +10,7 @@ import {
   Search,
   ChevronDown,
   Play,
+  CheckCircle2,
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { useMock } from "../../app/MockStateContext";
@@ -18,6 +19,7 @@ import {
   AsyncState,
   Button,
   Card,
+  Dialog,
   LinkButton,
   PageTitle,
   ProgressStrip,
@@ -29,6 +31,7 @@ import { visibleAttempts } from "../../services/api";
 import { useCatalog } from "./useCatalog";
 import { findCatalogTopic } from "../../services/api/catalogAdapter";
 import { isSupabaseConfigured } from "../../lib/supabase/client";
+import { enrollmentAdapter } from "../../services/api/enrollmentAdapter";
 
 export function Landing() {
   const { result, retry } = useCatalog();
@@ -266,6 +269,23 @@ export function CourseOverview() {
   const { state } = useMock();
   const { result, retry } = useCatalog();
   const [closed, setClosed] = useState<string[]>([]);
+  const [enrolled, setEnrolled] = useState(false);
+  const [enrollmentsReady, setEnrollmentsReady] = useState(false);
+  const [confirmEnroll, setConfirmEnroll] = useState(false);
+  const [enrolling, setEnrolling] = useState(false);
+  const [enrollmentError, setEnrollmentError] = useState("");
+  const userId = state.user?.email;
+  useEffect(() => {
+    let active = true;
+    if (!userId) { setEnrolled(false); setEnrollmentsReady(true); return () => { active = false; }; }
+    setEnrollmentsReady(false);
+    void enrollmentAdapter.list().then(items => {
+      if (active) { setEnrolled(items.includes(courseId ?? "")); setEnrollmentsReady(true); }
+    }, error => {
+      if (active) { setEnrollmentError(error instanceof Error ? error.message : "Could not check enrollment."); setEnrollmentsReady(true); }
+    });
+    return () => { active = false; };
+  }, [courseId, userId]);
   if (result.status === "loading")
     return <AsyncState kind="loading" title="Loading course" />;
   if (result.status === "error")
@@ -294,16 +314,31 @@ export function CourseOverview() {
     (a) => !a.completed && list.some((t) => t.id === a.topicId),
   );
   const name = list.find((t) => t.id === resume?.topicId)?.title;
+  const enroll = async () => {
+    setEnrolling(true);
+    setEnrollmentError("");
+    try { await enrollmentAdapter.enroll(course.id); setEnrolled(true); setConfirmEnroll(false); }
+    catch (error) { setEnrollmentError(error instanceof Error ? error.message : "Could not enroll in this course."); }
+    finally { setEnrolling(false); }
+  };
   return (
     <>
       <Link to="/library" className="text-link">
         ← Back to library
       </Link>
       <PageTitle title={course.title} detail={course.description} />
+      {state.user?.role === "student" && <Card className={`course-enrollment ${enrolled ? "is-enrolled" : ""}`}>
+        <div><strong>{enrolled ? "You’re enrolled" : "Start learning in this course"}</strong>
+          <p className="muted">{enrolled ? "Your activities are unlocked and this course appears in your progress." : "Enroll to unlock quizzes, debugging challenges, and course progress tracking."}</p></div>
+        {enrollmentsReady && (enrolled
+          ? <span className="course-enrolled-label"><CheckCircle2 size={16} /> Enrolled</span>
+          : <Button onClick={() => setConfirmEnroll(true)}>Enroll in course</Button>)}
+        {enrollmentError && <p className="notice notice-error" role="alert">{enrollmentError}</p>}
+      </Card>}
       <small>
         {course.modules.length} modules · {list.length} published topics
       </small>
-      {resume && (
+      {enrolled && resume && (
         <Card className="hero-card">
           <small>Resume last incomplete activity</small>
           <h2>{name} — MCQ test</h2>
@@ -378,6 +413,12 @@ export function CourseOverview() {
           </Card>
         ))}
       </section>
+      {confirmEnroll && <Dialog title={`Enroll in ${course.title}?`} onClose={() => { if (!enrolling) setConfirmEnroll(false); }}>
+        <p>This will add the course to your learning progress and unlock its learning activities.</p>
+        {enrollmentError && <p role="alert" className="notice notice-error">{enrollmentError}</p>}
+        <div className="row wrap"><Button variant="secondary" disabled={enrolling} onClick={() => setConfirmEnroll(false)}>Cancel</Button>
+          <Button disabled={enrolling} onClick={() => void enroll()}>{enrolling ? "Enrolling…" : "Confirm enrollment"}</Button></div>
+      </Dialog>}
     </>
   );
 }
@@ -517,6 +558,7 @@ export function TopicWorkspace() {
           <h2>Learning activities</h2>
           <small>Complete in any order</small>
         </div>
+        <EnrolledActivityAccess courseSlug={topic.courseId}>
         <div className="grid three">
           <ActivityCard
             icon={<ClipboardList />}
@@ -646,12 +688,33 @@ export function TopicWorkspace() {
             }
           />
         </div>
+        </EnrolledActivityAccess>
       </section>
     </>
   );
 }
 function StatusUnavailable() {
   return <small>Coming soon</small>;
+}
+function EnrolledActivityAccess({ courseSlug, children }: { courseSlug: string; children: React.ReactNode }) {
+  const { state } = useMock();
+  const [status, setStatus] = useState<"loading" | "enrolled" | "not-enrolled" | "error">(
+    state.user?.role === "student" ? "loading" : "enrolled",
+  );
+  useEffect(() => {
+    let active = true;
+    if (state.user?.role !== "student") { setStatus("enrolled"); return () => { active = false; }; }
+    void enrollmentAdapter.list().then(items => { if (active) setStatus(items.includes(courseSlug) ? "enrolled" : "not-enrolled"); },
+      () => { if (active) setStatus("error"); });
+    return () => { active = false; };
+  }, [courseSlug, state.user?.email, state.user?.role]);
+  if (status === "loading") return <AsyncState kind="loading" title="Checking course enrollment" />;
+  if (status === "enrolled") return <>{children}</>;
+  return <Card className="course-enrollment-required">
+    <strong>{status === "error" ? "Enrollment status unavailable" : "Enroll to unlock course activities"}</strong>
+    <p className="muted">{status === "error" ? "Refresh the page and try again." : "Quizzes and other course activities are available after you enroll."}</p>
+    <LinkButton to={`/courses/${courseSlug}`}>Open course to enroll <ArrowRight size={16} /></LinkButton>
+  </Card>;
 }
 export function topicContext(topic: Topic, courseTitle?: string) {
   return `${courseTitle ?? "Course"} › ${topic.title}`;

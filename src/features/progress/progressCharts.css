@@ -1,5 +1,11 @@
 .progress-chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .progress-dashboard { display: grid; gap: 20px; min-width: 0; }
+.course-enrollment { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+.course-enrollment > div { flex: 1; min-width: 220px; }
+.course-enrollment p { margin: 5px 0 0; font-size: 13px; }
+.course-enrollment.is-enrolled { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+.course-enrolled-label { display: inline-flex; gap: 7px; align-items: center; color: var(--accent); font-size: 13px; font-weight: 600; }
+.course-enrollment-required { border-style: dashed; }
 .progress-dashboard-header { display: flex; align-items: end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
 .progress-dashboard-header .page-title { margin: 0; }
 .progress-dashboard-header .page-title h1 { font-size: 24px; }
