@@ -548,6 +548,191 @@ dialog > .row:first-child {
     flex: 1;
   }
 }
+
+/* Student overview: denser bento layout and explicit activity states. */
+.dashboard-layout {
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+  gap: 16px;
+}
+.dashboard-main,
+.dashboard-side {
+  gap: 14px;
+}
+.dashboard-card-heading,
+.dashboard-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dashboard-card-heading h2,
+.dashboard-section-heading h2 {
+  margin: 0;
+}
+.dashboard-streak {
+  gap: 12px;
+}
+.streak-badge,
+.review-count-badge,
+.task-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  color: var(--muted-ink);
+  background: var(--surface-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.streak-badge.is-active {
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 26%, var(--border));
+  background: var(--success-container);
+}
+.streak-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+.streak-day {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: var(--secondary-text);
+  font-size: 12px;
+}
+.streak-day.is-today .streak-day-name,
+.streak-day-today {
+  color: var(--on-surface);
+  font-size: 10px;
+  font-weight: 600;
+}
+.streak-day-mark {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--secondary-text);
+  background: var(--surface-secondary);
+}
+.streak-day-mark > span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.streak-day-mark.is-active {
+  color: var(--success);
+  border-color: var(--success);
+  background: var(--success-container);
+}
+.streak-day.is-today .streak-day-mark {
+  outline: 2px solid color-mix(in srgb, var(--accent) 48%, transparent);
+  outline-offset: 2px;
+}
+.dashboard-streak > p,
+.dashboard-review > p,
+.dashboard-task > p {
+  margin: 0;
+}
+.streak-unavailable {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.streak-placeholder {
+  min-height: 72px;
+}
+.dashboard-task {
+  align-content: start;
+  gap: 10px;
+  border-inline-start: 3px solid var(--accent);
+}
+.dashboard-task .task-context {
+  color: var(--secondary-text);
+}
+.dashboard-task .task-title {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: -0.025em;
+}
+.task-status {
+  color: var(--accent);
+}
+.task-actions {
+  margin-top: 4px;
+}
+.dashboard-review .button {
+  width: fit-content;
+}
+.review-count-badge {
+  min-width: 26px;
+  justify-content: center;
+  color: var(--accent);
+}
+.dashboard-section {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+.dashboard-section-heading .text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+.dashboard-side > .card:last-child .text-link {
+  align-self: flex-start;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (max-width: 900px) {
+  .dashboard-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dashboard-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .dashboard-side > .dashboard-section {
+    grid-row: span 2;
+  }
+}
+@media (max-width: 600px) {
+  .dashboard-side {
+    display: flex;
+  }
+  .streak-week {
+    gap: 3px;
+  }
+  .streak-day-mark {
+    width: 26px;
+    height: 26px;
+  }
+  .task-actions > .button {
+    flex: 1 1 auto;
+  }
+}
 @media (min-width: 768px) and (max-width: 900px) {
   .workspace-main {
     padding: 26px 24px 40px;

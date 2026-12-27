@@ -19,6 +19,12 @@ export type DashboardData = {
   due_count: number; latest_topics: TopicSummary[];
   summary: { topics_started: number; topics_completed: number; topics_available: number };
 };
+export type StudyWeekData = {
+  today: string;
+  week_start: string;
+  active_dates: string[];
+  streak_days: number;
+};
 type CourseOption = { id: string; title: string };
 export type ReviewRow = {
   id: string; source_type: "quiz" | "debug"; reason: string; due_at: string;
@@ -82,6 +88,9 @@ async function response<T>(request: PromiseLike<{ data: Json | null; error: { me
 }
 export const progressAdapter = {
   dashboard: () => response<DashboardData>(requireSupabase().rpc("get_student_dashboard")),
+  studyWeek: (timezone: string) => response<StudyWeekData>(
+    requireSupabase().rpc("get_student_study_week", { p_timezone: timezone }),
+  ),
   progress: (course: string, from: string | null, to: string | null = null) =>
     response<ProgressData>(requireSupabase().rpc("get_student_progress", { p_course_id: course || null, p_from: from, p_to: to })),
   review: (course: string, concept: string, activity: "" | "quiz" | "debug") =>

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight, Compass } from "lucide-react";
+import { ArrowRight, Check, Flame } from "lucide-react";
 import { AsyncState, Button, Card, FormField, LinkButton, PageTitle, ProgressStrip, formatDate } from "../../components/ui";
-import { progressAdapter, type ReviewRow, type TopicSummary } from "../../services/api/progressAdapter";
+import { preferredTimezone } from "../../lib/preferences";
+import { progressAdapter, type ReviewRow, type StudyWeekData, type TopicSummary } from "../../services/api/progressAdapter";
 
 function useReport<T>(load: () => Promise<T>) {
   const [revision, setRevision] = useState(0);
@@ -32,39 +33,105 @@ function TopicList({ topics }: { topics: TopicSummary[] }) {
   return <Card className="list-card">{topics.length ? topics.map(t =>
     <Link className="topic-row" to={topicPath(t)} key={t.topic_id}><div><h3>{t.title}</h3>
       <small>{t.course_title}</small>
-      <div className="row wrap tags"><span>{t.quiz_count} quizzes</span><span>{t.debug_count} debugging</span><span>{t.industry_count} case studies</span></div>
+      <div className="row wrap tags"><span>{countLabel(t.quiz_count, "quiz")}</span>
+        <span>{countLabel(t.debug_count, "debugging challenge")}</span>
+        <span>{countLabel(t.industry_count, "case study")}</span></div>
     </div><ArrowRight size={18} className="trailing" /></Link>) : <p className="muted padded">No published topics yet.</p>}</Card>;
+}
+function countLabel(count: number, singular: string) {
+  const plural = singular === "case study" ? "case studies" : `${singular}s`;
+  return `${count} ${count === 1 ? singular : plural}`;
+}
+function StudyWeek({ data, loading, error, retry }: {
+  data?: StudyWeekData; loading: boolean; error?: string; retry: () => void;
+}) {
+  const start = data ? new Date(`${data.week_start}T12:00:00Z`) : null;
+  const days = Array.from({ length: 7 }, (_, index) => {
+    const date = start ? new Date(start.getTime() + index * 86400000) : null;
+    const key = date?.toISOString().slice(0, 10) ?? "";
+    return { key, date, active: !!data?.active_dates.includes(key), today: data?.today === key };
+  });
+  return <Card className="dashboard-streak" aria-labelledby="dashboard-streak-title">
+    <div className="dashboard-card-heading">
+      <h2 id="dashboard-streak-title">Your streak</h2>
+      <span className={`streak-badge ${data?.streak_days ? "is-active" : "is-idle"}`}>
+        <Flame size={15} aria-hidden="true" />
+        {data ? `${data.streak_days}-day streak` : loading ? "Loading streak" : "Streak unavailable"}
+      </span>
+    </div>
+    {data ? <>
+      <div className="streak-week" aria-label="Study activity this week">
+        {days.map(({ key, date, active, today }) => <div className={`streak-day${today ? " is-today" : ""}`} key={key}>
+          <span className="streak-day-name">{date?.toLocaleDateString(undefined, { weekday: "short", timeZone: "UTC" })}</span>
+          <span className={`streak-day-mark${active ? " is-active" : ""}`} aria-hidden="true">
+            {active ? <Check size={14} /> : <span />}
+          </span>
+          <span className="streak-day-today">{today ? "Today" : "\u00a0"}</span>
+          <span className="sr-only">{date?.toLocaleDateString(undefined, { weekday: "long", timeZone: "UTC" })}
+            {active ? ", activity recorded" : ", no activity recorded"}{today ? ", today" : ""}</span>
+        </div>)}
+      </div>
+      <p className="muted">Green marks show days with recorded learning activity this week. {data.streak_days
+        ? "Complete an activity today to keep your streak going."
+        : "Complete an activity today to start a new streak."}</p>
+    </> : error ? <div className="streak-unavailable"><p className="muted">Study activity could not be loaded.</p>
+      <Button variant="ghost" onClick={retry}>Try again</Button></div>
+      : <div className="streak-placeholder" aria-hidden="true" />}
+  </Card>;
 }
 export function LiveDashboard() {
   const report = useReport(progressAdapter.dashboard);
+  const timezone = preferredTimezone();
+  const week = useReport(useCallback(() => progressAdapter.studyWeek(timezone), [timezone]));
   const d = report.data;
   if (!d) return <ReportState {...report} retry={report.refresh} />;
   const action = d.next_action;
+  const resumed = action?.kind === "resume" && d.resume;
+  const activityName = resumed
+    ? d.resume?.activity_type === "quiz" ? "quiz" : d.resume?.activity_type === "debug" ? "debugging lab" : "case study"
+    : null;
+  const greetingName = d.display_name.trim().replace(/^(student|learner)\s+/i, "").split(/\s+/)[0] || "there";
+  const greeting = d.summary.topics_started > 0 ? "Welcome back" : "Welcome";
   return <div className="dashboard-layout">
     <div className="dashboard-main">
-      <PageTitle title={`Welcome, ${d.display_name}`} detail="Your learning workspace." />
-      <Card className="hero-card dashboard-hero">
-        <div className="row eyebrow"><Compass size={16} /> Recommended learning</div>
-        <h2>{action ? "Next useful action" : "Browse the library"}</h2>
-        {action && <p><strong>{action.reason}</strong>{action.topic_title ? ` · ${action.topic_title}` : ""}</p>}
-        {!action && <p>Explore the library when topics become available.</p>}
-        <LinkButton to={action?.path ?? "/library"} variant={action ? "primary" : "secondary"}>
-          {action ? "Go to the activity" : "Browse library"} <ArrowRight size={16} />
-        </LinkButton>
+      <PageTitle title={`${greeting}, ${greetingName}`} detail="Pick up where you left off or choose something new to learn." />
+      <StudyWeek data={week.data} loading={week.loading} error={week.error} retry={week.refresh} />
+      <Card className="hero-card dashboard-task">
+        <div className="dashboard-card-heading"><h2>Today's task</h2>
+          {resumed && <span className="task-status">In progress</span>}</div>
+        {action ? <>
+          <small className="task-context">{resumed ? `${d.resume?.course_title} · ${activityName}` : action.reason}</small>
+          <h3 className="task-title">{action.topic_title ?? "Your next activity"}</h3>
+          <p>{resumed ? `You have an unfinished ${activityName}. Continue from your saved place.` : action.reason}</p>
+          <div className="row wrap task-actions">
+            <LinkButton to={action.path} variant="primary">
+              {resumed ? `Resume ${activityName}` : action.kind === "due_reviews" ? "Review due items" : "Continue learning"}
+              <ArrowRight size={16} />
+            </LinkButton>
+            {action.topic_id && <LinkButton to={`/topics/${action.topic_id}`} variant="secondary">View topic</LinkButton>}
+          </div>
+        </> : <>
+          <h3 className="task-title">Explore a topic</h3>
+          <p>There are no published topics available yet.</p>
+          <LinkButton to="/library" variant="secondary">Browse library <ArrowRight size={16} /></LinkButton>
+        </>}
       </Card>
-      <section className="section"><h2>Latest topics</h2><TopicList topics={d.latest_topics} /></section>
     </div>
     <aside className="dashboard-side">
       <Card className="dashboard-review">
-        <h2>Review queue</h2>
+        <div className="dashboard-card-heading"><h2>Review queue</h2>
+          {d.due_count > 0 && <span className="review-count-badge">{d.due_count}</span>}</div>
         <p>{d.due_count} items due now</p>
-        <LinkButton to="/review">Open review queue</LinkButton>
+        <LinkButton to="/review">{d.due_count ? "Open review queue" : "View review queue"} <ArrowRight size={16} /></LinkButton>
       </Card>
+      <section className="dashboard-section"><div className="dashboard-section-heading"><h2>Latest topics</h2>
+        <Link className="text-link" to="/library">Library <ArrowRight size={14} /></Link></div>
+        <TopicList topics={d.latest_topics} />
+      </section>
       <Card>
-        <h2>Progress summary</h2>
+        <div className="dashboard-card-heading"><h2>Progress summary</h2><Link className="text-link" to="/progress">Details</Link></div>
         <ProgressStrip label="Topics completed" value={d.summary.topics_completed} total={d.summary.topics_available} />
-        <small>{d.summary.topics_started} topics started</small>
-        <Link className="text-link" to="/progress">View progress</Link>
+        <small>{d.summary.topics_started} of {d.summary.topics_available} topics started</small>
       </Card>
     </aside>
   </div>;
@@ -80,7 +147,11 @@ export function LiveReviewQueue() {
   const [error, setError] = useState("");
   async function act(item: ReviewRow, action: "mark_reviewed" | "snooze" | "dismiss") {
     setBusy(true); setError("");
-    try { await progressAdapter.act(item.id, action); report.refresh(); options.refresh(); }
+    try {
+      await progressAdapter.act(item.id, action);
+      window.dispatchEvent(new Event("lyceumx:review-queue-updated"));
+      report.refresh(); options.refresh();
+    }
     catch (e) { setError(e instanceof Error ? e.message : "Unable to update review."); }
     finally { setBusy(false); }
   }
@@ -138,6 +209,7 @@ export function LiveReviewItemPage() {
     setBusy(true); setError(""); setNotice("");
     try {
       await progressAdapter.act(item.id, action);
+      window.dispatchEvent(new Event("lyceumx:review-queue-updated"));
       setNotice(action === "mark_reviewed" ? "Marked reviewed; the next review is scheduled."
         : action === "snooze" ? "Snoozed for 3 days." : "Dismissed from the queue.");
       report.refresh();
@@ -147,7 +219,11 @@ export function LiveReviewItemPage() {
   const retry = async () => {
     if (selected === null) return;
     setBusy(true); setError("");
-    try { setRetried(await progressAdapter.reviewRetry(item.id, selected)); report.refresh(); }
+    try {
+      setRetried(await progressAdapter.reviewRetry(item.id, selected));
+      window.dispatchEvent(new Event("lyceumx:review-queue-updated"));
+      report.refresh();
+    }
     catch (e) { setError(e instanceof Error ? e.message : "Unable to check this answer."); }
     finally { setBusy(false); }
   };

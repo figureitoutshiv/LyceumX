@@ -21,6 +21,7 @@ import { demoUsers } from "../mocks/fixtures";
 import { isSupabaseConfigured } from "../lib/supabase/client";
 import { usePreferences } from "../lib/preferences";
 import { HeaderTools } from "../components/WorkspaceTools";
+import { progressAdapter } from "../services/api/progressAdapter";
 import brandLogo from "../assets/lyceumx-logo.svg";
 
 const SIDEBAR_KEY = "cw_sidebar_collapsed";
@@ -95,6 +96,7 @@ function Workspace({ admin = false }: { admin?: boolean }) {
   const { state, update } = useMock();
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(readCollapsed);
+  const [liveDueCount, setLiveDueCount] = useState<number | null>(null);
   const sidebarRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -151,12 +153,35 @@ function Workspace({ admin = false }: { admin?: boolean }) {
       menu?.focus();
     };
   }, [open]);
-  const due = state.user
+  useEffect(() => {
+    if (admin || !isSupabaseConfigured || !state.user) {
+      setLiveDueCount(null);
+      return;
+    }
+    let active = true;
+    const refreshDueCount = () => {
+      void progressAdapter.dashboard().then(data => {
+        if (active) setLiveDueCount(data.due_count);
+      }).catch(() => {
+        if (active) setLiveDueCount(null);
+      });
+    };
+    refreshDueCount();
+    window.addEventListener("focus", refreshDueCount);
+    window.addEventListener("lyceumx:review-queue-updated", refreshDueCount);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refreshDueCount);
+      window.removeEventListener("lyceumx:review-queue-updated", refreshDueCount);
+    };
+  }, [admin, location.pathname, state.user]);
+  const mockDue = state.user
     ? state.review.filter(
         (item) =>
           item.due.slice(0, 10) <= new Date().toISOString().slice(0, 10),
       ).length
     : 0;
+  const due = isSupabaseConfigured ? liveDueCount ?? 0 : mockDue;
   const trail = admin
     ? section
     : location.pathname.includes("/topics/")
