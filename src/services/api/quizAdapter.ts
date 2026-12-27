@@ -22,6 +22,9 @@ export interface Feedback {
   misconception: string | null;
   revisit_concept?: string;
 }
+export interface RetryFeedback extends Feedback {
+  retry_no: number;
+}
 export interface Answer {
   question_id: string;
   selected_option: Selection;
@@ -169,6 +172,16 @@ export const quizApi = {
       await requireSupabase().rpc("check_practice_answer", {
         p_attempt_id: attemptId,
         p_question_id: questionId,
+      }),
+    );
+  },
+  async retryPractice(attemptId: string, questionId: string, selected: Selection, confidence: Confidence) {
+    return unwrap<RetryFeedback>(
+      await requireSupabase().rpc("retry_practice_answer", {
+        p_attempt_id: attemptId,
+        p_question_id: questionId,
+        p_selected_option: selected,
+        p_confidence: confidence,
       }),
     );
   },

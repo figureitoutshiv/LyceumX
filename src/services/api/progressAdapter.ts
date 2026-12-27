@@ -78,6 +78,12 @@ export type ProgressData = {
   history: { id: string; topic_id: string; type: string; at: string; correct: number | null;
     total: number | null; outcome: string | null; title: string; course_slug: string; topic_slug: string }[];
 };
+export type LearningInsights = {
+  first_try: { correct: number; n: number };
+  confidence: { level: "low" | "medium" | "high"; correct: number; n: number }[];
+  retry: { attempts: number; questions_retried: number; recovered: number };
+  concepts: { concept: string; correct: number; n: number; questions_retried: number; recovered: number }[];
+};
 type Rate = { n: number; insufficient_data: boolean };
 export type AnalyticsData = {
   quiz_attempts: number; quiz: Rate & { correct: number };
@@ -102,6 +108,10 @@ export const progressAdapter = {
     response<OverviewData>(requireSupabase().rpc("get_student_overview", { p_timezone: timezone })),
   progress: (course: string, from: string | null, to: string | null = null) =>
     response<ProgressData>(requireSupabase().rpc("get_student_progress", { p_course_id: course || null, p_from: from, p_to: to })),
+  learningInsights: (course: string, from: string | null, to: string | null = null) =>
+    response<LearningInsights>(requireSupabase().rpc("get_student_learning_insights", {
+      p_course_id: course || null, p_from: from, p_to: to,
+    })),
   review: (course: string, concept: string, activity: "" | "quiz" | "debug") =>
     response<ReviewData>(requireSupabase().rpc("get_review_queue", {
       p_course_id: course || null, p_concept: concept || null, p_activity_type: activity || null,

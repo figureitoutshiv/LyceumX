@@ -547,6 +547,14 @@ export type Database = {
       };
       get_student_dashboard: { Args: Record<never, never>; Returns: Json };
       get_student_overview: { Args: { p_timezone: string }; Returns: Json };
+      retry_practice_answer: {
+        Args: { p_attempt_id: string; p_question_id: string; p_selected_option: Json; p_confidence?: string | null };
+        Returns: Json;
+      };
+      get_student_learning_insights: {
+        Args: { p_course_id?: string | null; p_from?: string | null; p_to?: string | null };
+        Returns: Json;
+      };
       get_student_progress: {
         Args: { p_course_id?: string | null; p_from?: string | null; p_to?: string | null };
         Returns: Json;

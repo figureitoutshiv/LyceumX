@@ -1973,3 +1973,38 @@ dialog > p {
     display: flex;
   }
 }
+.practice-feedback-actions,
+.retry-prompt {
+  margin-top: 10px;
+}
+.retry-prompt p {
+  max-width: 68ch;
+}
+.question-coach {
+  align-self: start;
+  border-color: color-mix(in srgb, var(--accent) 22%, var(--border));
+  background: var(--surface-secondary);
+}
+.question-coach ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--muted-ink);
+}
+.question-coach li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
+.learning-signals .confidence-evidence {
+  display: grid;
+  gap: 8px;
+}
+.learning-signals .confidence-evidence .report-row {
+  padding: 8px 0;
+}
+@media (max-width: 767px) {
+  .question-coach {
+    order: 3;
+  }
+}

@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { LiveOverview } from "./Overview";
 import { AsyncState, Button, Card, FormField, LinkButton, PageTitle, ProgressStrip, formatDate } from "../../components/ui";
-import { progressAdapter, type ReviewRow, type TopicSummary } from "../../services/api/progressAdapter";
+import { progressAdapter, type LearningInsights, type ReviewRow, type TopicSummary } from "../../services/api/progressAdapter";
 
 function useReport<T>(load: () => Promise<T>) {
   const [revision, setRevision] = useState(0);
@@ -210,6 +210,7 @@ export function LiveProgressPage() {
   const [course, setCourse] = useState("");
   const [range, setRange] = useState("all");
   const report = useReport(useCallback(() => progressAdapter.progress(course, since(range)), [course, range]));
+  const learning = useReport(useCallback(() => progressAdapter.learningInsights(course, since(range)), [course, range]));
   const d = report.data;
   // Tolerate an older backend that does not return the newest evidence fields yet.
   const quiz = d?.quiz ?? { attempts: 0, correct: 0, questions_answered: 0 };
@@ -242,6 +243,13 @@ export function LiveProgressPage() {
             <small>Reference solution revealed; not counted as a solve</small></Card>
         </div>
       </section>
+      <section className="section">
+        <h2>Learning signals</h2>
+        <p className="muted">These describe the answers and retries in this date range. They are learning evidence, not a mastery score.</p>
+        {learning.loading && <AsyncState kind="loading" title="Loading learning signals" />}
+        {learning.error && <AsyncState kind="error" title="Learning signals unavailable" detail={learning.error} retry={learning.refresh} />}
+        {learning.data && <LearningSignals data={learning.data} />}
+      </section>
       <section className="section"><h2>Current course completion</h2><Card>{d.courses.length ? d.courses.map(c =>
         <div className="stack" key={c.id}><h3>{c.title}</h3>
           <ProgressStrip label="Topics completed" value={c.completed} total={c.topics} />
@@ -257,6 +265,63 @@ export function LiveProgressPage() {
           <LinkButton to="/library" variant="secondary">Browse topics</LinkButton></div>}</Card></section>
     </>}
   </>;
+}
+function wilson95(correct: number, n: number): [number, number] | null {
+  if (!n) return null;
+  const z = 1.96;
+  const p = correct / n;
+  const divisor = 1 + z * z / n;
+  const center = (p + z * z / (2 * n)) / divisor;
+  const margin = z * Math.sqrt((p * (1 - p) + z * z / (4 * n)) / n) / divisor;
+  return [Math.max(0, Math.floor((center - margin) * 100)), Math.min(100, Math.ceil((center + margin) * 100))];
+}
+function LearningSignals({ data }: { data: LearningInsights }) {
+  const interval = wilson95(data.first_try.correct, data.first_try.n);
+  const recoveredN = data.retry.questions_retried;
+  const recoveryPercent = recoveredN ? Math.round(data.retry.recovered * 100 / recoveredN) : null;
+  const recoveryInterval = wilson95(data.retry.recovered, recoveredN);
+  return <div className="stack learning-signals">
+    <div className="grid metrics-grid">
+      <Card className="metric-card"><h3>First-try accuracy</h3>
+        <strong className={data.first_try.n < 5 ? "metric-empty" : "stat"}>
+          {data.first_try.n < 5 ? "Building evidence" : `${Math.round(data.first_try.correct * 100 / data.first_try.n)}%`}
+        </strong>
+        <small>{data.first_try.correct} / {data.first_try.n} graded answers{interval
+          ? ` · 95% Wilson interval ${interval[0]}–${interval[1]}%` : " · no graded answers yet"}</small>
+      </Card>
+      <Card className="metric-card"><h3>Recovered after retry</h3>
+        <strong className={recoveredN < 5 ? "metric-empty" : "stat"}>
+          {recoveredN < 5 ? "Building evidence" : `${recoveryPercent}%`}
+        </strong>
+        <small>{data.retry.recovered} / {recoveredN} initially incorrect questions later answered correctly{recoveryInterval
+          ? ` · 95% Wilson interval ${recoveryInterval[0]}–${recoveryInterval[1]}%` : ""}</small>
+      </Card>
+      <Card className="metric-card"><h3>Retry attempts</h3>
+        <strong className="stat">{data.retry.attempts}</strong>
+        <small>Across {recoveredN} questions retried</small>
+      </Card>
+    </div>
+    <Card>
+      <h3>Confidence calibration</h3>
+      <p className="muted">Compare how often each confidence level was correct. Small samples are too uncertain to interpret.</p>
+      {data.confidence.length ? <div className="confidence-evidence">
+        {data.confidence.map(item => <div className="report-row" key={item.level}>
+          <strong>{item.level[0].toUpperCase() + item.level.slice(1)} confidence</strong>
+          <small>{item.correct} / {item.n} correct{item.n < 5 ? " · not enough evidence" : ` · ${Math.round(item.correct * 100 / item.n)}%`}</small>
+        </div>)}
+      </div> : <small>No confidence ratings recorded in this range.</small>}
+    </Card>
+    {!!data.concepts.length && <Card>
+      <h3>Concepts practiced</h3>
+      <div className="confidence-evidence">
+        {data.concepts.map(item => <div className="report-row" key={item.concept}>
+          <strong>{item.concept}</strong>
+          <small>{item.correct} / {item.n} first tries correct · {item.recovered} / {item.questions_retried} recovered after retry
+            {item.n < 5 || item.questions_retried < 5 ? " · limited evidence" : ""}</small>
+        </div>)}
+      </div>
+    </Card>}
+  </div>;
 }
 function RateCard({ title, value, n, insufficient }: {
   title: string; value: number; n: number; insufficient: boolean;
