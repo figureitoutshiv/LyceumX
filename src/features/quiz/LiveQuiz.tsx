@@ -144,6 +144,14 @@ function Setup({ topic, signedIn }: { topic: Topic; signedIn: boolean }) {
   const [sessionUnavailable, setSessionUnavailable] = useState(false);
   const [confirmNew, setConfirmNew] = useState(false);
   const [deletePrevious, setDeletePrevious] = useState(true);
+  const [focusSessionAfterRefresh, setFocusSessionAfterRefresh] = useState(false);
+  useEffect(() => {
+    if (!focusSessionAfterRefresh || result.status !== "ready") return;
+    const choices = document.getElementById("quiz-session-choices");
+    choices?.scrollIntoView({ behavior: "smooth", block: "start" });
+    choices?.focus({ preventScroll: true });
+    setFocusSessionAfterRefresh(false);
+  }, [focusSessionAfterRefresh, result.status]);
   const start = async () => {
     setBusy(true);
     setError("");
@@ -161,13 +169,15 @@ function Setup({ topic, signedIn }: { topic: Topic; signedIn: boolean }) {
       setBusy(false);
     }
   };
-  const startNew = async () => {
+  const prepareNew = async () => {
     setBusy(true);
     setError("");
     try {
-      const attempt = await quizApi.startNew(topic.id, planned, mode, timed, deletePrevious);
+      await quizApi.prepareNewAttempt(topic.id, deletePrevious);
       setConfirmNew(false);
-      navigate(`${path}/${attempt.id}`);
+      setDeletePrevious(true);
+      setFocusSessionAfterRefresh(true);
+      retry();
     } catch (failure) {
       setError(message(failure));
     } finally { setBusy(false); }
@@ -212,7 +222,7 @@ function Setup({ topic, signedIn }: { topic: Topic; signedIn: boolean }) {
           </div>
         </Card>
       )}
-      <section className="section">
+      <section id="quiz-session-choices" className="section" tabIndex={-1}>
         <h2>{signedIn ? "Choose a session" : "Guest sample"}</h2>
         <div className="grid three">
           {sessionChoices.map((choice) => (
@@ -352,8 +362,8 @@ function Setup({ topic, signedIn }: { topic: Topic; signedIn: boolean }) {
           </Button>
         </div>
       </Card>
-      {confirmNew && <Dialog title="Start a new attempt?" onClose={() => { if (!busy) setConfirmNew(false); }}>
-        <p>Starting over will discard the current unfinished attempt for this topic.</p>
+      {confirmNew && <Dialog title="Clear this attempt and choose a session?" onClose={() => { if (!busy) setConfirmNew(false); }}>
+        <p>This removes the current unfinished attempt. After confirming, you’ll stay here to choose Quick practice, Topic practice, or Full assessment. Nothing starts until you select a session and click its start button.</p>
         <label className="row start-new-delete-option">
           <input type="checkbox" checked={deletePrevious} onChange={event => setDeletePrevious(event.target.checked)} />
           <span><strong>Delete all previous attempt history</strong><br />
@@ -364,8 +374,8 @@ function Setup({ topic, signedIn }: { topic: Topic; signedIn: boolean }) {
         {error && <p role="alert" className="notice notice-error">{error}</p>}
         <div className="row end wrap">
           <Button variant="secondary" disabled={busy} onClick={() => setConfirmNew(false)}>Cancel</Button>
-          <Button variant="danger" disabled={busy} onClick={() => void startNew()}>
-            {busy ? "Starting…" : "Confirm and start new"}
+          <Button variant="danger" disabled={busy} onClick={() => void prepareNew()}>
+            {busy ? "Clearing history…" : "Confirm and choose a session"}
           </Button>
         </div>
       </Dialog>}
