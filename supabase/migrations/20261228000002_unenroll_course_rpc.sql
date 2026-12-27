@@ -1,6 +1,6 @@
 begin;
 
-create function public.unenroll_from_course(p_course_slug text) returns jsonb
+create or replace function public.unenroll_from_course(p_course_slug text) returns jsonb
 language plpgsql security definer set search_path=public as $$
 declare
   learner uuid:=auth.uid();
