@@ -659,16 +659,7 @@ function RunnerBody({
           {attempt.guest ? "Guest sample" : `${attempt.mode} mode`}
         </span>
         <div className="row wrap" aria-live="polite">
-          <StatusBadge
-            status={
-              status === "saving"
-                ? "Saving…"
-                : status === "retry"
-                  ? "Retry"
-                  : "Saved"
-            }
-            tone={status === "saved" ? "success" : "neutral"}
-          />
+          {status !== "saved" && <StatusBadge status={status === "saving" ? "Saving…" : "Retry"} tone="neutral" />}
           {status === "retry" && pending && (
             <Button variant="secondary" onClick={() => void save(pending)}>
               Retry save
@@ -682,11 +673,13 @@ function RunnerBody({
             </span>
           )}
           <Button
-            variant="secondary"
+            variant="danger"
             disabled={blocked || retrying}
-            onClick={() => navigate(path)}
+            onClick={() => {
+              void quizApi.prepareNewAttempt(topic.id, false).then(() => navigate(path)).catch((failure) => setError(message(failure)));
+            }}
           >
-            Save & exit
+            Confirm delete
           </Button>
         </div>
       </div>

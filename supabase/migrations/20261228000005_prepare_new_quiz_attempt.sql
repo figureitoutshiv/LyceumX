@@ -1,6 +1,6 @@
 begin;
 
-create function public.prepare_new_quiz_attempt(
+create or replace function public.prepare_new_quiz_attempt(
   p_topic_id uuid,
   p_delete_history boolean default true
 ) returns jsonb

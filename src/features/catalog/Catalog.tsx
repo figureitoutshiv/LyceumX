@@ -274,6 +274,7 @@ export function CourseOverview() {
   const [confirmEnroll, setConfirmEnroll] = useState(false);
   const [confirmUnenroll, setConfirmUnenroll] = useState(false);
   const [typedCourseName, setTypedCourseName] = useState("");
+  const [deleteCourseData, setDeleteCourseData] = useState(true);
   const [enrolling, setEnrolling] = useState(false);
   const [enrollmentError, setEnrollmentError] = useState("");
   const userId = state.user?.email;
@@ -327,10 +328,11 @@ export function CourseOverview() {
     setEnrolling(true);
     setEnrollmentError("");
     try {
-      await enrollmentAdapter.unenroll(course.id);
+      await enrollmentAdapter.unenroll(course.id, deleteCourseData);
       setEnrolled(false);
       setConfirmUnenroll(false);
       setTypedCourseName("");
+      setDeleteCourseData(true);
     } catch (error) {
       setEnrollmentError(error instanceof Error ? error.message : "Could not unenroll from this course.");
     } finally { setEnrolling(false); }
@@ -434,14 +436,18 @@ export function CourseOverview() {
         <div className="row wrap"><Button variant="secondary" disabled={enrolling} onClick={() => setConfirmEnroll(false)}>Cancel</Button>
           <Button disabled={enrolling} onClick={() => void enroll()}>{enrolling ? "Enrolling…" : "Confirm enrollment"}</Button></div>
       </Dialog>}
-      {confirmUnenroll && <Dialog title={`Unenroll from ${course.title}?`} onClose={() => { if (!enrolling) { setConfirmUnenroll(false); setTypedCourseName(""); } }}>
-        <p>You’ll lose access to this course’s quizzes and challenges, and it will no longer appear in Progress. Your saved learning history will remain if you enroll again.</p>
+      {confirmUnenroll && <Dialog title={`Unenroll from ${course.title}?`} onClose={() => { if (!enrolling) { setConfirmUnenroll(false); setTypedCourseName(""); setDeleteCourseData(true); } }}>
+        <p>You’ll lose access to this course’s activities and it will no longer appear in Progress. Choose whether to permanently delete your saved activity data.</p>
+        <label className="row start-new-delete-option">
+          <input type="checkbox" checked={deleteCourseData} onChange={event => setDeleteCourseData(event.target.checked)} />
+          <span><strong>Delete my course activity data</strong><br /><small>Permanently removes your quiz attempts and answers, debugging drafts and submissions, progress, and review reminders for this course. This cannot be undone.</small></span>
+        </label>
         <label className="field unenroll-confirm-field">
           <span>{`Type “${course.title}” to confirm`}</span>
           <input autoComplete="off" value={typedCourseName} onChange={event => setTypedCourseName(event.target.value)} />
         </label>
         {enrollmentError && <p role="alert" className="notice notice-error">{enrollmentError}</p>}
-        <div className="row wrap unenroll-confirm-actions"><Button variant="secondary" disabled={enrolling} onClick={() => { setConfirmUnenroll(false); setTypedCourseName(""); }}>Cancel</Button>
+        <div className="row wrap unenroll-confirm-actions"><Button variant="secondary" disabled={enrolling} onClick={() => { setConfirmUnenroll(false); setTypedCourseName(""); setDeleteCourseData(true); }}>Cancel</Button>
           <Button variant="danger" disabled={enrolling || typedCourseName.trim() !== course.title} onClick={() => void unenroll()}>
             {enrolling ? "Unenrolling…" : "Confirm unenrollment"}
           </Button></div>
