@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { LiveOverview } from "./Overview";
+import { AccuracyBars, ProgressDonut, QuizScoreChart } from "./ProgressCharts";
 import { AsyncState, Button, Card, FormField, LinkButton, PageTitle, ProgressStrip, formatDate } from "../../components/ui";
 import { progressAdapter, type LearningInsights, type ReviewRow, type TopicSummary } from "../../services/api/progressAdapter";
 
@@ -232,16 +233,20 @@ export function LiveProgressPage() {
       <section className="section">
         <h2>Evidence of understanding</h2>
         <p className="muted">Counts from graded work, not mastery percentages. Fewer than five graded answers is too little evidence to draw a conclusion.</p>
-        <div className="grid metrics-grid">
-          <Card><h3>Quiz answers correct</h3><strong className="stat">{quiz.correct}/{quiz.questions_answered}</strong>
-            <small>Across {quiz.attempts} submitted attempts</small></Card>
-          <Card><h3>Independent debug solves</h3><strong className="stat">{d.independent_debug_solves}</strong>
-            <small>Passed without hints or a revealed solution</small></Card>
-          <Card><h3>Assisted debug solves</h3><strong className="stat">{d.assisted_debug_solves}</strong>
-            <small>Passed after using hints</small></Card>
-          <Card><h3>Solutions reviewed</h3><strong className="stat">{d.solutions_reviewed ?? 0}</strong>
-            <small>Reference solution revealed; not counted as a solve</small></Card>
+        <div className="progress-chart-grid">
+          <ProgressDonut title="Quiz answer outcomes" detail={`Across ${quiz.attempts} submitted attempts in this date range.`} unit="answers"
+            slices={[
+              { label: "Correct", value: quiz.correct, color: "var(--accent)" },
+              { label: "Incorrect / unanswered", value: Math.max(0, quiz.questions_answered - quiz.correct), color: "var(--pending)" },
+            ]} />
+          <ProgressDonut title="Debugging solves" detail={`${d.solutions_reviewed ?? 0} solutions reviewed separately, excluded from this chart. Independent solves use no hints.`} unit="solves"
+            slices={[
+              { label: "Independent solves", value: d.independent_debug_solves, color: "var(--accent)" },
+              { label: "Solved with hints", value: d.assisted_debug_solves, color: "var(--pending)" },
+            ]} />
         </div>
+        <QuizScoreChart attempts={d.history.filter(h => h.type === "quiz" && h.correct !== null && h.total !== null)
+          .map(h => ({ id: h.id, title: h.title, at: h.at, correct: h.correct!, total: h.total! }))} />
       </section>
       <section className="section">
         <h2>Learning signals</h2>
@@ -250,14 +255,22 @@ export function LiveProgressPage() {
         {learning.error && <AsyncState kind="error" title="Learning signals unavailable" detail={learning.error} retry={learning.refresh} />}
         {learning.data && <LearningSignals data={learning.data} />}
       </section>
-      <section className="section"><h2>Current course completion</h2><Card>{d.courses.length ? d.courses.map(c =>
+      <section className="section"><h2>Current course completion</h2>
+        <p className="muted">Current status of published topics in the selected course, across all time.</p>
+        <div className="progress-chart-grid">
+        <ProgressDonut title="Topic completion" detail="Completed topics and topics still to finish." unit="topics" slices={[
+          { label: "Completed", value: d.courses.reduce((sum, c) => sum + c.completed, 0), color: "var(--accent)" },
+          { label: "In progress", value: d.courses.reduce((sum, c) => sum + Math.max(0, c.started - c.completed), 0), color: "var(--pending)" },
+          { label: "Not started", value: d.courses.reduce((sum, c) => sum + Math.max(0, c.topics - c.started), 0), color: "var(--secondary-text)" },
+        ]} />
+        <Card>{d.courses.length ? d.courses.map(c =>
         <div className="stack" key={c.id}><h3>{c.title}</h3>
           <ProgressStrip label="Topics completed" value={c.completed} total={c.topics} />
-          <small>{c.started} topics started</small></div>) : <p>No published courses.</p>}</Card></section>
-      <section className="section"><h2>Concept accuracy</h2><Card>{d.concepts.length ? d.concepts.map(c =>
-        <p key={c.concept}>{c.concept} · {c.correct}/{c.n} correct{c.n < 5 ? " · too little evidence" : ""}</p>)
-        : <div className="stack"><p>No graded answers in this range (n = 0).</p>
-            <LinkButton to="/library" variant="secondary">Start a short practice session</LinkButton></div>}</Card></section>
+          <small>{c.started} topics started</small></div>) : <p>No published courses.</p>}</Card></div></section>
+      <section className="section"><h2>Concept accuracy</h2><Card>
+        <AccuracyBars rows={d.concepts} sortable />
+        {!d.concepts.length && <LinkButton to="/library" variant="secondary">Start a short practice session</LinkButton>}
+      </Card></section>
       <section className="section"><h2>Recent activity</h2><Card className="list-card">{d.history.length ? d.history.map(h =>
         <div key={h.id} className="list-row"><Link className="text-link" to={`/learn/${h.course_slug}/${h.topic_slug}/${h.type}`}>{h.title}</Link>
           <p>{h.type} · {h.correct !== null ? `${h.correct}/${h.total}` : h.outcome?.replaceAll("_", " ")} · {formatDate(h.at)}</p>
@@ -304,12 +317,9 @@ function LearningSignals({ data }: { data: LearningInsights }) {
     <Card>
       <h3>Confidence calibration</h3>
       <p className="muted">Compare how often each confidence level was correct. Small samples are too uncertain to interpret.</p>
-      {data.confidence.length ? <div className="confidence-evidence">
-        {data.confidence.map(item => <div className="report-row" key={item.level}>
-          <strong>{item.level[0].toUpperCase() + item.level.slice(1)} confidence</strong>
-          <small>{item.correct} / {item.n} correct{item.n < 5 ? " · not enough evidence" : ` · ${Math.round(item.correct * 100 / item.n)}%`}</small>
-        </div>)}
-      </div> : <small>No confidence ratings recorded in this range.</small>}
+      {data.confidence.length ? <AccuracyBars rows={data.confidence.map(item => ({
+        concept: `${item.level[0].toUpperCase() + item.level.slice(1)} confidence`, correct: item.correct, n: item.n,
+      }))} /> : <small>No confidence ratings recorded in this range.</small>}
     </Card>
     {!!data.concepts.length && <Card>
       <h3>Concepts practiced</h3>

@@ -1,0 +1,32 @@
+.progress-chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.progress-chart-card { min-width: 0; height: 100%; }
+.progress-chart-card > div > p { margin: 6px 0 0; font-size: 13px; }
+.progress-donut-layout { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.progress-donut { position: relative; width: 156px; flex: 0 0 156px; }
+.progress-donut svg { display: block; width: 100%; }
+.progress-donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.progress-donut-center strong { font-size: 26px; font-variant-numeric: tabular-nums; }
+.progress-donut-center small { font-size: 11px; }
+.progress-chart-legend { flex: 1; min-width: 150px; margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+.progress-chart-legend li { display: grid; grid-template-columns: 8px 1fr auto; gap: 10px; align-items: center; font-size: 13px; }
+.progress-chart-dot { width: 8px; height: 8px; border-radius: 50%; }
+.progress-chart-legend strong { font-variant-numeric: tabular-nums; }
+.progress-accuracy { display: grid; gap: 18px; }
+.progress-accuracy-row { display: grid; gap: 8px; }
+.progress-accuracy-row strong { font-size: 13px; }
+.progress-accuracy-track { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.progress-accuracy-track > span { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+.progress-score-chart { display: flex; gap: 12px; height: 200px; margin-top: 10px; }
+.progress-score-axis { display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 26px; font-size: 11px; color: var(--muted-ink); }
+.progress-score-bars { display: flex; flex: 1; min-width: 0; gap: 8px; background: linear-gradient(var(--border), var(--border)) 0 0 / 100% 1px no-repeat, linear-gradient(var(--border), var(--border)) 0 calc(50% - 13px) / 100% 1px no-repeat, linear-gradient(var(--border), var(--border)) 0 calc(100% - 26px) / 100% 1px no-repeat; }
+.progress-score-column { display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; flex: 1; min-width: 0; max-width: 72px; border: 0; padding: 0; background: transparent; color: var(--muted-ink); cursor: pointer; border-radius: 4px; }
+.progress-score-column:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.progress-score-bar-area { flex: 1; display: flex; align-items: flex-end; }
+.progress-score-bar { display: block; width: 100%; min-height: 2px; background: color-mix(in srgb, var(--accent) 45%, var(--surface)); border-radius: 4px 4px 0 0; }
+.progress-score-column:is(:hover, :focus-visible, .is-active) .progress-score-bar { background: var(--accent); }
+.progress-score-index { height: 26px; padding-top: 8px; font-size: 11px; }
+.progress-score-detail { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--surface-secondary); border: 1px solid var(--border); padding: 12px; border-radius: var(--radius-control); }
+.progress-score-detail > div { display: grid; gap: 4px; }
+.progress-chart-empty { min-height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px dashed var(--border); border-radius: var(--radius-control); padding: 20px; }
+@media (max-width: 1000px) { .progress-chart-grid { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .progress-donut-layout { gap: 16px; } .progress-donut { width: 128px; flex-basis: 128px; } .progress-score-bars { gap: 4px; } }

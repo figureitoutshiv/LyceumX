@@ -25,6 +25,7 @@ import {
 
 import { preferredTimezone, usePreferences } from "../../lib/preferences";
 import { Overview, useOverviewRefresh } from "./Overview";
+import { AccuracyBars, ProgressDonut, QuizScoreChart } from "./ProgressCharts";
 import { mockNextTask, mockStudyCalendar } from "./mockOverview";
 import type { StudyTask } from "../../services/api/progressAdapter";
 
@@ -383,21 +384,21 @@ export function ProgressPage() {
       </section>
       <Card>
         <h2>Concept accuracy</h2>
-        {conceptRows.length ? (
-          [...new Set(conceptRows.map((r) => r.concept))].map((c) => (
-            <ProgressStrip
-              key={c}
-              label={c}
-              value={
-                conceptRows.filter((r) => r.concept === c && r.correct).length
-              }
-              total={conceptRows.filter((r) => r.concept === c).length}
-            />
-          ))
-        ) : (
-          <p className="muted">Complete a quiz to see concept accuracy.</p>
-        )}
+        <AccuracyBars sortable rows={[...new Set(conceptRows.map(row => row.concept))].map(concept => ({
+          concept, correct: conceptRows.filter(row => row.concept === concept && row.correct).length,
+          n: conceptRows.filter(row => row.concept === concept).length,
+        }))} />
       </Card>
+      <div className="progress-chart-grid">
+        <ProgressDonut title="Quiz answer outcomes" detail={`Across ${attempts.length} submitted attempts in this date range.`} unit="answers" slices={[
+          { label: "Correct", value: conceptRows.filter(row => row.correct).length, color: "var(--accent)" },
+          { label: "Incorrect / unanswered", value: conceptRows.filter(row => !row.correct).length, color: "var(--pending)" },
+        ]} />
+        <QuizScoreChart attempts={attempts.map(attempt => ({ id: attempt.id,
+          title: state.topics.find(topic => topic.id === attempt.topicId)?.title ?? "Quiz",
+          at: attempt.completed ?? attempt.started, correct: attempt.score ?? 0, total: attempt.questionIds.length,
+        }))} />
+      </div>
       <section className="section">
         <h2>Recent attempt history</h2>
         <Card className="table-card">
