@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { Card, FormField, formatDate } from "../../components/ui";
 import "./progressCharts.css";
 
@@ -35,13 +36,13 @@ export function ProgressDonut({ title, detail, slices, unit }: {
 }
 
 type Accuracy = { concept: string; correct: number; n: number };
-export function AccuracyBars({ rows, sortable = false }: { rows: Accuracy[]; sortable?: boolean }) {
+export function AccuracyBars({ rows, sortable = false, collapsible = false }: { rows: Accuracy[]; sortable?: boolean; collapsible?: boolean }) {
   const [sort, setSort] = useState("accuracy");
   const sorted = [...rows].sort((a, b) => sort === "name" ? a.concept.localeCompare(b.concept)
     : sort === "sample" ? b.n - a.n
     : Number(a.n < 5) - Number(b.n < 5) || a.correct / Math.max(1, a.n) - b.correct / Math.max(1, b.n)
       || a.concept.localeCompare(b.concept));
-  return <div className="progress-accuracy">
+  const content = <div className="progress-accuracy">
     {sortable && <div className="row between wrap">
       <small>Correct answers out of all graded answers. Samples below 5 need more practice.</small>
       <FormField label="Sort concepts"><select value={sort} onChange={event => setSort(event.target.value)}>
@@ -59,6 +60,17 @@ export function AccuracyBars({ rows, sortable = false }: { rows: Accuracy[]; sor
     </div>)}
     {!rows.length && <p className="muted">No graded answers in this range. Complete a quiz to start building evidence.</p>}
   </div>;
+  return collapsible ? <details className="progress-concepts-disclosure">
+    <summary>
+      <h3>Concept accuracy <small>({rows.length})</small></h3>
+      <span className="progress-concepts-toggle">
+        <span className="progress-concepts-expand">Expand</span>
+        <span className="progress-concepts-collapse">Collapse</span>
+        <ChevronDown size={16} aria-hidden="true" />
+      </span>
+    </summary>
+    {content}
+  </details> : content;
 }
 
 type QuizPoint = { id: string; at: string; title: string; correct: number; total: number };

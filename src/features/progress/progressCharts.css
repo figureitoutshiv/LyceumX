@@ -1,4 +1,13 @@
 .progress-chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.progress-concepts-disclosure > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; border-radius: var(--radius-control); }
+.progress-concepts-disclosure > summary::-webkit-details-marker { display: none; }
+.progress-concepts-disclosure > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+.progress-concepts-disclosure > summary h3 { margin: 0; }
+.progress-concepts-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted-ink); flex-shrink: 0; }
+.progress-concepts-collapse, .progress-concepts-disclosure[open] .progress-concepts-expand { display: none; }
+.progress-concepts-disclosure[open] .progress-concepts-collapse { display: inline; }
+.progress-concepts-disclosure[open] .progress-concepts-toggle svg { transform: rotate(180deg); }
+.progress-concepts-disclosure[open] > :is(.confidence-evidence, .progress-accuracy) { margin-top: 16px; }
 .progress-chart-card { min-width: 0; height: 100%; }
 .progress-chart-card > div > p { margin: 6px 0 0; font-size: 13px; }
 .progress-donut-layout { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }

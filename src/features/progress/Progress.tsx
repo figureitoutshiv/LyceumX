@@ -383,8 +383,7 @@ export function ProgressPage() {
         <Metrics state={state} course={course} />
       </section>
       <Card>
-        <h2>Concept accuracy</h2>
-        <AccuracyBars sortable rows={[...new Set(conceptRows.map(row => row.concept))].map(concept => ({
+        <AccuracyBars sortable collapsible rows={[...new Set(conceptRows.map(row => row.concept))].map(concept => ({
           concept, correct: conceptRows.filter(row => row.concept === concept && row.correct).length,
           n: conceptRows.filter(row => row.concept === concept).length,
         }))} />

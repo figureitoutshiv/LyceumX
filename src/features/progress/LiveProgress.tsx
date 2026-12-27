@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { LiveOverview } from "./Overview";
 import { AccuracyBars, ProgressDonut, QuizScoreChart } from "./ProgressCharts";
 import { AsyncState, Button, Card, FormField, LinkButton, PageTitle, ProgressStrip, formatDate } from "../../components/ui";
@@ -267,8 +267,8 @@ export function LiveProgressPage() {
         <div className="stack" key={c.id}><h3>{c.title}</h3>
           <ProgressStrip label="Topics completed" value={c.completed} total={c.topics} />
           <small>{c.started} topics started</small></div>) : <p>No published courses.</p>}</Card></div></section>
-      <section className="section"><h2>Concept accuracy</h2><Card>
-        <AccuracyBars rows={d.concepts} sortable />
+      <section className="section"><Card>
+        <AccuracyBars rows={d.concepts} sortable collapsible />
         {!d.concepts.length && <LinkButton to="/library" variant="secondary">Start a short practice session</LinkButton>}
       </Card></section>
       <section className="section"><h2>Recent activity</h2><Card className="list-card">{d.history.length ? d.history.map(h =>
@@ -322,7 +322,15 @@ function LearningSignals({ data }: { data: LearningInsights }) {
       }))} /> : <small>No confidence ratings recorded in this range.</small>}
     </Card>
     {!!data.concepts.length && <Card>
-      <h3>Concepts practiced</h3>
+      <details className="progress-concepts-disclosure">
+        <summary>
+          <h3>Concepts practiced <small>({data.concepts.length})</small></h3>
+          <span className="progress-concepts-toggle">
+            <span className="progress-concepts-expand">Expand</span>
+            <span className="progress-concepts-collapse">Collapse</span>
+            <ChevronDown size={16} aria-hidden="true" />
+          </span>
+        </summary>
       <div className="confidence-evidence">
         {data.concepts.map(item => <div className="report-row" key={item.concept}>
           <strong>{item.concept}</strong>
@@ -330,6 +338,7 @@ function LearningSignals({ data }: { data: LearningInsights }) {
             {item.n < 5 || item.questions_retried < 5 ? " · limited evidence" : ""}</small>
         </div>)}
       </div>
+      </details>
     </Card>}
   </div>;
 }
