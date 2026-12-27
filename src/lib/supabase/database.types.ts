@@ -627,6 +627,10 @@ export type Database = {
         Args: { p_topic_id: string; p_length: number; p_attempt_id?: string | null };
         Returns: Json;
       };
+      start_new_quiz_attempt: {
+        Args: { p_topic_id: string; p_length: number; p_mode: "practice" | "test"; p_timed?: boolean; p_delete_history?: boolean };
+        Returns: Json;
+      };
       admin_import_debug_csv: {
         Args: {
           p_topic_id: string;

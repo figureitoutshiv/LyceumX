@@ -13,6 +13,7 @@ import {
   Button,
   Card,
   Confirm,
+  Dialog,
   LinkButton,
   PageTitle,
   ProgressStrip,
@@ -141,6 +142,8 @@ function Setup({ topic, signedIn }: { topic: Topic; signedIn: boolean }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [sessionUnavailable, setSessionUnavailable] = useState(false);
+  const [confirmNew, setConfirmNew] = useState(false);
+  const [deletePrevious, setDeletePrevious] = useState(true);
   const start = async () => {
     setBusy(true);
     setError("");
@@ -157,6 +160,17 @@ function Setup({ topic, signedIn }: { topic: Topic; signedIn: boolean }) {
     } finally {
       setBusy(false);
     }
+  };
+  const startNew = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const attempt = await quizApi.startNew(topic.id, planned, mode, timed, deletePrevious);
+      setConfirmNew(false);
+      navigate(`${path}/${attempt.id}`);
+    } catch (failure) {
+      setError(message(failure));
+    } finally { setBusy(false); }
   };
   if (result.status === "loading")
     return <AsyncState kind="loading" title="Loading quiz availability" />;
@@ -188,9 +202,14 @@ function Setup({ topic, signedIn }: { topic: Topic; signedIn: boolean }) {
             total={active.total}
             label="Questions answered"
           />
-          <LinkButton to={`${path}/${active.id}`}>
-            Resume attempt <ArrowRight size={16} />
-          </LinkButton>
+          <div className="row wrap">
+            <LinkButton to={`${path}/${active.id}`}>
+              Resume attempt <ArrowRight size={16} />
+            </LinkButton>
+            {signedIn && <Button variant="danger" onClick={() => { setDeletePrevious(true); setConfirmNew(true); }}>
+              Start new
+            </Button>}
+          </div>
         </Card>
       )}
       <section className="section">
@@ -333,6 +352,23 @@ function Setup({ topic, signedIn }: { topic: Topic; signedIn: boolean }) {
           </Button>
         </div>
       </Card>
+      {confirmNew && <Dialog title="Start a new attempt?" onClose={() => { if (!busy) setConfirmNew(false); }}>
+        <p>Starting over will discard the current unfinished attempt for this topic.</p>
+        <label className="row start-new-delete-option">
+          <input type="checkbox" checked={deletePrevious} onChange={event => setDeletePrevious(event.target.checked)} />
+          <span><strong>Delete all previous attempt history</strong><br />
+            <small>Also permanently removes submitted attempts, their answers and retries, and review reminders for this topic.</small>
+          </span>
+        </label>
+        {!deletePrevious && <p className="muted">Submitted attempt history will be kept. The current unfinished attempt will still be removed so a new one can start.</p>}
+        {error && <p role="alert" className="notice notice-error">{error}</p>}
+        <div className="row end wrap">
+          <Button variant="secondary" disabled={busy} onClick={() => setConfirmNew(false)}>Cancel</Button>
+          <Button variant="danger" disabled={busy} onClick={() => void startNew()}>
+            {busy ? "Starting…" : "Confirm and start new"}
+          </Button>
+        </div>
+      </Dialog>}
       <section className="section">
         <h2>Attempt history</h2>
         <Card className="list-card">

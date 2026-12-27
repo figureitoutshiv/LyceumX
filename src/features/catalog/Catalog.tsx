@@ -20,7 +20,6 @@ import {
   Button,
   Card,
   Dialog,
-  FormField,
   LinkButton,
   PageTitle,
   ProgressStrip,
@@ -437,11 +436,12 @@ export function CourseOverview() {
       </Dialog>}
       {confirmUnenroll && <Dialog title={`Unenroll from ${course.title}?`} onClose={() => { if (!enrolling) { setConfirmUnenroll(false); setTypedCourseName(""); } }}>
         <p>You’ll lose access to this course’s quizzes and challenges, and it will no longer appear in Progress. Your saved learning history will remain if you enroll again.</p>
-        <FormField label={`Type “${course.title}” to confirm`}>
+        <label className="field unenroll-confirm-field">
+          <span>{`Type “${course.title}” to confirm`}</span>
           <input autoComplete="off" value={typedCourseName} onChange={event => setTypedCourseName(event.target.value)} />
-        </FormField>
+        </label>
         {enrollmentError && <p role="alert" className="notice notice-error">{enrollmentError}</p>}
-        <div className="row wrap"><Button variant="secondary" disabled={enrolling} onClick={() => { setConfirmUnenroll(false); setTypedCourseName(""); }}>Cancel</Button>
+        <div className="row wrap unenroll-confirm-actions"><Button variant="secondary" disabled={enrolling} onClick={() => { setConfirmUnenroll(false); setTypedCourseName(""); }}>Cancel</Button>
           <Button variant="danger" disabled={enrolling || typedCourseName.trim() !== course.title} onClick={() => void unenroll()}>
             {enrolling ? "Unenrolling…" : "Confirm unenrollment"}
           </Button></div>

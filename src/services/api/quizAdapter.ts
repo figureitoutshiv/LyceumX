@@ -156,6 +156,15 @@ export const quizApi = {
       throw error;
     }
   },
+  async startNew(topicId: string, length: number, mode: QuizMode, timed: boolean, deleteHistory: boolean) {
+    return unwrap<LiveAttempt>(await requireSupabase().rpc("start_new_quiz_attempt", {
+      p_topic_id: topicId,
+      p_length: length,
+      p_mode: mode,
+      p_timed: timed,
+      p_delete_history: deleteHistory,
+    }));
+  },
   async save(attemptId: string, answer: Answer) {
     unwrap<{ saved: boolean }>(
       await requireSupabase().rpc("save_quiz_answer", {
