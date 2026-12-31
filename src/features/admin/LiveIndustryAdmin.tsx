@@ -311,6 +311,19 @@ function IndustryEditor({
                   placeholder="https://…"
                 />
               </FormField>
+              <FormField label="Article audio" hint="Upload an MP3, M4A, WAV, or another browser-supported audio file. Audio is stored in Supabase Storage.">
+                <div className="stack">
+                  <input type="file" accept="audio/*" disabled={busy} onChange={async (event) => {
+                    const file = event.target.files?.[0];
+                    if (!file) return;
+                    setBusy(true); setError("");
+                    try { patch({ audio_path: await industryApi.uploadAudio(topic.id, file) }); setNotice("Audio uploaded. Save the article draft to keep this audio attached."); }
+                    catch (failure) { setError(failure instanceof Error ? failure.message : "Audio upload failed."); }
+                    finally { setBusy(false); event.target.value = ""; }
+                  }} />
+                  {form.audio_path && <><audio controls preload="none" src={form.audio_path} /><Button type="button" variant="danger" onClick={() => patch({ audio_path: "" })}>Remove audio</Button></>}
+                </div>
+              </FormField>
               <FormField
                 label="Cover alt text"
                 hint="Required for a published cover image."

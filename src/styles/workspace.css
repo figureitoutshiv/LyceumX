@@ -451,6 +451,15 @@ dialog > .row:first-child {
   max-width: 780px;
   gap: 24px;
 }
+.reader-with-audio { max-width: 1240px; }
+.reader-with-audio > header,
+.reader-with-audio > section,
+.reader-with-audio > .card { grid-column: 1; }
+.article-audio-card { grid-column: 2; }
+@media (max-width: 900px) {
+  .reader-with-audio { display: flex; flex-direction: column; }
+  .article-audio-card { position: static; width: 100%; max-width: 520px; align-self: center; order: -1; }
+}
 .reader p, .article-markdown {
   font-size: 15px;
   line-height: 1.75;

@@ -94,6 +94,7 @@ export function mockArticleContent(
       read_minutes: readMinutes,
     },
     cover_path: study.image ?? null,
+    audio_path: null,
     alt_text: study.alt,
     reviewed_at: study.updated,
     sources: study.sources.map((source, position) => ({
@@ -131,8 +132,14 @@ export function CaseArticle({
       : null;
   const cover = safeHttpUrl(study.cover_path) ?? localCover;
   const reviewed = dateLabel(study.reviewed_at);
+  const audioPath = (study.structured_body as Record<string, unknown> | null)?.audio_path;
   return (
-    <article className="reader">
+    <article className={`reader${typeof audioPath === "string" && audioPath ? " reader-with-audio" : ""}`}>
+      {typeof audioPath === "string" && audioPath && <aside className="article-audio-card">
+        {cover && <img className="article-audio-cover" src={cover} alt="" />}
+        <small>Article audio</small><strong>{study.title}</strong>
+        <audio controls preload="none" src={audioPath} aria-label={`Listen to ${study.title}`} />
+      </aside>}
       <header className="stack">
         <div className="row between wrap">
           <div className="row wrap">

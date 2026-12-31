@@ -26,6 +26,7 @@ export const industrySections = [
 export type IndustrySection = (typeof industrySections)[number]["key"];
 export type IndustryBody = Record<IndustrySection, string> & {
   read_minutes: number;
+  audio_path?: string;
 };
 export interface IndustrySource {
   title: string;
@@ -40,6 +41,7 @@ export interface ArticleContent {
   evidence_type: EvidenceType;
   structured_body: Json;
   cover_path: string | null;
+  audio_path?: string | null;
   alt_text: string;
   reviewed_at: string | null;
   updated_at?: string;
@@ -54,6 +56,7 @@ export interface IndustryDraftForm {
   evidence_type: EvidenceType;
   structured_body: IndustryBody;
   cover_path: string;
+  audio_path: string;
   alt_text: string;
   reviewed_at: string;
   sources: IndustrySource[];
@@ -208,6 +211,7 @@ export function readIndustryBody(body: Json): IndustryBody {
       typeof minutes === "number" && Number.isFinite(minutes)
         ? Math.min(120, Math.max(1, Math.round(minutes)))
         : 6,
+    ...(typeof source.audio_path === "string" ? { audio_path: source.audio_path } : {}),
   };
 }
 
@@ -220,6 +224,7 @@ export function industryForm(
     evidence_type: study?.evidence_type ?? "illustrative",
     structured_body: readIndustryBody(study?.structured_body ?? null),
     cover_path: study?.cover_path ?? "",
+    audio_path: (study?.structured_body as Record<string, unknown> | undefined)?.audio_path as string ?? "",
     alt_text: study?.alt_text ?? "",
     reviewed_at: study?.reviewed_at?.slice(0, 10) ?? "",
     sources:
@@ -260,6 +265,14 @@ export function safeHttpUrl(raw: string | null | undefined): string | null {
 }
 
 export const industryApi = {
+  async uploadAudio(topicId: string, file: File) {
+    if (!file.type.startsWith("audio/")) throw new Error("Choose an audio file.");
+    const extension = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "audio";
+    const path = `${topicId}/${crypto.randomUUID()}.${extension}`;
+    const { data, error } = await requireSupabase().storage.from("article-audio").upload(path, file, { upsert: false, contentType: file.type });
+    if (error) throw new Error(error.message);
+    return requireSupabase().storage.from("article-audio").getPublicUrl(data.path).data.publicUrl;
+  },
   async getCase(topicId: string) {
     const { data, error } = await requireSupabase().rpc(
       "get_public_case_study",
@@ -308,7 +321,7 @@ export const industryApi = {
         p_topic_id: topicId,
         p_case: {
           ...fields,
-          structured_body: { ...fields.structured_body },
+          structured_body: { ...fields.structured_body, audio_path: fields.audio_path || null },
           cover_path: fields.cover_path.trim() || null,
           reviewed_at: fields.reviewed_at || null,
         },
