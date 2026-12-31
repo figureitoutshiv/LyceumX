@@ -1114,6 +1114,7 @@ progress::-moz-progress-bar {
   border-radius: 16px;
   background: var(--surface);
 }
+.audio-cover-preview { width: min(220px, 100%); aspect-ratio: 1; object-fit: cover; border-radius: 12px; border: 1px solid var(--border); }
 .article-audio-card strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .article-audio-card audio { width: 100%; margin-top: 4px; }
 .article-audio-card small { color: var(--muted-ink); }

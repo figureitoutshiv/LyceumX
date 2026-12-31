@@ -324,6 +324,19 @@ function IndustryEditor({
                   {form.audio_path && <><audio controls preload="none" src={form.audio_path} /><Button type="button" variant="danger" onClick={() => patch({ audio_path: "" })}>Remove audio</Button></>}
                 </div>
               </FormField>
+              <FormField label="Audio cover image" hint="Optional square artwork shown on the student audiobook player.">
+                <div className="stack">
+                  <input type="file" accept="image/*" disabled={busy} onChange={async (event) => {
+                    const file = event.target.files?.[0];
+                    if (!file) return;
+                    setBusy(true); setError("");
+                    try { patch({ audio_cover_path: await industryApi.uploadAudioCover(topic.id, file) }); setNotice("Audio cover uploaded. Save the article draft to keep it attached."); }
+                    catch (failure) { setError(failure instanceof Error ? failure.message : "Audio cover upload failed."); }
+                    finally { setBusy(false); event.target.value = ""; }
+                  }} />
+                  {form.audio_cover_path && <><img className="audio-cover-preview" src={form.audio_cover_path} alt="Audio cover preview" /><Button type="button" variant="danger" onClick={() => patch({ audio_cover_path: "" })}>Remove audio cover</Button></>}
+                </div>
+              </FormField>
               <FormField
                 label="Cover alt text"
                 hint="Required for a published cover image."

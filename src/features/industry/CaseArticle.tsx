@@ -133,10 +133,12 @@ export function CaseArticle({
   const cover = safeHttpUrl(study.cover_path) ?? localCover;
   const reviewed = dateLabel(study.reviewed_at);
   const audioPath = (study.structured_body as Record<string, unknown> | null)?.audio_path;
+  const audioCoverPath = (study.structured_body as Record<string, unknown> | null)?.audio_cover_path;
+  const playerCover = safeHttpUrl(typeof audioCoverPath === "string" ? audioCoverPath : null) ?? cover;
   return (
     <article className={`reader${typeof audioPath === "string" && audioPath ? " reader-with-audio" : ""}`}>
       {typeof audioPath === "string" && audioPath && <aside className="article-audio-card">
-        {cover && <img className="article-audio-cover" src={cover} alt="" />}
+        {playerCover && <img className="article-audio-cover" src={playerCover} alt="" />}
         <small>Article audio</small><strong>{study.title}</strong>
         <audio controls preload="none" src={audioPath} aria-label={`Listen to ${study.title}`} />
       </aside>}
