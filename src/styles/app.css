@@ -184,6 +184,15 @@ ul {
 .lab-grid {
   grid-template-columns: minmax(290px, 0.95fr) minmax(0, 1.55fr);
 }
+.course-grid {
+  align-items: stretch;
+}
+.course-card {
+  height: 100%;
+}
+.course-card .text-link {
+  margin-top: auto;
+}
 .section {
   display: flex;
   flex-direction: column;
