@@ -107,12 +107,18 @@ async function response<T>(request: PromiseLike<{ data: Json | null; error: { me
   if (error) throw new Error(error.message);
   return decode<T>(data);
 }
+async function arrayResponse<T>(request: PromiseLike<{ data: Json | null; error: { message: string } | null }>): Promise<T[]> {
+  const { data, error } = await request;
+  if (error) throw new Error(error.message);
+  if (!Array.isArray(data)) throw new Error("Unexpected response from the reporting service.");
+  return data as T[];
+}
 export const progressAdapter = {
   overview: (timezone: string) =>
     response<OverviewData>(requireSupabase().rpc("get_student_overview", { p_timezone: timezone })),
   progress: (course: string, from: string | null, to: string | null = null) =>
     response<ProgressData>(requireSupabase().rpc("get_student_progress", { p_course_id: course || null, p_from: from, p_to: to })),
-  modules: (courseId: string) => response<ModuleProgress[]>(requireSupabase().rpc("get_student_course_modules", { p_course_id: courseId })),
+  modules: (courseId: string) => arrayResponse<ModuleProgress>(requireSupabase().rpc("get_student_course_modules", { p_course_id: courseId })),
   learningInsights: (course: string, from: string | null, to: string | null = null) =>
     response<LearningInsights>(requireSupabase().rpc("get_student_learning_insights", {
       p_course_id: course || null, p_from: from, p_to: to,
