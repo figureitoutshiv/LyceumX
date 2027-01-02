@@ -148,4 +148,75 @@ values
    '2002-08-01T00:00:00Z', '2026-12-21T00:00:00Z', 1)
 on conflict do nothing;
 
+-- Learning Progress Tracking spec example module & topic (idempotent).
+insert into public.modules (id, course_id, slug, title, position, status)
+values
+  ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001',
+   'supervised-learning', 'Supervised Learning', 2, 'published')
+on conflict do nothing;
+
+insert into public.topics (id, module_id, slug, position, status)
+values
+  ('30000000-0000-4000-8000-000000000003', '20000000-0000-4000-8000-000000000002', 'linear-regression', 1, 'published')
+on conflict do nothing;
+
+insert into public.topic_versions
+  (id, topic_id, version_no, title, summary, objectives, duration_seconds, prerequisites, default_language, status, lesson)
+values
+  ('40000000-0000-4000-8000-000000000003', '30000000-0000-4000-8000-000000000003', 1, 'Linear Regression',
+   'Fit linear models using least squares and gradient descent, diagnose residuals, and evaluate regression error.',
+   '["Formulate the linear regression hypothesis","Minimize mean squared error","Interpret coefficients and residuals"]',
+   1500, '["Linear algebra","Basic calculus"]', 'Python 3.11', 'published', '{}'::jsonb)
+on conflict do nothing;
+
+update public.topics t set live_metadata_version_id = v.id
+from public.topic_versions v
+where v.topic_id = t.id and v.version_no = 1 and t.live_metadata_version_id is null
+  and t.id = '30000000-0000-4000-8000-000000000003';
+
+insert into public.activity_versions (id, topic_id, type, version_no, state, published_at)
+values
+  ('50000000-0000-4000-8000-000000000007', '30000000-0000-4000-8000-000000000003', 'quiz', 1, 'published', '2026-12-21T00:00:00Z')
+on conflict do nothing;
+
+insert into public.mcq_questions (id, activity_version_id, external_id, question, options, concept_tag, difficulty, question_type, timestamp_seconds)
+values
+  ('60000000-0000-4000-8000-000000000004', '50000000-0000-4000-8000-000000000007',
+   'LIN-Q001', 'Which loss function does ordinary least squares linear regression minimize?',
+   '["Mean squared error","Cross-entropy","Hinge loss","Absolute log-odds"]',
+   'Least squares', 'Easy', 'single_choice', 120)
+on conflict do nothing;
+
+insert into public.mcq_keys (question_id, correct_option, explanation, misconception)
+values
+  ('60000000-0000-4000-8000-000000000004', '0', 'Ordinary least squares chooses parameters that minimize the sum (or mean) of squared residuals.', 'Cross-entropy is used for classification, not standard OLS regression.')
+on conflict do nothing;
+
+-- Seed default mastery criteria (4 activities x 3 levels) for all seeded topics.
+-- Debugging values remain null ([OPEN]) until confirmed by the owner.
+insert into public.topic_activity_criteria (topic_id, activity_type, level, min_required, total_available)
+select t.id, c.activity_type::public.mastery_activity_type, c.level::public.mastery_level, c.min_required, c.total_available
+from (
+  values
+    ('30000000-0000-4000-8000-000000000001'::uuid),
+    ('30000000-0000-4000-8000-000000000002'::uuid),
+    ('30000000-0000-4000-8000-000000000003'::uuid)
+) as t(id)
+cross join (
+  values
+    ('quiz',      '0', 20,   40),
+    ('quiz',      '1', 20,   35),
+    ('quiz',      'X', 10,   25),
+    ('debug',     '0', null::integer, null::integer),
+    ('debug',     '1', null::integer, null::integer),
+    ('debug',     'X', null::integer, null::integer),
+    ('industry',  '0', 3,    5),
+    ('industry',  '1', 1,    3),
+    ('industry',  'X', 1,    1),
+    ('interview', '0', 12,   18),
+    ('interview', '1', 10,   15),
+    ('interview', 'X', 5,    10)
+) as c(activity_type, level, min_required, total_available)
+on conflict (topic_id, activity_type, level) do nothing;
+
 commit;

@@ -32,7 +32,10 @@ import {
 import { LiveMcqAdmin, LiveQuizTopics } from "../features/admin/LiveMcqAdmin";
 import { DebugLab, DebugSummary } from "../features/debug/Debug";
 import { LiveDebugLab, LiveDebugSummary } from "../features/debug/LiveDebug";
-import { LiveDashboard, LiveProgressPage, LiveCourseProgress, LiveModuleProgress, LiveAnalytics } from "../features/progress/LiveProgress";
+import { LiveDashboard, LiveProgressPage, LiveAnalytics } from "../features/progress/LiveProgress";
+import { LiveCourseMasteryProgress, MockCourseMasteryProgress } from "../features/progress/CourseProgressPage";
+import { LiveModuleMasteryProgress, MockModuleMasteryProgress } from "../features/progress/ModuleProgressPage";
+import { LiveTopicProgress, MockTopicProgress } from "../features/progress/TopicProgressPage";
 import { LiveDebugAdmin } from "../features/admin/LiveDebugAdmin";
 import { LiveIndustryAdmin } from "../features/admin/LiveIndustryAdmin";
 import { LivePublish } from "../features/admin/LivePublish";
@@ -178,8 +181,9 @@ export function AppRouter() {
               </StudentAccess>
             }
           />
-          <Route path="progress/courses/:courseId" element={<StudentAccess>{isSupabaseConfigured ? <LiveCourseProgress /> : <ProgressPage />}</StudentAccess>} />
-          <Route path="progress/courses/:courseId/modules/:moduleId" element={<StudentAccess>{isSupabaseConfigured ? <LiveModuleProgress /> : <ProgressPage />}</StudentAccess>} />
+          <Route path="progress/courses/:courseId" element={<StudentAccess>{isSupabaseConfigured ? <LiveCourseMasteryProgress /> : <MockCourseMasteryProgress />}</StudentAccess>} />
+          <Route path="progress/courses/:courseId/modules/:moduleId" element={<StudentAccess>{isSupabaseConfigured ? <LiveModuleMasteryProgress /> : <MockModuleMasteryProgress />}</StudentAccess>} />
+          <Route path="progress/courses/:courseId/modules/:moduleId/topics/:topicId" element={<StudentAccess>{isSupabaseConfigured ? <LiveTopicProgress /> : <MockTopicProgress />}</StudentAccess>} />
           <Route path="settings" element={<AccountSettings />} />
         </Route>
         <Route element={<FocusShell />}>

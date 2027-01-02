@@ -24,6 +24,9 @@ type Enums = {
   import_kind: "quiz" | "debug" | "industry";
   import_status: "staged" | "validated" | "committed" | "failed";
   publish_action: "publish" | "unpublish" | "archive";
+  mastery_activity_type: "quiz" | "debug" | "industry" | "interview";
+  mastery_level: "0" | "1" | "X";
+  progress_zone: "red" | "yellow" | "green";
 };
 
 type Id = { id: string };
@@ -532,6 +535,63 @@ export type Database = {
           ForeignKey<"publish_events_topic_id_fkey", ["topic_id"], "topics">,
         ]
       >;
+      progress_config: Table<
+        {
+          key: string;
+          value: Json;
+          updated_by: string | null;
+          updated_at: string;
+        },
+        "key" | "value",
+        [ForeignKey<"progress_config_updated_by_fkey", ["updated_by"], "profiles">]
+      >;
+      topic_activity_criteria: Table<
+        {
+          id: string;
+          topic_id: string;
+          activity_type: Enums["mastery_activity_type"];
+          level: Enums["mastery_level"];
+          min_required: number | null;
+          total_available: number | null;
+          updated_at: string;
+        },
+        "topic_id" | "activity_type" | "level",
+        [ForeignKey<"topic_activity_criteria_topic_id_fkey", ["topic_id"], "topics">]
+      >;
+      student_activity_progress: Table<
+        {
+          user_id: string;
+          topic_id: string;
+          activity_type: Enums["mastery_activity_type"];
+          level: Enums["mastery_level"];
+          completed_count: number;
+          correct_count: number;
+          source: "manual" | "quiz_sync" | "debug_sync" | "industry_sync";
+          updated_at: string;
+        },
+        "user_id" | "topic_id" | "activity_type" | "level",
+        [
+          ForeignKey<"student_activity_progress_user_id_fkey", ["user_id"], "profiles">,
+          ForeignKey<"student_activity_progress_topic_id_fkey", ["topic_id"], "topics">,
+        ]
+      >;
+      student_checklist_items: Table<
+        {
+          user_id: string;
+          topic_id: string;
+          activity_type: Enums["mastery_activity_type"];
+          level: Enums["mastery_level"];
+          item_key: string;
+          completed: boolean;
+          completed_at: string | null;
+          updated_at: string;
+        },
+        "user_id" | "topic_id" | "activity_type" | "level" | "item_key",
+        [
+          ForeignKey<"student_checklist_items_user_id_fkey", ["user_id"], "profiles">,
+          ForeignKey<"student_checklist_items_topic_id_fkey", ["topic_id"], "topics">,
+        ]
+      >;
     };
     Views: Record<never, never>;
     Functions: {
@@ -556,6 +616,32 @@ export type Database = {
       };
       get_student_learning_insights: {
         Args: { p_course_id?: string | null; p_from?: string | null; p_to?: string | null };
+        Returns: Json;
+      };
+      get_topic_mastery_progress: {
+        Args: { p_topic_id: string };
+        Returns: Json;
+      };
+      get_module_mastery_progress: {
+        Args: { p_course_id: string; p_module_id: string };
+        Returns: Json;
+      };
+      get_course_mastery_progress: {
+        Args: { p_course_id: string };
+        Returns: Json;
+      };
+      get_student_mastery_summary: {
+        Args: Record<never, never>;
+        Returns: Json;
+      };
+      set_activity_checklist_item: {
+        Args: {
+          p_topic_id: string;
+          p_activity_type: "industry" | "interview";
+          p_level: Enums["mastery_level"];
+          p_item_key: string;
+          p_completed: boolean;
+        };
         Returns: Json;
       };
       get_student_progress: {

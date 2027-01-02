@@ -1,4 +1,42 @@
 export type Activity = "quiz" | "debug" | "industry";
+export type MasteryActivityType = "quiz" | "debug" | "industry" | "interview";
+export type MasteryLevel = "0" | "1" | "X";
+export type ProgressZone = "red" | "yellow" | "green";
+export type CourseZoneStrategy = "average" | "lowest" | "weighted";
+export interface ActivityCriterion {
+  activityType: MasteryActivityType;
+  level: MasteryLevel;
+  minRequired: number | null;
+  totalAvailable: number | null;
+}
+export interface StudentActivityProgressRecord {
+  topicId: string;
+  activityType: MasteryActivityType;
+  level: MasteryLevel;
+  completedCount: number;
+  correctCount: number;
+  source: "manual" | "quiz_sync" | "debug_sync" | "industry_sync";
+}
+export interface ChecklistItemRecord {
+  topicId: string;
+  activityType: MasteryActivityType;
+  level: MasteryLevel;
+  itemKey: string;
+  completed: boolean;
+  completedAt: string | null;
+}
+export interface MasteryConfig {
+  weights: Record<MasteryActivityType, number>;
+  thresholds: {
+    red_max_exclusive: number;
+    yellow_max_exclusive: number;
+  };
+  courseZoneStrategy: CourseZoneStrategy;
+  cardOptions: {
+    show_level_bars_for_case_study: boolean;
+    show_level_bars_for_interview: boolean;
+  };
+}
 export type Role = "student" | "admin";
 export type TopicStatus = "published" | "draft" | "archived";
 export interface User {
@@ -158,4 +196,7 @@ export interface MockState {
   review: ReviewItem[];
   settings: { delay: number; fail: boolean };
   deletionRequested: boolean;
+  activityCriteria?: Record<string, ActivityCriterion[]>;
+  masteryProgress?: Record<string, StudentActivityProgressRecord[]>;
+  checklistItems?: Record<string, Record<string, boolean>>;
 }

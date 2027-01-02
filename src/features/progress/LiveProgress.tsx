@@ -5,7 +5,9 @@ import { LiveOverview } from "./Overview";
 import { AccuracyBars, ProgressDonut, QuizScoreChart } from "./ProgressCharts";
 import { PracticeFocus, ProgressActivity, ProgressMetrics } from "./ProgressDashboardPanels";
 import { AsyncState, Button, Card, FormField, LinkButton, PageTitle, ProgressStrip, formatDate } from "../../components/ui";
-import { progressAdapter, type LearningInsights, type ModuleProgress, type ReviewRow, type TopicSummary } from "../../services/api/progressAdapter";
+import { progressAdapter, type LearningInsights, type MasterySummaryData, type ModuleProgress, type ReviewRow, type TopicSummary } from "../../services/api/progressAdapter";
+import { ZoneBadge } from "./MasteryPrimitives";
+import "./mastery.css";
 
 function useReport<T>(load: () => Promise<T>) {
   const [revision, setRevision] = useState(0);
@@ -31,21 +33,73 @@ function RangeField({ value, onChange }: { value: string; onChange: (value: stri
     <option value="all">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option>
   </select></FormField>;
 }
-function TopicList({ topics }: { topics: TopicSummary[] }) {
-  return <Card className="list-card">{topics.length ? topics.map(t =>
-    <Link className="topic-row" to={topicPath(t)} key={t.topic_id}><div><h3>{t.title}</h3>
-      <small>{t.course_title}</small>
-      <div className="row wrap tags"><span>{countLabel(t.quiz_count, "quiz")}</span>
-        <span>{countLabel(t.debug_count, "debugging challenge")}</span>
-        <span>{countLabel(t.industry_count, "case study")}</span></div>
-    </div><ArrowRight size={18} className="trailing" /></Link>) : <p className="muted padded">No published topics yet.</p>}</Card>;
+function TopicList({
+  topics,
+  masteryTopics,
+}: {
+  topics: TopicSummary[];
+  masteryTopics?: MasterySummaryData["topics"];
+}) {
+  const byId = new Map((masteryTopics ?? []).map((item) => [item.topic_id, item]));
+  return <Card className="list-card">{topics.length ? topics.map(t => {
+    const mastery = byId.get(t.topic_id);
+    return <div className="topic-row" key={t.topic_id}>
+      <div>
+        <Link to={topicPath(t)} className="text-link"><h3>{t.title}</h3></Link>
+        <small>{t.course_title}</small>
+        <div className="row wrap tags"><span>{countLabel(t.quiz_count, "quiz")}</span>
+          <span>{countLabel(t.debug_count, "debugging challenge")}</span>
+          <span>{countLabel(t.industry_count, "case study")}</span></div>
+        {mastery && (
+          <div className={`mastery-dash-progress zone-${mastery.zone}`}>
+            <span
+              className="mastery-dash-track"
+              role="progressbar"
+              aria-label={`${t.title} progress: ${mastery.percentage}%`}
+              aria-valuenow={mastery.percentage}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <span className="mastery-dash-fill" style={{ width: `${Math.min(100, Math.max(0, mastery.percentage))}%` }} />
+            </span>
+            <span className="mastery-dash-pct">{mastery.percentage}%</span>
+            {mastery.is_done && <ZoneBadge zone="green" isDone hasPendingConfig={mastery.has_pending_config} compact />}
+            <Link
+              className="text-link"
+              style={{ fontSize: 12 }}
+              to={`/progress/courses/${mastery.course_id}/modules/${mastery.module_id}/topics/${mastery.topic_id}`}
+            >
+              Breakdown
+            </Link>
+          </div>
+        )}
+      </div>
+      <Link to={topicPath(t)} aria-label={`Open ${t.title}`} className="trailing"><ArrowRight size={18} /></Link>
+    </div>;
+  }) : <p className="muted padded">No published topics yet.</p>}</Card>;
 }
 function countLabel(count: number, singular: string) {
   const plural = singular === "case study" ? "case studies" : `${singular}s`;
   return `${count} ${count === 1 ? singular : plural}`;
 }
+function useOptionalMasterySummary() {
+  const [summary, setSummary] = useState<MasterySummaryData | null>(null);
+  useEffect(() => {
+    let active = true;
+    void progressAdapter.masterySummary().then(
+      (data) => { if (active) setSummary(data); },
+      () => { if (active) setSummary(null); },
+    );
+    return () => { active = false; };
+  }, []);
+  return summary;
+}
 export function LiveDashboard() {
-  return <LiveOverview renderTopics={topics => <TopicList topics={topics} />} />;
+  const mastery = useOptionalMasterySummary();
+  const avg = mastery?.topics.length
+    ? Math.round(mastery.topics.reduce((sum, t) => sum + t.percentage, 0) / mastery.topics.length)
+    : null;
+  return <LiveOverview masteryAverage={avg} renderTopics={topics => <TopicList topics={topics} masteryTopics={mastery?.topics} />} />;
 }
 export function LiveReviewQueue() {
   const [course, setCourse] = useState("");
@@ -212,8 +266,10 @@ export function LiveProgressPage() {
   const [range, setRange] = useState("all");
   const report = useReport(useCallback(() => progressAdapter.progress("", since(range)), [range]));
   const learning = useReport(useCallback(() => progressAdapter.learningInsights("", since(range)), [range]));
+  const mastery = useOptionalMasterySummary();
   const d = report.data;
   const quiz = d?.quiz ?? { attempts: 0, correct: 0, questions_answered: 0 };
+  const courseMasteryMap = new Map((mastery?.courses ?? []).map((item) => [item.course_id, item]));
   return <div className="progress-dashboard">
     <div className="progress-dashboard-header">
       <PageTitle title="Your progress" detail="A clearer picture of what you’ve practiced and what to learn next." />
@@ -225,11 +281,27 @@ export function LiveProgressPage() {
     {d && <>
       <section className="progress-dashboard-section" aria-label="Your enrolled courses">
         <div className="progress-section-heading"><h2>Your enrolled courses</h2><small>{d.courses.length} enrolled</small></div>
-        {d.courses.length ? <div className="grid two">{d.courses.map(c => <Card key={c.id} className="progress-course-card">
-          <h3>{c.title}</h3><strong className="progress-course-score">{c.completed} / {c.topics} topics completed</strong><ProgressStrip label="Topics completed" value={c.completed} total={c.topics} />
-          <p className="muted">{c.started} started · {c.completed} completed</p>
-          <LinkButton to={`/progress/courses/${c.id}`}>Dive deep analysis <ArrowRight size={16} /></LinkButton>
-        </Card>)}</div> : <Card><p>No enrolled courses yet.</p><LinkButton to="/explore">Explore courses</LinkButton></Card>}
+        {d.courses.length ? <div className="grid two">{d.courses.map(c => {
+          const cm = courseMasteryMap.get(c.id);
+          return <Card key={c.id} className={`progress-course-card${cm ? ` zone-${cm.zone}` : ""}`}>
+            <div className="row between wrap">
+              <h3>{c.title}</h3>
+              {cm && <ZoneBadge zone={cm.zone} hasPendingConfig={cm.has_pending_config} compact />}
+            </div>
+            {cm ? <>
+              <strong className="progress-course-score">{cm.score.toFixed(1)} / 100 · {cm.percentage}%</strong>
+              <div className="mastery-bar-track mastery-bar-track-lg" role="progressbar" aria-label={`${c.title}: ${cm.percentage}%`} aria-valuenow={cm.percentage} aria-valuemin={0} aria-valuemax={100}>
+                <div className="mastery-bar-fill" style={{ width: `${Math.min(100, Math.max(0, cm.percentage))}%` }} />
+              </div>
+              <p className="muted">{cm.topics_done} / {cm.topics_total} topics DONE · {c.started} started</p>
+            </> : <>
+              <strong className="progress-course-score">{c.completed} / {c.topics} topics completed</strong>
+              <ProgressStrip label="Topics completed" value={c.completed} total={c.topics} />
+              <p className="muted">{c.started} started · {c.completed} completed</p>
+            </>}
+            <LinkButton to={`/progress/courses/${c.id}`}>Dive deep analysis <ArrowRight size={16} /></LinkButton>
+          </Card>;
+        })}</div> : <Card><p>No enrolled courses yet.</p><LinkButton to="/explore">Explore courses</LinkButton></Card>}
       </section>
       <ProgressMetrics data={d} />
       <div className="progress-dashboard-main">

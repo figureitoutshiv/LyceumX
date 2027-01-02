@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { BookOpen, ClipboardList, Code2 } from "lucide-react";
+import { ArrowRight, BookOpen, ClipboardList, Code2 } from "lucide-react";
 import { useMock } from "../../app/MockStateContext";
 import {
   AsyncState,
@@ -29,6 +29,9 @@ import { AccuracyBars, ProgressDonut, QuizScoreChart } from "./ProgressCharts";
 import { mockNextTask, mockStudyCalendar } from "./mockOverview";
 import type { StudyTask } from "../../services/api/progressAdapter";
 import { enrollmentAdapter } from "../../services/api/enrollmentAdapter";
+import { getMockMasterySummary } from "./mockMastery";
+import { ZoneBadge } from "./MasteryPrimitives";
+import "./mastery.css";
 
 function metrics(state: MockState, course = "") {
   const topics = state.topics.filter(
@@ -126,12 +129,35 @@ export function Dashboard() {
     navigate(`/topics/${topic.id}/quiz/run/${attempt.id}`);
   }
 
+  const mastery = getMockMasterySummary(state);
+  const masteryByTopic = new Map(mastery.topics.map((item) => [item.topic_id, item]));
+  const masteryAvg = mastery.topics.length
+    ? Math.round(mastery.topics.reduce((sum, item) => sum + item.percentage, 0) / mastery.topics.length)
+    : null;
+
   return <Overview calendar={calendar} name={state.user?.name ?? ""} task={mockNextTask(state, topics)}
-    due={due.length} summary={summary} startTask={startTask}
+    due={due.length} summary={summary} startTask={startTask} masteryAverage={masteryAvg}
     topics={<Card className="list-card">
       {topics.length ? [...topics].sort((a, b) => b.updated.localeCompare(a.updated) || a.id.localeCompare(b.id))
-        .slice(0, 3).map(topic => <TopicCard key={topic.id} topic={topic}
-          context={state.courses.find(course => course.id === topic.courseId)?.title ?? ""} />)
+        .slice(0, 3).map(topic => {
+          const item = masteryByTopic.get(topic.id);
+          return <div key={topic.id}>
+            <TopicCard topic={topic}
+              context={state.courses.find(course => course.id === topic.courseId)?.title ?? ""} />
+            {item && (
+              <div className={`mastery-dash-progress zone-${item.zone}`} style={{ padding: "0 18px 12px" }}>
+                <span className="mastery-dash-track" role="progressbar" aria-label={`${topic.title} progress: ${item.percentage}%`} aria-valuenow={item.percentage} aria-valuemin={0} aria-valuemax={100}>
+                  <span className="mastery-dash-fill" style={{ width: `${Math.min(100, Math.max(0, item.percentage))}%` }} />
+                </span>
+                <span className="mastery-dash-pct">{item.percentage}% toward Done</span>
+                {item.is_done && <ZoneBadge zone="green" isDone hasPendingConfig={item.has_pending_config} compact />}
+                <Link className="text-link" style={{ fontSize: 12 }} to={`/progress/courses/${item.course_id}/modules/${item.module_id}/topics/${item.topic_id}`}>
+                  Breakdown
+                </Link>
+              </div>
+            )}
+          </div>;
+        })
         : <p className="muted padded">No published topics yet.</p>}
     </Card>} />;
 }
@@ -386,6 +412,31 @@ export function ProgressPage() {
           </select>
         </FormField>
       </Card>
+      <section className="section">
+        <h2>Your enrolled courses</h2>
+        {state.courses.length ? (
+          <div className="grid two">
+            {getMockMasterySummary(sourceState, enrolled).courses.map((cm) => (
+              <Card key={cm.course_id} className={`progress-course-card zone-${cm.zone}`}>
+                <div className="row between wrap">
+                  <h3>{cm.title}</h3>
+                  <ZoneBadge zone={cm.zone} hasPendingConfig={cm.has_pending_config} compact />
+                </div>
+                <strong className="progress-course-score">{cm.score.toFixed(1)} / 100 · {cm.percentage}%</strong>
+                <div className="mastery-bar-track mastery-bar-track-lg" role="progressbar" aria-label={`${cm.title}: ${cm.percentage}%`} aria-valuenow={cm.percentage} aria-valuemin={0} aria-valuemax={100}>
+                  <div className="mastery-bar-fill" style={{ width: `${Math.min(100, Math.max(0, cm.percentage))}%` }} />
+                </div>
+                <p className="muted">{cm.topics_done} / {cm.topics_total} topics DONE</p>
+                <LinkButton to={`/progress/courses/${cm.course_id}`}>
+                  Dive deep analysis <ArrowRight size={16} />
+                </LinkButton>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <Card><p className="muted">No enrolled courses yet.</p><LinkButton to="/explore">Explore courses</LinkButton></Card>
+        )}
+      </section>
       <section className="section">
         <h2>Course progress</h2>
         <Metrics state={state} course={course} />

@@ -527,6 +527,14 @@ export function TopicWorkspace() {
         >
           <Copy size={17} /> Copy link
         </Button>
+        {state.user && (
+          <LinkButton
+            variant="ghost"
+            to={`/progress/courses/${topic.courseId}/modules/${topic.moduleId}/topics/${topic.id}`}
+          >
+            View progress breakdown <ArrowRight size={16} />
+          </LinkButton>
+        )}
       </div>
       {lecture && (
         <Card>

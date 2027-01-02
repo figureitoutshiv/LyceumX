@@ -97,6 +97,168 @@ export type AnalyticsData = {
     independent: number; assisted: number; hints: number; other: number })[];
   courses: CourseOption[]; topics: (CourseOption & { course_id: string })[]; versions: number[];
 };
+export type MasteryActivityTypeDTO = "quiz" | "debug" | "industry" | "interview";
+export type MasteryLevelDTO = "0" | "1" | "X";
+export type ProgressZoneDTO = "red" | "yellow" | "green";
+export type CourseZoneStrategyDTO = "average" | "lowest" | "weighted";
+export type MasteryChecklistItem = {
+  item_key: string;
+  completed: boolean;
+  completed_at: string | null;
+};
+export type TopicMasteryLevel = {
+  level: MasteryLevelDTO;
+  label: string;
+  completed_count: number;
+  correct_count: number;
+  independent_count: number;
+  assisted_count: number;
+  min_required: number | null;
+  total_available: number | null;
+  percentage: number | null;
+  met: boolean | null;
+  status: "pending_config" | "optional" | "met" | "in_progress" | "not_started";
+  checklist_items: MasteryChecklistItem[];
+};
+export type TopicMasteryActivity = {
+  activity_type: MasteryActivityTypeDTO;
+  label: string;
+  weight: number;
+  effective_weight: number;
+  is_configured: boolean;
+  met: boolean | null;
+  percentage: number | null;
+  score_contribution: number;
+  completed_total: number;
+  min_required_total: number | null;
+  pool_total: number | null;
+  correct_total: number;
+  independent_total: number;
+  assisted_total: number;
+  levels: TopicMasteryLevel[];
+};
+export type MasteryThresholds = {
+  red_max_exclusive: number;
+  yellow_max_exclusive: number;
+};
+export type MasteryCardOptions = {
+  show_level_bars_for_case_study: boolean;
+  show_level_bars_for_interview: boolean;
+};
+export type TopicMasteryData = {
+  topic_id: string;
+  course_id: string;
+  course_slug: string;
+  course_title: string;
+  module_id: string;
+  module_title: string;
+  title: string;
+  slug: string;
+  is_done: boolean;
+  has_pending_config: boolean;
+  score: number;
+  percentage: number;
+  zone: ProgressZoneDTO;
+  weights: Record<MasteryActivityTypeDTO, number>;
+  active_weight_sum: number;
+  thresholds: MasteryThresholds;
+  card_options: MasteryCardOptions;
+  activities: TopicMasteryActivity[];
+};
+export type MasteryLevelBar = {
+  level: MasteryLevelDTO;
+  completed: number;
+  min_required: number;
+  percentage: number;
+  zone: ProgressZoneDTO;
+};
+export type ModuleMasteryTopic = {
+  topic_id: string;
+  slug: string;
+  title: string;
+  is_done: boolean;
+  has_pending_config: boolean;
+  score: number;
+  percentage: number;
+  zone: ProgressZoneDTO;
+  level_bars: MasteryLevelBar[];
+  completed_activities: number;
+  total_activities: number;
+};
+export type ModuleMasteryData = {
+  module_id: string;
+  title: string;
+  course_id: string;
+  course_slug: string;
+  course_title: string;
+  score: number;
+  percentage: number;
+  zone: ProgressZoneDTO;
+  has_pending_config: boolean;
+  weights: Record<MasteryActivityTypeDTO, number>;
+  active_weight_sum: number;
+  level_bars: MasteryLevelBar[];
+  activity_scores: {
+    activity_type: MasteryActivityTypeDTO;
+    label: string;
+    weight: number;
+    effective_weight: number;
+    is_configured: boolean;
+    percentage: number | null;
+    score_contribution: number;
+  }[];
+  topics: ModuleMasteryTopic[];
+};
+export type CourseMasteryModule = {
+  module_id: string;
+  title: string;
+  topic_count: number;
+  topics_done: number;
+  score: number;
+  percentage: number;
+  zone: ProgressZoneDTO;
+  has_pending_config: boolean;
+  level_bars: MasteryLevelBar[];
+};
+export type CourseMasteryData = {
+  course_id: string;
+  course_slug: string;
+  title: string;
+  score: number;
+  percentage: number;
+  zone: ProgressZoneDTO;
+  strategy: CourseZoneStrategyDTO;
+  has_pending_config: boolean;
+  topics_done: number;
+  topics_total: number;
+  modules: CourseMasteryModule[];
+};
+export type MasterySummaryData = {
+  strategy: CourseZoneStrategyDTO;
+  courses: {
+    course_id: string;
+    course_slug: string;
+    title: string;
+    score: number;
+    percentage: number;
+    zone: ProgressZoneDTO;
+    topics_done: number;
+    topics_total: number;
+    has_pending_config: boolean;
+  }[];
+  topics: {
+    topic_id: string;
+    module_id: string;
+    course_id: string;
+    course_slug: string;
+    title: string;
+    percentage: number;
+    score: number;
+    zone: ProgressZoneDTO;
+    is_done: boolean;
+    has_pending_config: boolean;
+  }[];
+};
 function decode<T>(data: Json): T {
   if (!data || typeof data !== "object" || Array.isArray(data))
     throw new Error("Unexpected response from the reporting service.");
@@ -140,5 +302,29 @@ export const progressAdapter = {
   analytics: (course: string, topic: string, version: string, from: string | null) =>
     response<AnalyticsData>(requireSupabase().rpc("admin_get_content_analytics", {
       p_course_id: course || null, p_topic_id: topic || null, p_version_no: version ? Number(version) : null, p_from: from,
+    })),
+  topicMastery: (topicId: string) =>
+    response<TopicMasteryData>(requireSupabase().rpc("get_topic_mastery_progress", { p_topic_id: topicId })),
+  moduleMastery: (courseId: string, moduleId: string) =>
+    response<ModuleMasteryData>(requireSupabase().rpc("get_module_mastery_progress", {
+      p_course_id: courseId, p_module_id: moduleId,
+    })),
+  courseMastery: (courseId: string) =>
+    response<CourseMasteryData>(requireSupabase().rpc("get_course_mastery_progress", { p_course_id: courseId })),
+  masterySummary: () =>
+    response<MasterySummaryData>(requireSupabase().rpc("get_student_mastery_summary")),
+  setChecklistItem: (
+    topicId: string,
+    activityType: "industry" | "interview",
+    level: MasteryLevelDTO,
+    itemKey: string,
+    completed: boolean,
+  ) =>
+    response<TopicMasteryData>(requireSupabase().rpc("set_activity_checklist_item", {
+      p_topic_id: topicId,
+      p_activity_type: activityType,
+      p_level: level,
+      p_item_key: itemKey,
+      p_completed: completed,
     })),
 };

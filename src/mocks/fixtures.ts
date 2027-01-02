@@ -894,5 +894,26 @@ export const initialState = (): MockState => {
       ]),
     settings: { delay: 250, fail: false },
     deletionRequested: false,
+    checklistItems: {
+      "naive-bayes": {
+        "industry:0:case-1": true,
+        "industry:0:case-2": true,
+        "industry:1:case-1": true,
+        "interview:0:iq-1": true,
+        "interview:0:iq-2": true,
+        "interview:0:iq-3": true,
+        "interview:0:iq-4": true,
+        "interview:0:iq-5": true,
+        "interview:0:iq-6": true,
+        "interview:1:iq-1": true,
+        "interview:1:iq-2": true,
+        "interview:1:iq-3": true,
+      },
+      "linear-regression": {
+        "industry:0:case-1": true,
+        "interview:0:iq-1": true,
+        "interview:0:iq-2": true,
+      },
+    },
   };
 };

@@ -49,12 +49,13 @@ type OverviewProps = {
   topics: ReactNode;
   startTask: (task: StudyTask) => Promise<void>;
   notice?: string;
+  masteryAverage?: number | null;
 };
 
 const dayName = new Intl.DateTimeFormat(undefined, { weekday: "short", timeZone: "UTC" });
 const dayLabel = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
 
-export function Overview({ calendar, name, task, summary, topics, startTask, notice }: OverviewProps) {
+export function Overview({ calendar, name, task, summary, topics, startTask, notice, masteryAverage }: OverviewProps) {
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState("");
   const pending = useRef(false);
@@ -138,6 +139,9 @@ export function Overview({ calendar, name, task, summary, topics, startTask, not
         <Card>
           <h2>Progress summary</h2>
           <ProgressStrip label="Topics completed" value={summary.topics_completed} total={summary.topics_available} />
+          {masteryAverage !== undefined && masteryAverage !== null && (
+            <small>Average topic progress: <strong>{masteryAverage}%</strong></small>
+          )}
           <small>{summary.topics_started} {summary.topics_started === 1 ? "topic" : "topics"} started</small>
           <Link className="text-link" to="/progress">View progress <ArrowRight size={15} aria-hidden="true" /></Link>
         </Card>
@@ -146,7 +150,13 @@ export function Overview({ calendar, name, task, summary, topics, startTask, not
   </>;
 }
 
-export function LiveOverview({ renderTopics }: { renderTopics: (topics: OverviewData["latest_topics"]) => ReactNode }) {
+export function LiveOverview({
+  renderTopics,
+  masteryAverage,
+}: {
+  renderTopics: (topics: OverviewData["latest_topics"]) => ReactNode;
+  masteryAverage?: number | null;
+}) {
   const { timezone } = usePreferences();
   const navigate = useNavigate();
   const [request, setRequest] = useState(0);
@@ -203,5 +213,5 @@ export function LiveOverview({ renderTopics }: { renderTopics: (topics: Overview
   } : null) : data.task;
   return <Overview calendar={data} name={data.display_name} task={task} due={0}
     summary={data.summary} topics={renderTopics(data.latest_topics.slice(0, 3))}
-    startTask={startTask} notice={notice} />;
+    startTask={startTask} notice={notice} masteryAverage={masteryAverage} />;
 }
