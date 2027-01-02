@@ -194,14 +194,6 @@ function CourseCatalog({ enrolledOnly }: { enrolledOnly: boolean }) {
       />
     );
   const catalog = result.data;
-  const list = result.data.topics
-    .filter(
-      (t) =>
-        t.status === "published" &&
-        `${t.title} ${t.summary}`.toLowerCase().includes(search.toLowerCase()),
-    )
-    .sort((a, b) => b.updated.localeCompare(a.updated));
-  const clear = () => setSearch("");
   const published = result.data.courses.filter((c) => c.status === "published" &&
     (!enrolledOnly || enrolled?.includes(c.id)) &&
     `${c.title} ${c.description}`.toLowerCase().includes(search.toLowerCase()));
@@ -228,19 +220,17 @@ function CourseCatalog({ enrolledOnly }: { enrolledOnly: boolean }) {
       {enrolledOnly && enrolled === null && !enrollmentError && <AsyncState kind="loading" title="Loading enrollments" />}
       <section className="section">
         <h2>Courses</h2>
-        <small>{published.length} courses</small>
+        <small>{published.length} {published.length === 1 ? "course" : "courses"}</small>
         <div className="grid three course-grid">
           {published
             .map((c) => (
               <Card key={c.id} className="course-card">
                 <small>
-                  {c.modules.length} modules ·{" "}
-                  {
-                    catalog.topics.filter(
-                      (t) => t.courseId === c.id && t.status === "published",
-                    ).length
-                  }{" "}
-                  published topics
+                  {c.modules.length} {c.modules.length === 1 ? "module" : "modules"} ·{" "}
+                  {(() => {
+                    const count = catalog.topics.filter((t) => t.courseId === c.id && t.status === "published").length;
+                    return `${count} published ${count === 1 ? "topic" : "topics"}`;
+                  })()}
                 </small>
                 <h3>{c.title}</h3>
                 <p>{c.description}</p>
@@ -251,31 +241,9 @@ function CourseCatalog({ enrolledOnly }: { enrolledOnly: boolean }) {
             ))}
           {enrolledOnly && enrolled?.length === 0 && <AsyncState title="No enrolled courses yet" detail="Explore the catalog and enroll in a course to see it here." />}
           {enrolledOnly && !published.length && !!enrolled?.length && <AsyncState title="No matching enrolled courses" detail="Try another search or explore more courses." />}
+          {!enrolledOnly && !published.length && <AsyncState title="No matching courses" detail="Try another search." />}
         </div>
       </section>
-      {!enrolledOnly && <section className="section">
-        <div className="row between">
-          <h2>Published topics</h2>
-          <small>Sorted by newest published</small>
-        </div>
-        {list.length ? (
-          <Card className="list-card">
-            {list.map((t) => (
-              <TopicCard
-                key={t.id}
-                topic={t}
-                context={`${catalog.courses.find((c) => c.id === t.courseId)?.title} › ${catalog.courses.find((c) => c.id === t.courseId)?.modules.find((m) => m.id === t.moduleId)?.title}`}
-              />
-            ))}
-          </Card>
-        ) : (
-          <AsyncState
-            title="No matching published topics"
-            detail="Try a different search query."
-            retry={clear}
-          />
-        )}
-      </section>}
     </>
   );
 }
@@ -372,7 +340,7 @@ export function CourseOverview() {
         {enrollmentError && <p className="notice notice-error" role="alert">{enrollmentError}</p>}
       </Card>}
       <small>
-        {course.modules.length} modules · {list.length} published topics
+        {course.modules.length} {course.modules.length === 1 ? "module" : "modules"} · {list.length} published {list.length === 1 ? "topic" : "topics"}
       </small>
       {enrolled && resume && (
         <Card className="hero-card">
