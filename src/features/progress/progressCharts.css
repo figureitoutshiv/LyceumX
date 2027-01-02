@@ -8,7 +8,7 @@
 .progress-dashboard-filters select { min-width: 145px; max-width: 260px; height: 34px; font-size: 12px; }
 .progress-dashboard-filters label { font-size: 11px; color: var(--muted-ink); }
 .progress-dashboard .card { padding: 18px; border-radius: 10px; background: linear-gradient(145deg, color-mix(in srgb, var(--surface-secondary) 35%, var(--surface)), var(--surface)); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--border) 30%, transparent); }
-.progress-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.progress-kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
 .progress-dashboard .progress-kpi { gap: 10px; border-bottom: 2px solid color-mix(in srgb, var(--accent) 40%, var(--border)); }
 .progress-kpi-label { display: flex; align-items: center; gap: 9px; color: var(--accent); }
 .progress-kpi-label h3 { font-size: 10px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted-ink); }
@@ -44,6 +44,9 @@
 .progress-history-disclosure > summary { cursor: pointer; color: var(--muted-ink); font-size: 12px; padding: 3px 0; }
 .progress-history-disclosure > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 .progress-course-breakdown { display: grid; gap: 18px; padding-top: 16px; }
+.progress-course-card { display: flex; flex-direction: column; gap: 12px; }
+.progress-course-score { color: var(--accent); font-size: 16px; font-variant-numeric: tabular-nums; }
+.progress-course-card > .button { align-self: flex-start; margin-top: auto; }
 .progress-dashboard-section { display: grid; gap: 14px; }
 .progress-section-heading h2 { font-size: 15px; margin: 4px 0 0; }
 .progress-section-heading > small { font-size: 11px; }
@@ -109,4 +112,5 @@
 .progress-score-detail > div { display: grid; gap: 4px; }
 .progress-chart-empty { min-height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px dashed var(--border); border-radius: var(--radius-control); padding: 20px; }
 @media (max-width: 1000px) { .progress-chart-grid { grid-template-columns: 1fr; } }
+@media (min-width: 641px) and (max-width: 1100px) { .progress-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .progress-donut-layout { gap: 16px; } .progress-donut { width: 128px; flex-basis: 128px; } .progress-score-bars { gap: 4px; } }

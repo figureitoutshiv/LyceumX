@@ -62,8 +62,8 @@ export function Landing() {
           engineering case studies.
         </p>
         <div className="row wrap">
-          <LinkButton to="/library">
-            Browse topics <ArrowRight size={18} />
+          <LinkButton to="/explore">
+            Explore courses <ArrowRight size={18} />
           </LinkButton>
           {naiveBayes && (
             <LinkButton to={`/topics/${naiveBayes.id}`} variant="secondary">
@@ -127,9 +127,9 @@ export function Landing() {
           <AsyncState title="No topics have been published yet" />
         )}
         {result.status === "ready" && (
-          <div className="grid two">
+          <div className="grid two landing-feature-grid">
             {featuredCourse && (
-              <Card>
+              <Card className="landing-feature-card">
                 <small>
                   Featured course ·{" "}
                   {
@@ -150,7 +150,7 @@ export function Landing() {
               </Card>
             )}
             {latest && (
-              <Card>
+              <Card className="landing-feature-card">
                 <small>
                   Latest published ·{" "}
                   {formatDate(latest.updated)}
@@ -168,16 +168,27 @@ export function Landing() {
     </>
   );
 }
-export function Library() {
+export function Library() { return <CourseCatalog enrolledOnly />; }
+export function Explore() { return <CourseCatalog enrolledOnly={false} />; }
+function CourseCatalog({ enrolledOnly }: { enrolledOnly: boolean }) {
   const { result, retry } = useCatalog();
   const [search, setSearch] = useState("");
+  const [enrolled, setEnrolled] = useState<string[] | null>(null);
+  const [enrollmentError, setEnrollmentError] = useState("");
+  useEffect(() => {
+    if (!enrolledOnly) return;
+    let active = true;
+    void enrollmentAdapter.list().then(ids => { if (active) setEnrolled(ids); })
+      .catch(error => { if (active) setEnrollmentError(error instanceof Error ? error.message : "Could not load enrollments."); });
+    return () => { active = false; };
+  }, [enrolledOnly]);
   if (result.status === "loading")
-    return <AsyncState kind="loading" title="Loading the learning library" />;
+    return <AsyncState kind="loading" title={enrolledOnly ? "Loading My Library" : "Loading courses to explore"} />;
   if (result.status === "error")
     return (
       <AsyncState
         kind="error"
-        title="Library unavailable"
+        title="Course catalog unavailable"
         detail={result.message}
         retry={retry}
       />
@@ -191,31 +202,33 @@ export function Library() {
     )
     .sort((a, b) => b.updated.localeCompare(a.updated));
   const clear = () => setSearch("");
-  const published = result.data.courses.filter((c) => c.status === "published");
+  const published = result.data.courses.filter((c) => c.status === "published" &&
+    (!enrolledOnly || enrolled?.includes(c.id)) &&
+    `${c.title} ${c.description}`.toLowerCase().includes(search.toLowerCase()));
   return (
     <>
       <PageTitle
-        title="Learning library"
-        detail="Browse published courses and topics across the learning library."
+        title={enrolledOnly ? "My Library" : "Explore courses"}
+        detail={enrolledOnly ? "Your enrolled courses and learning progress." : "Browse published courses and enroll when you are ready."}
       >
-        <div className="library-search">
+        <div className={`library-search${enrolledOnly ? "" : " explore-search"}`}>
           <div className="search">
             <Search size={18} />
             <input
-              aria-label="Search topics"
+              aria-label="Search courses"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search topics…"
+              placeholder="Search courses…"
             />
           </div>
+          {enrolledOnly && <LinkButton to="/explore">Explore courses <ArrowRight size={16} /></LinkButton>}
         </div>
       </PageTitle>
-      <small>
-        Showing {list.length} published topics across{" "}
-        {new Set(list.map((t) => t.courseId)).size} courses
-      </small>
+      {enrollmentError && <p role="alert" className="notice notice-error">{enrollmentError}</p>}
+      {enrolledOnly && enrolled === null && !enrollmentError && <AsyncState kind="loading" title="Loading enrollments" />}
       <section className="section">
         <h2>Courses</h2>
+        <small>{published.length} courses</small>
         <div className="grid three course-grid">
           {published
             .map((c) => (
@@ -232,13 +245,15 @@ export function Library() {
                 <h3>{c.title}</h3>
                 <p>{c.description}</p>
                 <Link className="text-link row" to={`/courses/${c.id}`}>
-                  Open course syllabus <ArrowRight size={16} />
+                  {enrolledOnly ? "Continue course" : "View course"} <ArrowRight size={16} />
                 </Link>
               </Card>
             ))}
+          {enrolledOnly && enrolled?.length === 0 && <AsyncState title="No enrolled courses yet" detail="Explore the catalog and enroll in a course to see it here." />}
+          {enrolledOnly && !published.length && !!enrolled?.length && <AsyncState title="No matching enrolled courses" detail="Try another search or explore more courses." />}
         </div>
       </section>
-      <section className="section">
+      {!enrolledOnly && <section className="section">
         <div className="row between">
           <h2>Published topics</h2>
           <small>Sorted by newest published</small>
@@ -260,7 +275,7 @@ export function Library() {
             retry={clear}
           />
         )}
-      </section>
+      </section>}
     </>
   );
 }
@@ -339,10 +354,14 @@ export function CourseOverview() {
   };
   return (
     <>
-      <Link to="/library" className="text-link">
-        ← Back to library
+      <Link to="/explore" className="text-link">
+        ← Back to Explore
       </Link>
       <PageTitle title={course.title} detail={course.description} />
+      {!state.user && <Card className="course-enrollment"><div><strong>Ready to enroll?</strong>
+        <p className="muted">Sign in to add this course to My Library and unlock its activities.</p></div>
+        <LinkButton to={`/auth/sign-in?next=${encodeURIComponent(`/courses/${course.id}`)}`}>Sign in to enroll</LinkButton>
+      </Card>}
       {state.user?.role === "student" && <Card className={`course-enrollment ${enrolled ? "is-enrolled" : ""}`}>
         <div><strong>{enrolled ? "You’re enrolled" : "Start learning in this course"}</strong>
           <p className="muted">{enrolled ? "Your activities are unlocked and this course appears in your progress." : "Enroll to unlock quizzes, debugging challenges, and course progress tracking."}</p></div>
@@ -440,7 +459,7 @@ export function CourseOverview() {
         <p>You’ll lose access to this course’s activities and it will no longer appear in Progress. Choose whether to permanently delete your saved activity data.</p>
         <label className="row start-new-delete-option">
           <input type="checkbox" checked={deleteCourseData} onChange={event => setDeleteCourseData(event.target.checked)} />
-          <span><strong>Delete my course activity data</strong><br /><small>Permanently removes your quiz attempts and answers, debugging drafts and submissions, progress, and review reminders for this course. This cannot be undone.</small></span>
+          <span><strong>Delete my course activity data</strong><br /><small>Permanently removes your quiz attempts and answers, debugging drafts and submissions, and progress for this course. This cannot be undone.</small></span>
         </label>
         <label className="field unenroll-confirm-field">
           <span>{`Type “${course.title}” to confirm`}</span>

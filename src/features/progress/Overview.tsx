@@ -14,6 +14,7 @@ const taskLabels: Record<StudyTask["kind"], string> = {
   practice: "Start Quick Practice",
   debug: "Start debugging",
   case: "Read case study",
+  topic: "Open topic",
 };
 
 export function useOverviewRefresh(nextMidnight: string | undefined, refresh: () => void) {
@@ -53,7 +54,7 @@ type OverviewProps = {
 const dayName = new Intl.DateTimeFormat(undefined, { weekday: "short", timeZone: "UTC" });
 const dayLabel = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
 
-export function Overview({ calendar, name, task, due, summary, topics, startTask, notice }: OverviewProps) {
+export function Overview({ calendar, name, task, summary, topics, startTask, notice }: OverviewProps) {
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState("");
   const pending = useRef(false);
@@ -76,7 +77,7 @@ export function Overview({ calendar, name, task, due, summary, topics, startTask
   const firstName = name.trim().replace(/^(student|learner)\s+/i, "").split(/\s+/)[0] ?? "";
   const greeting = summary.topics_started > 0 ? "Welcome back" : "Welcome";
   return <>
-    <PageTitle title={firstName ? `${greeting}, ${firstName}` : "Overview"} />
+    <PageTitle title={firstName ? `${greeting}, ${firstName}` : "Dashboard"} />
     <div className="dashboard-layout">
       <div className="dashboard-main">
         <Card className="overview-streak" aria-labelledby="overview-streak-title">
@@ -126,12 +127,12 @@ export function Overview({ calendar, name, task, due, summary, topics, startTask
       </div>
       <aside className="dashboard-side" aria-label="Study resources">
         <Card className="overview-due">
-          <h2>Review queue</h2>
-          <p>{due ? `${due} ${due === 1 ? "item" : "items"} due now` : "No reviews due now"}</p>
-          <Link to="/review" className="text-link">Open review queue <ArrowRight size={15} aria-hidden="true" /></Link>
+          <h2>Keep learning</h2>
+          <p>Continue a course or discover a new topic.</p>
+          <Link to="/explore" className="text-link">Explore courses <ArrowRight size={15} aria-hidden="true" /></Link>
         </Card>
         <section className="section overview-topics">
-          <div className="row between wrap"><h2>Latest topics</h2><Link to="/library" className="text-link">Library</Link></div>
+          <div className="row between wrap"><h2>Latest topics</h2><Link to="/explore" className="text-link">Explore</Link></div>
           {topics}
         </section>
         <Card>
@@ -169,6 +170,7 @@ export function LiveOverview({ renderTopics }: { renderTopics: (topics: Overview
   async function startTask(task: StudyTask) {
     setNotice("");
     try {
+      if (task.reason === "Continue learning this topic." && task.path) { navigate(task.path); return; }
       const latest = await progressAdapter.overview(preferredTimezone());
       if (latest.studied_today || !latest.task || latest.task.topic_id !== task.topic_id
         || latest.task.kind !== task.kind || latest.task.path !== task.path || latest.task.reason !== task.reason) {
@@ -189,13 +191,17 @@ export function LiveOverview({ renderTopics }: { renderTopics: (topics: Overview
   }
 
   if (report.error) return <>
-    <PageTitle title="Overview" />
-    <AsyncState kind="error" title="Overview unavailable" detail={report.error} retry={refresh} />
+    <PageTitle title="Dashboard" />
+    <AsyncState kind="error" title="Dashboard unavailable" detail={report.error} retry={refresh} />
     <LinkButton to="/library" variant="secondary">Browse library</LinkButton>
   </>;
   const data = report.data;
-  if (!data) return <AsyncState kind="loading" title="Loading your Overview" />;
-  return <Overview calendar={data} name={data.display_name} task={data.task} due={data.due_count}
+  if (!data) return <AsyncState kind="loading" title="Loading your dashboard" />;
+  const task = data.task?.kind === "review" ? (data.latest_topics[0] ? {
+    kind: "topic" as const, topic_id: data.latest_topics[0].topic_id, title: data.latest_topics[0].title,
+    reason: "Continue learning this topic.", path: `/topics/${data.latest_topics[0].topic_id}`,
+  } : null) : data.task;
+  return <Overview calendar={data} name={data.display_name} task={task} due={0}
     summary={data.summary} topics={renderTopics(data.latest_topics.slice(0, 3))}
     startTask={startTask} notice={notice} />;
 }

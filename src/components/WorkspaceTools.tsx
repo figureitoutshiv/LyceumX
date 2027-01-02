@@ -105,7 +105,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
   const pages = [
-    ["Learning library", "/library"], ["Overview", "/dashboard"], ["Review queue", "/review"],
+    ["My Library", "/library"], ["Explore courses", "/explore"], ["Dashboard", "/dashboard"],
     ["Progress", "/progress"], ["Account settings", "/settings"], ["Preferences", "/preferences"],
     ["Help", "/help"], ["Changelog", "/changelog"],
     ...(state.user?.role === "admin" ? [

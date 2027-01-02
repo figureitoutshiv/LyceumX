@@ -1,7 +1,6 @@
 import {
   BookOpen,
   LayoutDashboard,
-  RotateCcw,
   BarChart3,
   Settings,
   Layers,
@@ -19,9 +18,8 @@ import { useMock } from "../app/MockStateContext";
 import { Card, LinkButton } from "../components/ui";
 import { demoUsers } from "../mocks/fixtures";
 import { isSupabaseConfigured } from "../lib/supabase/client";
-import { preferredTimezone, usePreferences } from "../lib/preferences";
+import { usePreferences } from "../lib/preferences";
 import { HeaderTools } from "../components/WorkspaceTools";
-import { progressAdapter } from "../services/api/progressAdapter";
 import brandLogo from "../assets/lyceumx-logo.svg";
 
 const SIDEBAR_KEY = "cw_sidebar_collapsed";
@@ -52,9 +50,8 @@ export function Brand() {
   );
 }
 const studentNav = [
-  { to: "/dashboard", title: "Overview", icon: LayoutDashboard },
-  { to: "/library", title: "Library", icon: BookOpen },
-  { to: "/review", title: "Review", icon: RotateCcw },
+  { to: "/dashboard", title: "Dashboard", icon: LayoutDashboard },
+  { to: "/library", title: "My Library", icon: BookOpen },
   { to: "/progress", title: "Progress", icon: BarChart3 },
 ];
 const adminNav = [
@@ -73,7 +70,7 @@ export function PublicShell() {
       <header className="public-header">
         <Brand />
         <nav className="row">
-          <Link to="/library">Library</Link>
+          <Link to="/explore">Explore</Link>
           <Tools />
         </nav>
       </header>
@@ -87,7 +84,7 @@ export function PublicShell() {
             ? "Public access for published courses and case studies"
             : "Public access for sample quizzes and case studies"}
         </span>
-        <Link to="/library">Library</Link>
+        <Link to="/explore">Explore</Link>
       </footer>
     </>
   );
@@ -96,16 +93,15 @@ function Workspace({ admin = false }: { admin?: boolean }) {
   const { state, update } = useMock();
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(readCollapsed);
-  const [liveDueCount, setLiveDueCount] = useState<number | null>(null);
   const sidebarRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
-  const { shortcuts, timezone } = usePreferences();
+  const { shortcuts } = usePreferences();
   const nav = admin ? adminNav : studentNav;
   const section =
     nav.find((n) => location.pathname.startsWith(n.to))?.title ??
-    (admin ? "Topics" : "Library");
+    (admin ? "Topics" : location.pathname.startsWith("/explore") ? "Explore" : "My Library");
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
@@ -153,35 +149,6 @@ function Workspace({ admin = false }: { admin?: boolean }) {
       menu?.focus();
     };
   }, [open]);
-  useEffect(() => {
-    if (admin || !isSupabaseConfigured || !state.user) {
-      setLiveDueCount(null);
-      return;
-    }
-    let active = true;
-    const refreshDueCount = () => {
-      void progressAdapter.overview(preferredTimezone()).then(data => {
-        if (active) setLiveDueCount(data.due_count);
-      }).catch(() => {
-        if (active) setLiveDueCount(null);
-      });
-    };
-    refreshDueCount();
-    window.addEventListener("focus", refreshDueCount);
-    window.addEventListener("lyceumx:review-queue-updated", refreshDueCount);
-    return () => {
-      active = false;
-      window.removeEventListener("focus", refreshDueCount);
-      window.removeEventListener("lyceumx:review-queue-updated", refreshDueCount);
-    };
-  }, [admin, location.pathname, state.user, timezone]);
-  const mockDue = state.user
-    ? state.review.filter(
-        (item) =>
-          item.due.slice(0, 10) <= new Date().toISOString().slice(0, 10),
-      ).length
-    : 0;
-  const due = isSupabaseConfigured ? liveDueCount ?? 0 : mockDue;
   const trail = admin
     ? section
     : location.pathname.includes("/topics/")
@@ -202,9 +169,6 @@ function Workspace({ admin = false }: { admin?: boolean }) {
     >
       <Icon size={20} />
       <span className="nav-label">{title}</span>
-      {title === "Review" && due > 0 && (
-        <span className="nav-count">{due}</span>
-      )}
     </NavLink>
   ));
   const toggleLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";

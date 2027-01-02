@@ -1243,10 +1243,16 @@ th, td {
 }
 
 .library-search {
-  flex: 0 1 360px;
-  width: min(100%, 360px);
-  min-width: min(100%, 260px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 1 520px;
+  width: min(100%, 520px);
+  min-width: 0;
 }
+.library-search .search { flex: 1; min-width: 150px; }
+.library-search.explore-search { flex-basis: 320px; width: min(100%, 320px); }
+@media (max-width: 600px) { .library-search { flex-wrap: wrap; } .library-search .search { flex-basis: 100%; } }
 .course-grid {
   align-items: stretch;
   grid-template-columns: repeat(2, minmax(0, 1fr));

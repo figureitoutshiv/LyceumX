@@ -52,7 +52,7 @@ export function mockStudyCalendar(state: MockState, now: Date, timezone: string)
   };
 }
 
-export function mockNextTask(state: MockState, topics: Topic[], today: string): StudyTask | null {
+export function mockNextTask(state: MockState, topics: Topic[]): StudyTask | null {
   // The demo runner cannot grade debugging work, so its tasks use quizzes and cases.
   const attempts = visibleAttempts(state);
   const topicById = new Map(topics.map(topic => [topic.id, topic]));
@@ -70,16 +70,6 @@ export function mockNextTask(state: MockState, topics: Topic[], today: string): 
   unfinished.sort((left, right) => right.at.localeCompare(left.at)
     || (left.task.path ?? "").localeCompare(right.task.path ?? ""));
   if (unfinished.length) return unfinished[0].task;
-
-  const reviews = state.review.filter(item => item.due <= today)
-    .sort((left, right) => left.due.localeCompare(right.due) || left.id.localeCompare(right.id));
-  for (const item of reviews) {
-    const topic = topicById.get(item.topicId);
-    if (!topic) continue;
-    if (item.activity === "quiz" && currentQuiz(topic).some(question => question.id === item.itemId)) {
-      return task(topic, "review", "This review is due.", `/review?item=${encodeURIComponent(item.id)}`);
-    }
-  }
 
   const gaps = new Map<string, { topic: Topic; concept: string; misses: number; latest: string }>();
   for (const attempt of attempts) {

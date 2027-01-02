@@ -20,7 +20,7 @@ export type DashboardData = {
   summary: { topics_started: number; topics_completed: number; topics_available: number };
 };
 export type StudyTask = {
-  kind: "resume_quiz" | "resume_debug" | "resume_case" | "review" | "practice" | "debug" | "case";
+  kind: "resume_quiz" | "resume_debug" | "resume_case" | "review" | "practice" | "debug" | "case" | "topic";
   topic_id: string;
   title: string;
   reason: string;
@@ -78,6 +78,10 @@ export type ProgressData = {
   history: { id: string; topic_id: string; type: string; at: string; correct: number | null;
     total: number | null; outcome: string | null; title: string; course_slug: string; topic_slug: string }[];
 };
+export type ModuleProgress = { module_id: string; title: string; topics: number; completed: number;
+  quiz_attempts: number; quiz_questions: number; quiz_correct: number; debug_passes: number;
+  topic_details: { topic_id: string; title: string; completed: boolean; started: boolean; quiz_attempts: number;
+    quiz_questions: number; quiz_correct: number; debug_passes: number; last_activity: string | null }[] };
 export type LearningInsights = {
   first_try: { correct: number; n: number };
   confidence: { level: "low" | "medium" | "high"; correct: number; n: number }[];
@@ -108,6 +112,7 @@ export const progressAdapter = {
     response<OverviewData>(requireSupabase().rpc("get_student_overview", { p_timezone: timezone })),
   progress: (course: string, from: string | null, to: string | null = null) =>
     response<ProgressData>(requireSupabase().rpc("get_student_progress", { p_course_id: course || null, p_from: from, p_to: to })),
+  modules: (courseId: string) => response<ModuleProgress[]>(requireSupabase().rpc("get_student_course_modules", { p_course_id: courseId })),
   learningInsights: (course: string, from: string | null, to: string | null = null) =>
     response<LearningInsights>(requireSupabase().rpc("get_student_learning_insights", {
       p_course_id: course || null, p_from: from, p_to: to,

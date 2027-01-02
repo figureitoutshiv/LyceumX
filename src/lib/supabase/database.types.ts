@@ -562,6 +562,7 @@ export type Database = {
         Args: { p_course_id?: string | null; p_from?: string | null; p_to?: string | null };
         Returns: Json;
       };
+      get_student_course_modules: { Args: { p_course_id: string }; Returns: Json };
       get_review_queue: {
         Args: { p_course_id?: string | null; p_concept?: string | null; p_activity_type?: "quiz" | "debug" | null };
         Returns: Json;

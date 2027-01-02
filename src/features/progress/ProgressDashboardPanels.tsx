@@ -5,6 +5,7 @@ import type { ProgressData } from "../../services/api/progressAdapter";
 
 export function ProgressMetrics({ data }: { data: ProgressData }) {
   const items = [
+    { label: "Enrolled courses", value: data.courses.length, detail: "Courses in My Library", icon: BookOpen },
     { label: "Topics completed", value: data.topics_completed, detail: `${data.topics_started} topics started`, icon: CheckCircle2 },
     { label: "Quizzes submitted", value: data.quiz_attempts, detail: "Completed assessment attempts", icon: ClipboardCheck },
     { label: "Independent solves", value: data.independent_debug_solves, detail: "Debugging without hints", icon: Code2 },
@@ -33,8 +34,8 @@ export function PracticeFocus({ concepts }: { concepts: ProgressData["concepts"]
       </div>)}
       {!choices.length && <p className="muted">Complete your first quiz to see concepts here.</p>}
     </div>
-    <Link className="progress-panel-footer text-link" to={choices.length ? "/review" : "/library"}>
-      {choices.length ? "Open review queue" : "Find a topic to study"}<ArrowRight size={15} aria-hidden="true" />
+    <Link className="progress-panel-footer text-link" to={choices.length ? "/progress" : "/explore"}>
+      {choices.length ? "View course analysis" : "Explore courses"}<ArrowRight size={15} aria-hidden="true" />
     </Link>
   </Card>;
 }
@@ -58,6 +59,6 @@ export function ProgressActivity({ history }: { history: ProgressData["history"]
     </details>}
     {!history.length && <div className="progress-chart-empty"><strong>Your learning log starts here</strong>
       <p className="muted">Completed activities will appear in this date range.</p>
-      <Link className="text-link" to="/library">Browse the library</Link></div>}
+      <Link className="text-link" to="/explore">Explore courses</Link></div>}
   </Card>;
 }

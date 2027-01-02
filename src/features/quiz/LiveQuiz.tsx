@@ -367,7 +367,7 @@ function Setup({ topic, signedIn }: { topic: Topic; signedIn: boolean }) {
         <label className="row start-new-delete-option">
           <input type="checkbox" checked={deletePrevious} onChange={event => setDeletePrevious(event.target.checked)} />
           <span><strong>Delete all previous attempt history</strong><br />
-            <small>Also permanently removes submitted attempts, their answers and retries, and review reminders for this topic.</small>
+            <small>Also permanently removes submitted attempts, their answers and retries for this topic.</small>
           </span>
         </label>
         {!deletePrevious && <p className="muted">Submitted attempt history will be kept. The current unfinished attempt will still be removed so a new one can start.</p>}
@@ -884,7 +884,7 @@ function RunnerBody({
                   <Link className="text-link" to={`/auth/sign-in?next=${encodeURIComponent(path)}`}>
                     Sign in to save your progress
                   </Link>
-                ) : <LinkButton to="/review" variant="secondary">Open review queue</LinkButton>}
+                ) : <LinkButton to="/progress" variant="secondary">View your progress</LinkButton>}
               </div>
             )}
             {!feedback && <ol>
@@ -1026,7 +1026,7 @@ function Results({ topic, attemptId }: { topic: Topic; attemptId: string }) {
           total={graded.total}
           label="Score"
         />
-        <p>Incorrect and low-confidence answers are saved for review.</p>
+        <p>Your answers are saved in your learning history.</p>
         <LinkButton to={path} variant="secondary">
           New attempt
         </LinkButton>
@@ -1042,7 +1042,7 @@ function Results({ topic, attemptId }: { topic: Topic; attemptId: string }) {
           />
         ))}
       </Card>
-      <div><LinkButton to="/dashboard" variant="secondary">Back to Overview</LinkButton></div>
+      <div><LinkButton to="/dashboard" variant="secondary">Back to Dashboard</LinkButton></div>
       <section className="section">
         <div className="row between wrap">
           <h2>Question review</h2>

@@ -5,7 +5,7 @@ import { LiveOverview } from "./Overview";
 import { AccuracyBars, ProgressDonut, QuizScoreChart } from "./ProgressCharts";
 import { PracticeFocus, ProgressActivity, ProgressMetrics } from "./ProgressDashboardPanels";
 import { AsyncState, Button, Card, FormField, LinkButton, PageTitle, ProgressStrip, formatDate } from "../../components/ui";
-import { progressAdapter, type LearningInsights, type ReviewRow, type TopicSummary } from "../../services/api/progressAdapter";
+import { progressAdapter, type LearningInsights, type ModuleProgress, type ReviewRow, type TopicSummary } from "../../services/api/progressAdapter";
 
 function useReport<T>(load: () => Promise<T>) {
   const [revision, setRevision] = useState(0);
@@ -209,24 +209,28 @@ export function LiveReviewItemPage() {
   </>;
 }
 export function LiveProgressPage() {
-  const [course, setCourse] = useState("");
   const [range, setRange] = useState("all");
-  const report = useReport(useCallback(() => progressAdapter.progress(course, since(range)), [course, range]));
-  const learning = useReport(useCallback(() => progressAdapter.learningInsights(course, since(range)), [course, range]));
+  const report = useReport(useCallback(() => progressAdapter.progress("", since(range)), [range]));
+  const learning = useReport(useCallback(() => progressAdapter.learningInsights("", since(range)), [range]));
   const d = report.data;
   const quiz = d?.quiz ?? { attempts: 0, correct: 0, questions_answered: 0 };
   return <div className="progress-dashboard">
     <div className="progress-dashboard-header">
       <PageTitle title="Your progress" detail="A clearer picture of what you’ve practiced and what to learn next." />
       <div className="progress-dashboard-filters">
-        <FormField label="Course"><select value={course} onChange={e => setCourse(e.target.value)}>
-          <option value="">All courses</option>{d?.course_options.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
-        </select></FormField>
         <RangeField value={range} onChange={setRange} />
       </div>
     </div>
     <ReportState {...report} retry={report.refresh} />
     {d && <>
+      <section className="progress-dashboard-section" aria-label="Your enrolled courses">
+        <div className="progress-section-heading"><h2>Your enrolled courses</h2><small>{d.courses.length} enrolled</small></div>
+        {d.courses.length ? <div className="grid two">{d.courses.map(c => <Card key={c.id} className="progress-course-card">
+          <h3>{c.title}</h3><strong className="progress-course-score">{c.completed} / {c.topics} topics completed</strong><ProgressStrip label="Topics completed" value={c.completed} total={c.topics} />
+          <p className="muted">{c.started} started · {c.completed} completed</p>
+          <LinkButton to={`/progress/courses/${c.id}`}>Dive deep analysis <ArrowRight size={16} /></LinkButton>
+        </Card>)}</div> : <Card><p>No enrolled courses yet.</p><LinkButton to="/explore">Explore courses</LinkButton></Card>}
+      </section>
       <ProgressMetrics data={d} />
       <div className="progress-dashboard-main">
         <QuizScoreChart attempts={d.history.filter(h => h.type === "quiz" && h.correct !== null && h.total !== null)
@@ -285,6 +289,57 @@ function wilson95(correct: number, n: number): [number, number] | null {
   const center = (p + z * z / (2 * n)) / divisor;
   const margin = z * Math.sqrt((p * (1 - p) + z * z / (4 * n)) / n) / divisor;
   return [Math.max(0, Math.floor((center - margin) * 100)), Math.min(100, Math.ceil((center + margin) * 100))];
+}
+function ModuleCard({ courseId, module }: { courseId: string; module: ModuleProgress }) {
+  return <Card className="progress-course-card">
+    <h3>{module.title}</h3>
+    <strong className="progress-course-score">{module.completed} / {module.topics} topics completed</strong>
+    <ProgressStrip label="Topics completed" value={module.completed} total={module.topics} />
+    <p className="muted">{module.quiz_attempts} quiz attempts · {module.quiz_correct} / {module.quiz_questions} answers correct · {module.debug_passes} debugging passes</p>
+    <LinkButton to={`/progress/courses/${courseId}/modules/${module.module_id}`}>
+      Dive deeper <ArrowRight size={16} />
+    </LinkButton>
+  </Card>;
+}
+export function LiveCourseProgress() {
+  const { courseId = "" } = useParams();
+  const report = useReport(useCallback(() => progressAdapter.progress(courseId, null), [courseId]));
+  const modules = useReport(useCallback(() => progressAdapter.modules(courseId), [courseId]));
+  const course = report.data?.courses.find(c => c.id === courseId);
+  return <div className="progress-dashboard">
+    <Link className="text-link" to="/progress">← Overall progress</Link>
+    <PageTitle title={course?.title ?? "Course analysis"} detail="Your learning activity across this enrolled course." />
+    <ReportState {...report} retry={report.refresh} /><ReportState {...modules} retry={modules.refresh} />
+    {report.data && course && <><ProgressStrip label="Topics completed" value={course.completed} total={course.topics} />
+      <ProgressMetrics data={report.data} />
+      <Card><AccuracyBars rows={report.data.concepts} sortable collapsible /></Card>
+      <ProgressActivity history={report.data.history} /></>}
+    {modules.data && <section className="progress-dashboard-section"><div className="progress-section-heading"><h2>Modules</h2><small>{modules.data.length} published</small></div>
+      <div className="grid two">{modules.data.map(module => <ModuleCard key={module.module_id} courseId={courseId} module={module} />)}</div>
+    </section>}
+  </div>;
+}
+export function LiveModuleProgress() {
+  const { courseId = "", moduleId = "" } = useParams();
+  const report = useReport(useCallback(() => progressAdapter.modules(courseId), [courseId]));
+  const module = report.data?.find(item => item.module_id === moduleId);
+  return <div className="progress-dashboard">
+    <Link className="text-link" to={`/progress/courses/${courseId}`}>← Course analysis</Link>
+    <PageTitle title={module?.title ?? "Module analysis"} detail="Topic-by-topic learning activity in this module." />
+    <ReportState {...report} retry={report.refresh} />
+    {report.data && !module && <AsyncState title="Module unavailable" detail="This module is not part of your enrolled course." />}
+    {module && <><div className="grid three">
+      <Card><h3>Topics completed</h3><strong className="stat">{module.completed} / {module.topics}</strong></Card>
+      <Card><h3>Quiz answers</h3><strong className="stat">{module.quiz_correct} / {module.quiz_questions}</strong></Card>
+      <Card><h3>Debugging passes</h3><strong className="stat">{module.debug_passes}</strong></Card>
+    </div><section className="progress-dashboard-section"><h2>Topics</h2>
+      {module.topic_details.map(topic => <Card key={topic.topic_id}>
+        <div className="row between wrap"><h3>{topic.title}</h3><small>{topic.completed ? "Completed" : topic.started ? "Started" : "Not started"}</small></div>
+        <p className="muted">{topic.quiz_attempts} quiz attempts · {topic.quiz_correct} / {topic.quiz_questions} answers correct · {topic.debug_passes} debugging passes</p>
+        <Link className="text-link" to={`/topics/${topic.topic_id}`}>Open topic <ArrowRight size={16} /></Link>
+      </Card>)}
+    </section></>}
+  </div>;
 }
 function LearningSignals({ data }: { data: LearningInsights }) {
   const interval = wilson95(data.first_try.correct, data.first_try.n);

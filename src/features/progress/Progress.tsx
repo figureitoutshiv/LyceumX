@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { BookOpen, ClipboardList, Code2 } from "lucide-react";
 import { useMock } from "../../app/MockStateContext";
@@ -28,6 +28,7 @@ import { Overview, useOverviewRefresh } from "./Overview";
 import { AccuracyBars, ProgressDonut, QuizScoreChart } from "./ProgressCharts";
 import { mockNextTask, mockStudyCalendar } from "./mockOverview";
 import type { StudyTask } from "../../services/api/progressAdapter";
+import { enrollmentAdapter } from "../../services/api/enrollmentAdapter";
 
 function metrics(state: MockState, course = "") {
   const topics = state.topics.filter(
@@ -125,7 +126,7 @@ export function Dashboard() {
     navigate(`/topics/${topic.id}/quiz/run/${attempt.id}`);
   }
 
-  return <Overview calendar={calendar} name={state.user?.name ?? ""} task={mockNextTask(state, topics, calendar.study_date)}
+  return <Overview calendar={calendar} name={state.user?.name ?? ""} task={mockNextTask(state, topics)}
     due={due.length} summary={summary} startTask={startTask}
     topics={<Card className="list-card">
       {topics.length ? [...topics].sort((a, b) => b.updated.localeCompare(a.updated) || a.id.localeCompare(b.id))
@@ -336,12 +337,19 @@ export function ReviewQueue() {
   );
 }
 export function ProgressPage() {
-  const { state } = useMock();
+  const { state: sourceState } = useMock();
+  const [enrolled, setEnrolled] = useState<string[]>([]);
+  useEffect(() => { void enrollmentAdapter.list().then(setEnrolled); }, []);
+  const state = { ...sourceState,
+    courses: sourceState.courses.filter(c => enrolled.includes(c.id)),
+    topics: sourceState.topics.filter(t => enrolled.includes(t.courseId)),
+  };
   const [course, setCourse] = useState("");
   const [range, setRange] = useState("all");
   const attempts = visibleAttempts(state).filter(
     (a) =>
       a.completed &&
+      state.topics.some(t => t.id === a.topicId) &&
       (!course ||
         state.topics.find((t) => t.id === a.topicId)?.courseId === course) &&
       (range === "all" ||
@@ -443,8 +451,7 @@ export function ProgressPage() {
           {state.read
             .filter(
               (id) =>
-                !course ||
-                state.topics.find((t) => t.id === id)?.courseId === course,
+                state.topics.some(t => t.id === id && (!course || t.courseId === course)),
             )
             .map((id) => (
               <div className="list-row" key={id}>

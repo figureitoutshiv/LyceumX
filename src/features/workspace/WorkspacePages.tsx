@@ -137,14 +137,14 @@ export function ChangelogPage() {
         <li>Choose a theme, timezone and optional workspace preferences.</li>
         <li>Send feedback and request faculty access.</li></ul>
     </Card>
-    <Card><h2>Learning and content tools</h2><p>Review queues, progress reports, course management and content analytics are available in their respective workspaces.</p></Card>
+    <Card><h2>Learning and content tools</h2><p>Your dashboard, enrolled courses, and progress reports are available in the learning workspace.</p></Card>
   </>;
 }
 export function HelpPage() {
   return <>
     <PageTitle title="Help" detail="Find your way around the learning workspace." />
     <Card><h2>Getting started</h2><p>Browse the library to open a topic, then choose a quiz, debugging lab or case study when available.</p>
-      <div className="row wrap"><LinkButton to="/library">Open library</LinkButton><LinkButton to="/review" variant="secondary">Review queue</LinkButton></div>
+      <div className="row wrap"><LinkButton to="/library">My Library</LinkButton><LinkButton to="/explore" variant="secondary">Explore courses</LinkButton></div>
     </Card>
     <Card><h2>Account and preferences</h2><p>Use the account menu to update your profile, theme and timezone.</p>
       <Link className="text-link" to="/preferences">Open preferences</Link></Card>

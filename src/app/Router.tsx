@@ -18,14 +18,11 @@ import {
 import {
   Landing,
   Library,
+  Explore,
   CourseOverview,
   TopicWorkspace,
 } from "../features/catalog/Catalog";
-import {
-  Dashboard,
-  ProgressPage,
-  ReviewQueue,
-} from "../features/progress/Progress";
+import { Dashboard, ProgressPage } from "../features/progress/Progress";
 import { QuizSetup, QuizRunner, QuizResults } from "../features/quiz/Quiz";
 import {
   LiveQuizSetup,
@@ -35,7 +32,7 @@ import {
 import { LiveMcqAdmin, LiveQuizTopics } from "../features/admin/LiveMcqAdmin";
 import { DebugLab, DebugSummary } from "../features/debug/Debug";
 import { LiveDebugLab, LiveDebugSummary } from "../features/debug/LiveDebug";
-import { LiveDashboard, LiveReviewQueue, LiveReviewItemPage, LiveProgressPage, LiveAnalytics } from "../features/progress/LiveProgress";
+import { LiveDashboard, LiveProgressPage, LiveCourseProgress, LiveModuleProgress, LiveAnalytics } from "../features/progress/LiveProgress";
 import { LiveDebugAdmin } from "../features/admin/LiveDebugAdmin";
 import { LiveIndustryAdmin } from "../features/admin/LiveIndustryAdmin";
 import { LivePublish } from "../features/admin/LivePublish";
@@ -159,7 +156,8 @@ export function AppRouter() {
           <Route path="*" element={<Unavailable />} />
         </Route>
         <Route element={<StudentShell />}>
-          <Route path="library" element={<Library />} />
+          <Route path="library" element={<StudentAccess><Library /></StudentAccess>} />
+          <Route path="explore" element={<Explore />} />
           <Route path="courses/:courseId" element={<CourseOverview />} />
           <Route path="topics/:topicId" element={<TopicWorkspace />} />
           <Route
@@ -170,22 +168,8 @@ export function AppRouter() {
               </StudentAccess>
             }
           />
-          <Route
-            path="review"
-            element={
-              <StudentAccess>
-                {isSupabaseConfigured ? <LiveReviewQueue /> : <ReviewQueue />}
-              </StudentAccess>
-            }
-          />
-          <Route
-            path="review/:itemId"
-            element={
-              <StudentAccess>
-                <LiveReviewItemPage />
-              </StudentAccess>
-            }
-          />
+          <Route path="review" element={<Navigate replace to="/dashboard" />} />
+          <Route path="review/*" element={<Navigate replace to="/dashboard" />} />
           <Route
             path="progress"
             element={
@@ -194,6 +178,8 @@ export function AppRouter() {
               </StudentAccess>
             }
           />
+          <Route path="progress/courses/:courseId" element={<StudentAccess>{isSupabaseConfigured ? <LiveCourseProgress /> : <ProgressPage />}</StudentAccess>} />
+          <Route path="progress/courses/:courseId/modules/:moduleId" element={<StudentAccess>{isSupabaseConfigured ? <LiveModuleProgress /> : <ProgressPage />}</StudentAccess>} />
           <Route path="settings" element={<AccountSettings />} />
         </Route>
         <Route element={<FocusShell />}>
