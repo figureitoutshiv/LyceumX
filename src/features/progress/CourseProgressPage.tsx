@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Info } from "lucide-react";
 import { AsyncState, Card, PageTitle } from "../../components/ui";
 import { useMock } from "../../app/MockStateContext";
 import {
@@ -12,7 +12,7 @@ import { strategyLabel } from "./masteryConfig";
 import { getMockCourseMastery } from "./mockMastery";
 import { AccuracyBars } from "./ProgressCharts";
 import { ProgressActivity, ProgressMetrics } from "./ProgressDashboardPanels";
-import { PendingCriteriaNotice, ZoneBadge } from "./MasteryPrimitives";
+import { ZoneBadge } from "./MasteryPrimitives";
 import "./mastery.css";
 
 export function CourseProgressView({
@@ -30,42 +30,44 @@ export function CourseProgressView({
         <span aria-current="page">{data.title}</span>
       </nav>
 
-      <PageTitle
-        title={data.title}
-        detail="Course-wise breakdown across modules. Select any module to inspect topic-level progress."
-      />
-
-      <Card className={`zone-${data.zone}`}>
-        <div className="mastery-hero">
-          <div className="mastery-hero-main">
-            <div>
-              <h2 style={{ margin: "0 0 6px" }}>{data.topics_done} / {data.topics_total} topics DONE</h2>
-              <p className="muted" style={{ margin: 0 }}>
-                Course zone rule: <strong>{strategyLabel(data.strategy)}</strong>
-              </p>
-            </div>
+      <div className="mastery-course-top">
+        <div className="mastery-course-heading">
+          <PageTitle
+            title={data.title}
+            detail="Course-wise breakdown across modules. Select any module to inspect topic-level progress."
+          />
+          {data.has_pending_config && (
+            <p className="mastery-course-pending" role="note">
+              <Info size={14} aria-hidden="true" />
+              Debugging criteria pending confirmation. Score is provisional.
+            </p>
+          )}
+        </div>
+        <div className={`mastery-course-summary zone-${data.zone}`}>
+          <div className="mastery-course-summary-line">
+            <strong className="mastery-course-completion">
+              {data.topics_done} / {data.topics_total} Topics Completed
+            </strong>
             <div
-              className="mastery-bar-track mastery-bar-track-lg"
+              className="mastery-bar-track mastery-course-inline-track"
               role="progressbar"
-              aria-label={`${data.title}: ${data.percentage}%`}
+              aria-label={`${data.title}: ${data.percentage}% complete`}
               aria-valuenow={data.percentage}
               aria-valuemin={0}
               aria-valuemax={100}
             >
               <div className="mastery-bar-fill" style={{ width: `${Math.min(100, Math.max(0, data.percentage))}%` }} />
             </div>
-            {data.has_pending_config && <PendingCriteriaNotice />}
-          </div>
-          <div className="mastery-hero-score" aria-live="polite">
-            <ZoneBadge zone={data.zone} hasPendingConfig={data.has_pending_config} />
-            <div className="mastery-score-value">
-              {data.score.toFixed(1)}
-              <small> / 100</small>
-            </div>
-            <span className="mastery-score-percent">{data.percentage}%</span>
+            <strong className="mastery-course-score" aria-live="polite">
+              {data.score.toFixed(1)} / 100 ({data.percentage}%)
+            </strong>
+            <ZoneBadge zone={data.zone} hasPendingConfig={data.has_pending_config} compact />
+            <span className="mastery-course-rule">
+              Course rule: {strategyLabel(data.strategy)}
+            </span>
           </div>
         </div>
-      </Card>
+      </div>
 
       <section className="progress-dashboard-section" aria-label="Course modules">
         <div className="progress-section-heading">

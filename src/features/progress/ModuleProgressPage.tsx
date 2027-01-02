@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
-import { AsyncState, Card, LinkButton, PageTitle } from "../../components/ui";
+import { ArrowRight, Search } from "lucide-react";
+import { AsyncState, Button, Card, LinkButton, PageTitle } from "../../components/ui";
 import { useMock } from "../../app/MockStateContext";
 import {
   progressAdapter,
@@ -20,6 +20,26 @@ import "./mastery.css";
 
 export function ModuleProgressView({ data }: { data: ModuleMasteryData }) {
   const topicsDone = data.topics.filter((t) => t.is_done).length;
+  const [topicQuery, setTopicQuery] = useState("");
+  const [submittedQuery, setSubmittedQuery] = useState("");
+  const normalizedQuery = submittedQuery.toLocaleLowerCase();
+  const selectedTopic = normalizedQuery
+    ? data.topics.find((topic) =>
+        topic.title.toLocaleLowerCase().includes(normalizedQuery) ||
+        topic.slug.replace(/-/g, " ").toLocaleLowerCase().includes(normalizedQuery),
+      )
+    : data.topics[0];
+
+  useEffect(() => {
+    setTopicQuery("");
+    setSubmittedQuery("");
+  }, [data.module_id]);
+
+  const handleTopicSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSubmittedQuery(topicQuery.trim());
+  };
+
   return (
     <div className="mastery-page">
       <nav className="mastery-breadcrumbs" aria-label="Breadcrumb">
@@ -35,10 +55,24 @@ export function ModuleProgressView({ data }: { data: ModuleMasteryData }) {
         detail={`${topicsDone} / ${data.topics.length} topics DONE · Module-wise breakdown and weighted score.`}
       />
 
-      {/* Wireframe ("Your Course Modules"): L0/L1/LX bars on left; zone, score/100, % on right */}
-      <Card className={`zone-${data.zone}`}>
-        <div className="mastery-wireframe-row">
-          <div className="mastery-wireframe-levels">
+      <section className="module-progress-columns" aria-label="Module breakdown and topic search">
+        <Card className={`module-breakdown-card zone-${data.zone}`}>
+          <header className="module-breakdown-header">
+            <div className="module-breakdown-heading">
+              <h2>Module Breakdown</h2>
+              <p className="muted">Level completion and weighted activity score</p>
+            </div>
+            <div className="module-breakdown-score" aria-live="polite">
+              <ZoneBadge zone={data.zone} hasPendingConfig={data.has_pending_config} compact />
+              <div className="module-breakdown-score-value">
+                <strong>{data.score.toFixed(1)}</strong>
+                <span> / 100</span>
+              </div>
+              <span className="mastery-score-percent">{data.percentage}%</span>
+            </div>
+          </header>
+
+          <div className="module-breakdown-levels">
             {data.level_bars.map((bar) => (
               <LevelProgressBar
                 key={bar.level}
@@ -50,71 +84,84 @@ export function ModuleProgressView({ data }: { data: ModuleMasteryData }) {
               />
             ))}
           </div>
-          <div className="mastery-wireframe-summary" aria-live="polite">
-            <ZoneBadge zone={data.zone} hasPendingConfig={data.has_pending_config} />
-            <div className="mastery-score-value">
-              {data.score.toFixed(1)}
-              <small> / 100</small>
-            </div>
-            <span className="mastery-score-percent">{data.percentage}%</span>
-          </div>
-        </div>
-        <div style={{ marginTop: 18 }}>
-          <WeightedBreakdownStrip items={data.activity_scores} />
-        </div>
-        {data.has_pending_config && (
-          <div style={{ marginTop: 12 }}>
-            <PendingCriteriaNotice />
-          </div>
-        )}
-      </Card>
 
-      <section className="progress-dashboard-section" aria-label="Topics in module">
-        <div className="progress-section-heading">
-          <h2>Topics in {data.title}</h2>
-          <small>{data.topics.length} {data.topics.length === 1 ? "topic" : "topics"}</small>
-        </div>
-        <div className="mastery-module-list">
-          {data.topics.map((topic) => (
-            <Card key={topic.topic_id} className={`zone-${topic.zone}`}>
-              <div className="mastery-wireframe-row">
-                <div className="mastery-course-module-left">
-                  <div className="row between wrap">
-                    <h3 style={{ margin: 0 }}>{topic.title}</h3>
+          <WeightedBreakdownStrip items={data.activity_scores} />
+          {data.has_pending_config && <PendingCriteriaNotice />}
+        </Card>
+
+        <div className="module-topic-column">
+          <form className="module-topic-search" onSubmit={handleTopicSearch} role="search">
+            <label className="sr-only" htmlFor="module-topic-search-input">Search topic</label>
+            <div className="module-topic-search-field">
+              <Search size={16} aria-hidden="true" />
+              <input
+                id="module-topic-search-input"
+                type="search"
+                placeholder="Search topic"
+                value={topicQuery}
+                onChange={(event) => setTopicQuery(event.target.value)}
+                autoComplete="off"
+              />
+            </div>
+            <Button type="submit" className="module-topic-search-button">Search</Button>
+          </form>
+
+          {selectedTopic ? (
+            <Card className={`module-topic-card zone-${selectedTopic.zone}`}>
+              <header className="module-topic-card-header">
+                <div className="module-topic-card-title">
+                  <div className="module-topic-card-title-line">
+                    <h2>{selectedTopic.title}</h2>
                     <ZoneBadge
-                      zone={topic.zone}
-                      isDone={topic.is_done}
-                      hasPendingConfig={topic.has_pending_config}
+                      zone={selectedTopic.zone}
+                      isDone={selectedTopic.is_done}
+                      hasPendingConfig={selectedTopic.has_pending_config}
                       compact
                     />
                   </div>
-                  <div className="mastery-bar-track" role="progressbar" aria-label={`${topic.title}: ${topic.percentage}%`} aria-valuenow={topic.percentage} aria-valuemin={0} aria-valuemax={100}>
-                    <div className="mastery-bar-fill" style={{ width: `${Math.min(100, Math.max(0, topic.percentage))}%` }} />
-                  </div>
-                  <LevelMiniBars bars={topic.level_bars} />
-                  <small className="muted">
-                    {topic.completed_activities} / {topic.total_activities} configured activities met minimum criteria
-                  </small>
+                  <p className="muted">
+                    Topics in {data.title} · {data.topics.length} {data.topics.length === 1 ? "topic" : "topics"}
+                  </p>
                 </div>
-                <div className="mastery-wireframe-summary">
-                  <div className="mastery-course-module-score">
-                    <strong>{topic.score.toFixed(1)} / 100</strong>
-                    <small>{topic.percentage}%</small>
-                  </div>
-                  <div className="row wrap">
-                    <LinkButton
-                      to={`/progress/courses/${data.course_id}/modules/${data.module_id}/topics/${topic.topic_id}`}
-                    >
-                      Topic breakdown <ArrowRight size={15} />
-                    </LinkButton>
-                    <Link className="text-link" to={`/topics/${topic.topic_id}`}>
-                      Open topic
-                    </Link>
-                  </div>
+                <strong className="module-topic-percent">{selectedTopic.percentage}%</strong>
+              </header>
+
+              <div className="module-topic-progress">
+                <div
+                  className="mastery-bar-track"
+                  role="progressbar"
+                  aria-label={`${selectedTopic.title}: ${selectedTopic.percentage}%`}
+                  aria-valuenow={selectedTopic.percentage}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <div
+                    className="mastery-bar-fill"
+                    style={{ width: `${Math.min(100, Math.max(0, selectedTopic.percentage))}%` }}
+                  />
                 </div>
+                <LevelMiniBars bars={selectedTopic.level_bars} />
+                <small className="muted">
+                  {selectedTopic.completed_activities} / {selectedTopic.total_activities} configured activities met minimum criteria
+                </small>
               </div>
+
+              <footer className="module-topic-card-footer">
+                <Link className="text-link" to={`/topics/${selectedTopic.topic_id}`}>Open topic</Link>
+                <LinkButton
+                  to={`/progress/courses/${data.course_id}/modules/${data.module_id}/topics/${selectedTopic.topic_id}`}
+                >
+                  Topic breakdown <ArrowRight size={15} />
+                </LinkButton>
+              </footer>
             </Card>
-          ))}
+          ) : (
+            <Card className="module-topic-empty" role="status">
+              {data.topics.length === 0
+                ? "No topics are available in this module yet."
+                : `No topic matched “${submittedQuery}”. Try another search.`}
+            </Card>
+          )}
         </div>
       </section>
     </div>

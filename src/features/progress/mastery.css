@@ -21,6 +21,71 @@
   min-width: 0;
 }
 
+.mastery-course-top {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: 20px;
+  min-width: 0;
+}
+
+.mastery-course-heading {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mastery-course-summary {
+  min-width: 0;
+  padding-top: 5px;
+}
+
+.mastery-course-summary-line {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.mastery-course-completion,
+.mastery-course-score {
+  color: var(--on-surface);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mastery-course-inline-track {
+  flex: 0 1 104px;
+  min-width: 68px;
+  height: 8px;
+}
+
+.mastery-course-rule {
+  color: var(--secondary-text);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.mastery-course-pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 6px 9px;
+  border: 1px solid color-mix(in srgb, var(--pending) 28%, transparent);
+  border-radius: var(--radius-control);
+  background: var(--pending-container);
+  color: var(--on-pending-container);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.mastery-course-pending svg {
+  flex: 0 0 auto;
+}
+
 .mastery-breadcrumbs {
   display: flex;
   flex-wrap: wrap;
@@ -368,6 +433,185 @@
   flex-wrap: wrap;
 }
 
+/* Module progress: breakdown beside searchable topic summary */
+.module-progress-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
+  min-width: 0;
+}
+.module-breakdown-card {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+  min-width: 0;
+}
+.module-breakdown-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.module-breakdown-heading {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.module-breakdown-heading h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 24px;
+}
+.module-breakdown-heading p {
+  font-size: 13px;
+}
+.module-breakdown-score {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  flex: 0 0 auto;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.module-breakdown-score-value {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  white-space: nowrap;
+}
+.module-breakdown-score-value strong {
+  font-size: 30px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.module-breakdown-score-value span {
+  color: var(--secondary-text);
+  font-size: 13px;
+}
+.module-breakdown-levels {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.module-topic-column {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+}
+.module-topic-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+}
+.module-topic-search-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-secondary);
+  color: var(--muted-ink);
+  transition: border-color var(--state-change);
+}
+.module-topic-search-field:focus-within {
+  border-color: var(--accent);
+}
+.module-topic-search-field input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--on-surface);
+  font: inherit;
+  font-size: 13px;
+}
+.module-topic-search-field input::placeholder {
+  color: var(--muted-ink);
+}
+.module-topic-search-field input:focus {
+  box-shadow: none;
+}
+.module-topic-search-button.button {
+  height: 36px;
+  min-height: 36px;
+  border-radius: var(--radius-control);
+  padding: 0 16px;
+  font-size: 13px;
+}
+.module-topic-card {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.module-topic-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+.module-topic-card-title {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.module-topic-card-title-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.module-topic-card-title-line h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 24px;
+}
+.module-topic-card-title p {
+  font-size: 13px;
+}
+.module-topic-percent {
+  flex: 0 0 auto;
+  color: var(--zone-fg, var(--muted-ink));
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.module-topic-progress {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.module-topic-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.module-topic-card-footer .button {
+  min-height: 36px;
+  height: 36px;
+  border-radius: var(--radius-control);
+  padding-inline: 14px;
+  font-size: 13px;
+}
+.module-topic-empty {
+  display: flex;
+  justify-content: center;
+  min-height: 140px;
+  color: var(--muted-ink);
+}
+
 /* Module-wise wireframe row & Course single-bar module row (Phase 4) */
 .mastery-wireframe-row {
   display: grid;
@@ -474,6 +718,12 @@
 }
 
 @media (max-width: 860px) {
+  .module-progress-columns {
+    grid-template-columns: 1fr;
+  }
+  .module-breakdown-card {
+    gap: 20px;
+  }
   .mastery-topic-grid {
     grid-template-columns: 1fr;
   }
@@ -493,5 +743,19 @@
   }
   .mastery-course-module-score {
     text-align: left;
+  }
+}
+
+@media (max-width: 1040px) {
+  .mastery-course-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mastery-course-summary {
+    padding-top: 0;
+  }
+
+  .mastery-course-summary-line {
+    justify-content: flex-start;
   }
 }

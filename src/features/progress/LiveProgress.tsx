@@ -303,6 +303,9 @@ export function LiveProgressPage() {
           </Card>;
         })}</div> : <Card><p>No enrolled courses yet.</p><LinkButton to="/explore">Explore courses</LinkButton></Card>}
       </section>
+      <details className="mastery-checklist-disclosure progress-overall-evidence">
+        <summary>Detailed activity &amp; evidence</summary>
+        <div className="progress-overall-evidence-content">
       <ProgressMetrics data={d} />
       <div className="progress-dashboard-main">
         <QuizScoreChart attempts={d.history.filter(h => h.type === "quiz" && h.correct !== null && h.total !== null)
@@ -350,6 +353,8 @@ export function LiveProgressPage() {
           {!d.concepts.length && <LinkButton to="/library" variant="secondary">Start a short practice session</LinkButton>}
         </Card>
       </section>
+        </div>
+      </details>
     </>}
   </div>;
 }

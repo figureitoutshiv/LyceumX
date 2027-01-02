@@ -21,12 +21,7 @@ import {
 } from "../../services/api/progressAdapter";
 import { isSupabaseConfigured } from "../../lib/supabase/client";
 import { getMockTopicMastery, toggleMockChecklistItem } from "./mockMastery";
-import {
-  LevelProgressBar,
-  PendingCriteriaNotice,
-  WeightedBreakdownStrip,
-  ZoneBadge,
-} from "./MasteryPrimitives";
+import { LevelProgressBar } from "./MasteryPrimitives";
 import "./mastery.css";
 
 function activityIcon(type: TopicMasteryActivity["activity_type"]) {
@@ -93,27 +88,6 @@ export function TopicProgressView({
           {error}
         </p>
       )}
-
-      <Card className={`zone-${data.zone}`}>
-        <div className="mastery-hero">
-          <div className="mastery-hero-main">
-            <WeightedBreakdownStrip items={data.activities} />
-            {data.has_pending_config && <PendingCriteriaNotice />}
-          </div>
-          <div className="mastery-hero-score" aria-live="polite">
-            <ZoneBadge
-              zone={data.zone}
-              isDone={data.is_done}
-              hasPendingConfig={data.has_pending_config}
-            />
-            <div className="mastery-score-value">
-              {data.score.toFixed(1)}
-              <small> / 100</small>
-            </div>
-            <span className="mastery-score-percent">{data.percentage}% complete</span>
-          </div>
-        </div>
-      </Card>
 
       <section className="mastery-topic-grid" aria-label="Activity breakdown cards">
         {data.activities.map((activity) => {
